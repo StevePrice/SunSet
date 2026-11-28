@@ -82,16 +82,14 @@ export function SignInForm({
     if (!keepPassword) setPassword("");
   }
 
-  async function run(request: () => Promise<{ error: AuthError | null }>): Promise<boolean> {
+  /** Runs an auth request; on a refusal shows its message and returns the error. */
+  async function run(request: () => Promise<{ error: AuthError | null }>): Promise<AuthError | null> {
     setBusy(true);
     setError(null);
     const result = await request().catch(() => ({ error: { status: 0 } as AuthError }));
     setBusy(false);
-    if (result.error) {
-      setError(signInMessage(result.error));
-      return false;
-    }
-    return true;
+    if (result.error) setError(signInMessage(result.error));
+    return result.error;
   }
 
   const sendLink = () => authClient.signIn.magicLink({ email: email.trim(), callbackURL: CALLBACK, errorCallbackURL: ERROR_CALLBACK });
@@ -103,11 +101,10 @@ export function SignInForm({
   async function signIn(event: FormEvent) {
     event.preventDefault();
     setNotice(null);
-    if (await run(() => authClient.signIn.email({ email: email.trim(), password, callbackURL: CALLBACK }))) {
-      router.push(CALLBACK);
-    } else {
-      setPassword("");
-    }
+    const refused = await run(() => authClient.signIn.email({ email: email.trim(), password, callbackURL: CALLBACK }));
+    if (!refused) router.push(CALLBACK);
+    // S1b: the password clears only when it didn't match; "too many tries" keeps it for the retry.
+    else if (refused.code === "INVALID_EMAIL_OR_PASSWORD" || refused.code === "CREDENTIAL_ACCOUNT_NOT_FOUND") setPassword("");
   }
 
   async function emailMeALink() {
@@ -116,21 +113,21 @@ export function SignInForm({
       setError("Type your email above first, then tap the link again.");
       return;
     }
-    if (await run(sendLink)) go({ kind: "sent", what: "link" });
+    if (!(await run(sendLink))) go({ kind: "sent", what: "link" });
   }
 
   async function signUp(event: FormEvent) {
     event.preventDefault();
-    if (await run(sendSignUp)) go({ kind: "confirm" }, { keepPassword: true });
+    if (!(await run(sendSignUp))) go({ kind: "confirm" }, { keepPassword: true });
   }
 
   async function forgot(event: FormEvent) {
     event.preventDefault();
-    if (await run(sendReset)) go({ kind: "sent", what: "reset" });
+    if (!(await run(sendReset))) go({ kind: "sent", what: "reset" });
   }
 
   async function sendAgain(request: () => Promise<{ error: AuthError | null }>) {
-    if (await run(request)) setSentAgain(true);
+    if (!(await run(request))) setSentAgain(true);
   }
 
   async function signInWith(provider: "google" | "apple") {
