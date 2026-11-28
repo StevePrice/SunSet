@@ -24,7 +24,7 @@
     }
   ],
   "vars": {
-    "BETTER_AUTH_URL": "https://staging.sunsetsoul.app",
+    "BETTER_AUTH_URL": "https://www.sunsetsoul.app",
     "EMAIL_FROM": "Sunset Soul <hello@sunsetsoul.app>"
   },
   // Journal photos and voice recordings. Private: served only to their owner through /api/photos and /api/clips.
@@ -36,8 +36,14 @@
   "queues": { "producers": [{ "binding": "SCORING", "queue": "sunset-scoring-staging" }] },
   // Cloudflare Email Service (magic links, verification, password reset).
   "send_email": [{ "name": "EMAIL" }],
-  // Staging, deployed from the Steve branch. Production gets its own config when main is merged.
-  "routes": [{ "pattern": "staging.sunsetsoul.app", "custom_domain": true }],
+  // The site lives at www.sunsetsoul.app (moved from staging.sunsetsoul.app on 2026-11-28), still
+  // deployed from the Steve branch. staging.sunsetsoul.app stays attached only so its DNS record and
+  // certificate stay up for the Cloudflare redirect rule that sends it to www, keeping links people
+  // already have working. Remove it once old links no longer matter.
+  "routes": [
+    { "pattern": "www.sunsetsoul.app", "custom_domain": true },
+    { "pattern": "staging.sunsetsoul.app", "custom_domain": true }
+  ],
   "observability": {
     "enabled": true
   }
