@@ -1,6 +1,6 @@
 # Sunset Soul — Product Requirements Document (PRD)
 **Status:** Draft — MVP scope
-**Last updated:** November 28, 2026 (6.10f: Include my voice is on by default; 6.10d: shared sets include the voice). Previously November 24, 2026 (6.3: place details for the future Sunset Map, mostly already saved by the app; see "Your Sunset Map" in `sunset-soul-later-list.md`. Wording: friends now **"Add to the story"**, replacing "side of the story" and "memory"). Previously November 22, 2026 (added 6.10 Sunsets Together and the November 22 wording decisions; see `sunset-soul-build-spec-sunsets-together.md`) and November 8, 2026 (MVP flow fixes; see `sunset-soul-build-spec-flow-fixes.md`)
+**Last updated:** November 28, 2026 (6.10f: "Share my story" choice cards replace the Include my voice switch, With my voice chosen to start; 6.10d: shared sets include the voice). Previously November 24, 2026 (6.3: place details for the future Sunset Map, mostly already saved by the app; see "Your Sunset Map" in `sunset-soul-later-list.md`. Wording: friends now **"Add to the story"**, replacing "side of the story" and "memory"). Previously November 22, 2026 (added 6.10 Sunsets Together and the November 22 wording decisions; see `sunset-soul-build-spec-sunsets-together.md`) and November 8, 2026 (MVP flow fixes; see `sunset-soul-build-spec-flow-fixes.md`)
 **Companion docs:** Sunset Soul – Concept & Strategy (sunset-soul-concept.md) · Build Spec, Phase 4e flow fixes (sunset-soul-build-spec-flow-fixes.md) · Build Spec, Phase 4f Sunsets Together (sunset-soul-build-spec-sunsets-together.md) · Later List (sunset-soul-later-list.md)
 
 ---
@@ -149,7 +149,7 @@ Everyday people who are moved by beautiful, fleeting moments — not photographe
 
 ### 6.6 Sharing (Share-Out, MVP)
 - **Share** is the main button on Entry Detail. In the MVP (web app) it creates the link if needed and opens the phone's share menu right away; the link settings (Copy link, place name, Stop sharing) live on the From your friends screen.
-- **Sharing one sunset is the default.** Before the share menu opens, a short **Before you share** step appears only when it applies: **Who are you sending this to?** (if the photo has names, see 6.10g) and **Include my voice** (if the story was spoken, see 6.10f). If neither applies, the share menu opens right away. Sharing a set of sunsets with one person is a separate choice (6.10d).
+- **Sharing one sunset is the default.** Before the share menu opens, a short **Before you share** step appears only when it applies: **Who are you sending this to?** (if the photo has names, see 6.10g) and **Share my story** (with or without the voice, if the story was spoken, see 6.10f). If neither applies, the share menu opens right away. Sharing a set of sunsets with one person is a separate choice (6.10d).
 - Share generates a full-photo share card (vertical, sized for Stories) containing: the photo, title, and the story (if present). **No score**; only the logo mark top-left.
 - **When there is a native app** (later): tapping **Share** opens a share panel with large icons for **Instagram**, **Snapchat**, **TikTok**, and **Facebook**, plus **Messages** and a **More** button
   - Tapping an icon opens that app with the share card ready to post
@@ -284,7 +284,7 @@ When a sunset is shared by email, the email works like a postcard that invites t
 - **Share the set as one link:** the button reads **"Send Steve all your sunsets together"**, with the line "To share just one sunset, open it and tap Share."
   - A review step lists the sunsets with checkmarks, so the user can uncheck any they'd rather not include.
   - The Share Page shows the set in a scrolling list: *"Louise shared 12 sunsets with Steve"*, each with photo, title and story.
-  - **Include my voice** on the review step, on by default when any sunset in the set was told out loud (decided November 28, 2026). On the Share Page, each of those sunsets shows **"Hear Louise tell it"** under its title.
+  - **"Share my story"** on the review step, with the same two choices (**With my voice** chosen to start when any sunset in the set was told out loud; decided November 28, 2026). On the Share Page, each of those sunsets shows **"Hear Louise tell it"** under its title.
   - Friends react once to the whole set (one set of reactions, not one per photo).
   - **Stop sharing** works for the set as it does for single sunsets.
 
@@ -302,7 +302,7 @@ When a sunset is shared by email, the email works like a postcard that invites t
 - **Build note:** reuse the pieces from the user's own voice story (recording, time limit, saving, playback, speech to text). The new part is recording inside a web page.
 
 #### 6.10f Share it in your own voice
-- If the user's story was spoken, the Before you share step shows a switch: **Include my voice**. It is **on by default** (decided November 28, 2026; it was off, and people missed it, so friends got no way to listen). Under it: "Steve will hear you tell this story (0:48). Turn it off to share only the words."
+- If the user's story was spoken, the Before you share step asks **"Share my story"** with two big choice cards (the same style as "Who are you sending this to?"): **With my voice** ("Your voice (0:48) and the written story") and **Just the written story** ("No voice"). **With my voice is chosen to start** (decided November 28, 2026). It was a switch, off by default, at the far right of the screen: people didn't see it, so friends got no way to listen.
 - When on, the Share Page shows a play button, *"Hear Louise tell it"*, above the written story.
 - The voice is never on share images or the public map, only on the Share Page link.
 - If the user turns it off later, or deletes the recording, the voice disappears from the Share Page.
@@ -358,7 +358,7 @@ Designs for every MVP screen, in dark and light mode: https://claude.ai/artifact
 8. **You** — first name, email, Sign out
 9. **Share Page (web)** — "[Name] shared a sunset with you", photo, title, optional "Hear [Name] tell it", story, "Let [Name] know you saw it", four reactions, note box, "Add to the story" (type it or say it), one Send, thank-you, "Start your own Journal". Variants: personal link ("Steve, you're in Louise's sunset", with "I was there!") and a shared set ("Steve, Louise shared 11 sunsets with you")
 10. **Sunsets with [Name]** — every sunset with one person, "Send Steve all your sunsets together", then a review step to leave any out
-11. **Before you share** — "Who are you sending this to?" and Include my voice (shown only when they apply)
+11. **Before you share** — "Who are you sending this to?" and "Share my story" (With my voice / Just the written story) (shown only when they apply)
 12. **Live Map** and **Settings** — later; designed right before they're built (see the Later List)
 
 The separate Score Result screen is replaced by the Wow line and "Scoring…" on Entry Detail.
@@ -399,6 +399,6 @@ The full list of later features lives in `sunset-soul-later-list.md`.
 
 **Decided November 22, 2026:** what friends add by speaking is up to 1 minute; every friend the sunset is sent to can add to the story; photos of children are never allowed on the public map; voice wording is "Private until you share it" (6.10f); the reactions screen is titled "From your friends" and its row says "See what friends sent" (Afterglow stays the internal name); the Journal switch is "Stories · Photos" with the filter "All · With people · Pure sunset"; "Choose from your photos" comes before "Take a photo"; in the MVP (web app), photos taken in the app stay in the Journal with no extra save step.
 
-**Decided November 28, 2026:** Include my voice is on by default when the story was spoken (6.10f), and shared sets include the voice on each spoken sunset (6.10d).
+**Decided November 28, 2026:** the Include my voice switch becomes two choice cards under "Share my story" (With my voice / Just the written story), with With my voice chosen to start when the story was spoken (6.10f), and shared sets include the voice on each spoken sunset (6.10d).
 
 **Noted November 24, 2026:** the app already saves each entry's location and place name, and the state and country can be looked up from the location, so the future Sunset Map needs no new building in the MVP (6.3). A place, for the Sunset Map, is a city or a named location such as a park or beach. **"Add to the story"** replaces "Add your side of the story" and "memory" for what friends add (6.10e).
