@@ -41,3 +41,5 @@ Still pictures of every screen in the Phase 4e designs, in dark mode and light m
 | 26 | From your friends, with memories (D10) | 2.9 | [dark](dark/26-from-your-friends-with-memories.jpg) | [light](light/26-from-your-friends-with-memories.jpg) |
 
 The reaction icon comparison picture (16) was removed on November 22: the sunset-style icons and the open-arms Sending hugs icon are built and appear on every screen above.
+
+**Voice update, November 28, 2026:** **Include my voice is now on by default** when the story was spoken (MVP PRD 6.10f), because friends were getting no way to listen when it was left off. Picture 23 (Before you share) and picture 20 (Share the set, review) were redrawn with the switch on; the note under it now reads "Steve will hear you tell this story (0:48). Turn it off to share only the words." **Shared sets include the voice** (PRD 6.10d): picture 21 now shows "Hear Louise tell it" under each sunset that was told out loud.
