@@ -3,11 +3,11 @@ import { readFileSync } from "node:fs";
 import { expect, type Locator, type Page, type Response } from "@playwright/test";
 
 export const deployed = Boolean(process.env.E2E_BASE_URL);
-const logPath = process.env.E2E_SERVER_LOG ?? "e2e/server.log";
+const mailPath = process.env.E2E_EMAIL_LOG ?? "e2e/emails.log";
 
 function emailsTo(address: string): string[] {
-  // NEXTJS_ENV=development logs each email as `[email] to=... subject="..."` and then its text.
-  return readFileSync(logPath, "utf8").split("[email] to=").filter((chunk) => chunk.startsWith(`${address} `));
+  // start-server.mjs's mailbox writes each email as `[email] to=... subject="..."` and then its text.
+  return readFileSync(mailPath, "utf8").split("[email] to=").filter((chunk) => chunk.startsWith(`${address} `));
 }
 
 /** How many emails have been logged for this address so far (pass it to emailedLink as `after`). */

@@ -6,10 +6,17 @@ export type EmailMessage = { to: string; subject: string; text: string; html: st
 type EmailEnv = Pick<CloudflareEnv, "EMAIL" | "EMAIL_FROM" | "NEXTJS_ENV">;
 
 // In local development the message is logged instead of sent, so sign-in links can be
-// copied from the `next dev` output.
+// copied from the `next dev` output. The smoke tests also set E2E_MAILBOX_URL (wrangler.e2e.jsonc):
+// the server's output can arrive in bursts, late, so each email is posted to the tests' mailbox too.
 export async function sendEmail(env: EmailEnv, message: EmailMessage): Promise<void> {
   if (env.NEXTJS_ENV === "development") {
     console.log(`[email] to=${message.to} subject="${message.subject}"\n${message.text}`);
+    const mailbox = (env as { E2E_MAILBOX_URL?: string }).E2E_MAILBOX_URL;
+    if (mailbox) {
+      await fetch(mailbox, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(message) }).catch((error) =>
+        console.error("E2E mailbox unreachable:", error),
+      );
+    }
     return;
   }
   await env.EMAIL.send({ from: env.EMAIL_FROM, ...message });

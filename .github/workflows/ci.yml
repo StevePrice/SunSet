@@ -103,6 +103,7 @@ jobs:
             apps/web/playwright-report
             apps/web/test-results
             apps/web/e2e/server.log
+            apps/web/e2e/emails.log
           if-no-files-found: ignore
 
   scorer:
