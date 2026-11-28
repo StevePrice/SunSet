@@ -42,7 +42,7 @@ export async function POST(request: Request, ctx: RouteContext<"/s/[id]/addition
   if (result.status === "limited") return Response.json({ error: "That's a lot of sending. Please try again later." }, { status: 429 });
   if (result.status === "need_name") return Response.json({ needName: true }, { status: 400 });
   if (result.status === "not_found") return Response.json({ error: "This sunset isn't shared any more." }, { status: 404 });
-  if (result.status === "empty") return Response.json({ error: "Type something, or tap Say it, to add to the story." }, { status: 400 });
+  if (result.status === "empty") return Response.json({ error: "Write something, or tap the mic, to add to the story." }, { status: 400 });
 
   if (result.droppedKey) {
     const { env } = await getCloudflareContext({ async: true });
