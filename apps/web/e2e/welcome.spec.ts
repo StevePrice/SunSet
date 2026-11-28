@@ -10,9 +10,9 @@ test.skip(deployed, "Reads the sign-in email from the server log; local and CI o
 
 test("a new account by email link gives its first name once, then can change it on You", async ({ page }) => {
   await page.goto("/sign-in");
-  await page.getByPlaceholder("Email").fill(email);
+  await page.getByLabel("Your email").fill(email);
   const before = emailCount(email);
-  const response = await submitAuth(page, page.getByRole("button", { name: "Email me a sign-in link" }), "/sign-in/magic-link");
+  const response = await submitAuth(page, page.getByRole("button", { name: "Email me a sign-in link instead" }), "/sign-in/magic-link");
   expect(response.status(), "magic-link response").toBe(200);
 
   // The link signs in and lands on the Journal, which sends a nameless account to Welcome.

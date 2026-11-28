@@ -126,9 +126,9 @@ test("disable the account: signed out at once, and no password or magic-link sig
 
   // Magic link: the email can still be sent, but opening it starts no session.
   await user.goto("/sign-in");
-  await user.getByPlaceholder("Email").fill(userEmail);
+  await user.getByLabel("Your email").fill(userEmail);
   const before = emailCount(userEmail);
-  const request = await submitAuth(user, user.getByRole("button", { name: "Email me a sign-in link" }), "/sign-in/magic-link");
+  const request = await submitAuth(user, user.getByRole("button", { name: "Email me a sign-in link instead" }), "/sign-in/magic-link");
   expect(request.status()).toBe(200);
   await user.goto(await emailedLink(userEmail, before));
   await expectSignedOut(user);

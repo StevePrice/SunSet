@@ -30,7 +30,9 @@ export const metadata = { title: "Your Journal · Sunset Soul" };
 
 export default async function JournalPage(props: PageProps<"/journal">) {
   const user = await getCurrentUser();
-  if (!user) redirect("/sign-in");
+  // A confirmation link that expired or was used comes back here with ?error= (Better Auth sends
+  // it to the callback); Sign in then says so and offers a new link (Sign In Build Spec, Part 3).
+  if (!user) redirect((await props.searchParams).error ? "/sign-in?link=expired" : "/sign-in");
   // First sign-in without a first name (accounts made by email link or a social sign-in with no
   // name): ask for it once, so the Share Page can say "[Name] shared a sunset with you".
   if (!user.name.trim()) redirect("/welcome");
