@@ -1,5 +1,5 @@
 # Sunset Soul — Later List
-**Started:** November 8, 2026, by Louise. **Updated:** November 24, 2026: reorganized by *when* each feature should be built (Release A Friends become users, then Release B Your Sunset Map, then Release C Bucket List and trips; the story travels with every share; Phase 6 Live Map; proposed Release D Family Circle and Release E finding and looking back). Keepsakes and business are no longer tied to the holidays. Earlier updates: November 22 (Sunsets Together, Finding Your Sunsets, native app section).
+**Started:** November 8, 2026, by Louise. **Updated:** November 28, 2026: Continue with Google added to Soon after launch, Continue with Apple to the native app section. Before that, November 24, 2026: reorganized by *when* each feature should be built (Release A Friends become users, then Release B Your Sunset Map, then Release C Bucket List and trips; the story travels with every share; Phase 6 Live Map; proposed Release D Family Circle and Release E finding and looking back). Keepsakes and business are no longer tied to the holidays. Earlier updates: November 22 (Sunsets Together, Finding Your Sunsets, native app section).
 **What this is:** features we've decided are *not* in the MVP, kept in one place so good ideas aren't lost, and arranged in the order we expect to build them. Each one is designed right before it's built, using the design system and the flow map. When a group is chosen for building, it gets its own build spec (like Phase 4e flow fixes and Phase 4f Sunsets Together).
 **Related:** MVP requirements in `sunset-soul-prd.md` · MVP decisions in `claude/sunset-soul-flow-fixes.md` · Concept doc "Later (v2+)".
 
@@ -41,6 +41,7 @@ Small, low-risk additions that real users will need quickly. Could be one small 
 - **"Be in it" capture tip:** a gentle suggestion to turn around and take a silhouette photo against the light. Supports the people test.
 - **Safety: a gentle check on saved stories** (before a wider public launch): if a story suggests someone is in crisis, show a kind message with a crisis line for their country. The old interview had this, triggered by its follow-up questions; the Phase 4e story screen has no follow-up questions, so the message had no trigger. Dropped for the beta on November 23 (Steve). Needs careful wording, country-specific numbers and review before it comes back.
 - **A Share Page that opens like a sunset:** the photo warms from dusk to full color when a friend opens the link.
+- **Continue with Google** (added November 28): one-tap sign in and sign up on the Sign in screen, below email and password. The code is ready; Steve registers Sunset Soul with Google (free) and adds the keys. Showing the Sunset Soul name and logo on Google's screen needs a brand check of about 2 to 3 business days. Setup steps are in `sunset-soul-build-spec-sign-in.md`.
 
 ---
 
@@ -220,6 +221,7 @@ Sunset Soul is a web app for the MVP. These features need, or work much better i
 - **Golden-hour daily moment:** a nudge to capture tonight's sunset (BeReal-style), possibly saying whether tonight's sky looks promising ("Worth stepping outside").
 - **Notification when a friend reacts.**
 - **Home-screen widget** for a close circle (Locket-style).
+- **Continue with Apple** (added November 28): added when we decide to build the phone app, since it needs the $99-a-year Apple Developer Program, which the App Store needs anyway. Apple's sign-in key must be renewed at least every 6 months, ideally automatically. Setup steps are in `sunset-soul-build-spec-sign-in.md`.
 
 ---
 
