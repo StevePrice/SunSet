@@ -74,6 +74,16 @@ export function BackLink({ href, label }: { href: string; label: string }) {
   );
 }
 
+/** The same Back, as a button, for steps inside one screen (Sign in's Create account and Reset). */
+export function BackButton({ onClick, label = "Back" }: { onClick: () => void; label?: string }) {
+  return (
+    <button type="button" onClick={onClick} className="-ml-1 inline-flex min-h-12 items-center gap-1 self-start text-label font-bold">
+      <Icon>{chevronLeft}</Icon>
+      {label}
+    </button>
+  );
+}
+
 /**
  * The header on signed-in screens: the horizontal logo (36px tall, linking to the Journal), or a
  * Back link on Entry Detail and Afterglow; New sunset on the right.

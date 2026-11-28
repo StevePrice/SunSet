@@ -71,3 +71,16 @@ The reaction icon comparison picture (16) was removed on November 22: the sunset
 - **Shorter photo** (300 px tall in the designs) and **long stories cut to four lines** with **Read more**; a shorter footer.
 - Pictures **24** (D8) and **25** (D9) are redrawn, plus **21** (shared set: one-row reactions and the reply box, no "Add to the story" heading), **27** (after sending, Release A) and **35** (one-row reactions when Louise reacts to a sunset sent back).
 - Not changed: "Send Louise a sunset" (picture 28) keeps its **Type it · Say it** buttons.
+
+**Signing in** (canvas row "Journey S", November 28, 2026; [Sign In Build Spec](../../sunset-soul-build-spec-sign-in.md))
+
+| # | Screen | Dark | Light |
+|---|---|---|---|
+| 38 | Sign in: email and password (S1) | [dark](dark/38-sign-in.jpg) | [light](light/38-sign-in.jpg) |
+| 39 | Password didn't match (S1b) | [dark](dark/39-sign-in-password-didnt-match.jpg) | [light](light/39-sign-in-password-didnt-match.jpg) |
+| 40 | Create an account (S2) | [dark](dark/40-create-account.jpg) | [light](light/40-create-account.jpg) |
+| 41 | Confirm your email (S3) | [dark](dark/41-confirm-your-email.jpg) | [light](light/41-confirm-your-email.jpg) |
+| 42 | Reset your password (S4) | [dark](dark/42-reset-your-password.jpg) | [light](light/42-reset-your-password.jpg) |
+| 43 | Choose a new password, from the email (S5) | [dark](dark/43-choose-a-new-password.jpg) | [light](light/43-choose-a-new-password.jpg) |
+| 44 | Check your email, sign-in link (S6) | [dark](dark/44-check-your-email-sign-in-link.jpg) | [light](light/44-check-your-email-sign-in-link.jpg) |
+| 45 | Email: you already have an account (S7, new) | [dark](dark/45-email-you-already-have-an-account.jpg) | [light](light/45-email-you-already-have-an-account.jpg) |

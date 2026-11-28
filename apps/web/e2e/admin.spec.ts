@@ -7,7 +7,7 @@
 // from the server log, and it needs an ADMIN_EMAILS account. See the pull request that added this
 // file for what running it on staging would take.
 import { expect, test, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
-import { deployed, emailCount, emailedLink, expectSignedOut, signIn, signUp, submitAuth, trySignIn } from "./helpers";
+import { deployed, emailCount, emailedLink, expectSignedOut, gotoSignIn, signIn, signUp, submitAuth, trySignIn } from "./helpers";
 
 // Must match ADMIN_EMAILS in wrangler.e2e.jsonc. The address and password are fixed so a local rerun
 // against the same database signs back in to the admin made by the first run.
@@ -125,10 +125,10 @@ test("disable the account: signed out at once, and no password or magic-link sig
   await expectSignedOut(user);
 
   // Magic link: the email can still be sent, but opening it starts no session.
-  await user.goto("/sign-in");
-  await user.getByPlaceholder("Email").fill(userEmail);
+  await gotoSignIn(user);
+  await user.getByLabel("Your email").fill(userEmail);
   const before = emailCount(userEmail);
-  const request = await submitAuth(user, user.getByRole("button", { name: "Email me a sign-in link" }), "/sign-in/magic-link");
+  const request = await submitAuth(user, user.getByRole("button", { name: "Email me a sign-in link instead" }), "/sign-in/magic-link");
   expect(request.status()).toBe(200);
   await user.goto(await emailedLink(userEmail, before));
   await expectSignedOut(user);
