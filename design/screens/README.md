@@ -36,8 +36,8 @@ Still pictures of every screen in the Phase 4e designs, in dark mode and light m
 | 21 | Share Page, a set of sunsets (D5) | 2.5 | [dark](dark/21-share-page-set.jpg) | [light](light/21-share-page-set.jpg) |
 | 22 | Entry Detail with names and what friends added to the story (D6) | 2.6 | [dark](dark/22-entry-detail-names-and-memories.jpg) | [light](light/22-entry-detail-names-and-memories.jpg) |
 | 23 | Before you share (D7) | 2.7 | [dark](dark/23-before-you-share.jpg) | [light](light/23-before-you-share.jpg) |
-| 24 | Share Page, personal link, added to the story by speaking (D8) | 2.8 | [dark](dark/24-share-page-personal-link.jpg) | [light](light/24-share-page-personal-link.jpg) |
-| 25 | Share Page, any friend, added to the story by typing (D9) | 2.8 | [dark](dark/25-share-page-add-your-memory.jpg) | [light](light/25-share-page-add-your-memory.jpg) |
+| 24 | Share Page, personal link (D8) | 2.8 | [dark](dark/24-share-page-personal-link.jpg) | [light](light/24-share-page-personal-link.jpg) |
+| 25 | Share Page, any friend, typed in the reply box (D9) | 2.8 | [dark](dark/25-share-page-add-your-memory.jpg) | [light](light/25-share-page-add-your-memory.jpg) |
 | 26 | From your friends, with what friends added (D10) | 2.9 | [dark](dark/26-from-your-friends-with-memories.jpg) | [light](light/26-from-your-friends-with-memories.jpg) |
 
 The reaction icon comparison picture (16) was removed on November 22: the sunset-style icons and the open-arms Sending hugs icon are built and appear on every screen above.
@@ -62,3 +62,12 @@ The reaction icon comparison picture (16) was removed on November 22: the sunset
 
 - The You screen gets a "Sent to you" row that opens screen 36 (not drawn).
 - In pictures 18, 22 and 24–37 the logo is redrawn from the brand mark for the picture; use the real logo file in the app.
+
+**Voice update, November 28, 2026:** the **Include my voice switch is replaced by two choice cards** under the heading **"Share my story"**: **With my voice** ("Your voice (0:48) and the written story") and **Just the written story** ("No voice"), in the same style as "Who are you sending this to?". **With my voice is chosen to start.** The switch was at the far right of the screen and people didn't see it, so friends got no way to listen (MVP PRD 6.10f). Picture 23 (Before you share) and picture 20 (Share the set, review) are redrawn. **Shared sets include the voice** (PRD 6.10d): picture 21 shows "Hear Louise tell it" under each sunset that was told out loud.
+
+**Shorter Share Page, November 28, 2026** (MVP PRD 6.9a, 6.10d, 6.10e): the Share Page was about 2½ phone screens long. Now:
+- **Reactions in one row** (icon, label and count), not two rows of two.
+- **One reply box:** a card headed **"Add to the story"** with one box, placeholder **"Write back to Louise (optional)"**, and a **microphone button inside the box** to say it. It replaces the separate note box and the Type it · Say it buttons.
+- **Shorter photo** (300 px tall in the designs) and **long stories cut to four lines** with **Read more**; a shorter footer.
+- Pictures **24** (D8) and **25** (D9) are redrawn, plus **21** (shared set: one-row reactions and the reply box, no "Add to the story" heading), **27** (after sending, Release A) and **35** (one-row reactions when Louise reacts to a sunset sent back).
+- Not changed: "Send Louise a sunset" (picture 28) keeps its **Type it · Say it** buttons.
