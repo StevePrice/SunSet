@@ -39,7 +39,7 @@ export default async function ShareSetPage(props: PageProps<"/journal/people/[na
           timeZone: e.timeZone,
           spoken: lengths.has(e.id),
         }))}
-        initialVoice={live?.includeVoice ?? false}
+        initialVoice={live?.includeVoice ?? true}
         sharingAgain={live !== null}
       />
     </main>
