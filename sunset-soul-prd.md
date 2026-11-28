@@ -1,6 +1,6 @@
 # Sunset Soul — Product Requirements Document (PRD)
 **Status:** Draft — MVP scope
-**Last updated:** November 28, 2026 (6.10f: "Share my story" choice cards replace the Include my voice switch, With my voice chosen to start; 6.10d: shared sets include the voice). Previously November 24, 2026 (6.3: place details for the future Sunset Map, mostly already saved by the app; see "Your Sunset Map" in `sunset-soul-later-list.md`. Wording: friends now **"Add to the story"**, replacing "side of the story" and "memory"). Previously November 22, 2026 (added 6.10 Sunsets Together and the November 22 wording decisions; see `sunset-soul-build-spec-sunsets-together.md`) and November 8, 2026 (MVP flow fixes; see `sunset-soul-build-spec-flow-fixes.md`)
+**Last updated:** November 28, 2026 (6.9a: shorter Share Page, one-row reactions, one reply box with a mic; 6.10f: "Share my story" choice cards replace the Include my voice switch, With my voice chosen to start; 6.10d: shared sets include the voice). Previously November 24, 2026 (6.3: place details for the future Sunset Map, mostly already saved by the app; see "Your Sunset Map" in `sunset-soul-later-list.md`. Wording: friends now **"Add to the story"**, replacing "side of the story" and "memory"). Previously November 22, 2026 (added 6.10 Sunsets Together and the November 22 wording decisions; see `sunset-soul-build-spec-sunsets-together.md`) and November 8, 2026 (MVP flow fixes; see `sunset-soul-build-spec-flow-fixes.md`)
 **Companion docs:** Sunset Soul – Concept & Strategy (sunset-soul-concept.md) · Build Spec, Phase 4e flow fixes (sunset-soul-build-spec-flow-fixes.md) · Build Spec, Phase 4f Sunsets Together (sunset-soul-build-spec-sunsets-together.md) · Later List (sunset-soul-later-list.md)
 
 ---
@@ -199,21 +199,21 @@ The web page that opens when a friend taps a shared link. Its look matches the f
 
 - A small label at the top: *"[Name] shared a sunset with you"* (or *"[Friend], you're in [Name]'s sunset"* on a personal link, see 6.10g)
 - The photo at the top of the page, with nothing on it
-- Below it: the entry's title, date and place, and story (if present). **No score.**
+- Below it: the entry's title, date and place, and story (if present). **No score.** Long stories show the first four lines with **Read more** (decided November 28, 2026, to shorten the page).
 - If the user chose to include their voice: a play button, *"Hear [Name] tell it"*, above the story (see 6.10f)
 - **An invitation above the reactions,** asking the friend to reply to the sender:
   - Heading: **"Let [Name] know you saw it"**
-  - Smaller line underneath: **"Tap one or more, and add a note if you like."**
-- Four reaction buttons in two rows of two: **Wow**, **Wish I was there**, **Love this!**, **Sending hugs**
+  - Smaller line underneath: **"Tap one or more."**
+- Four reaction buttons in **one row** (icon on top, label and count underneath; decided November 28, 2026): **Wow**, **Wish I was there**, **Love this!**, **Sending hugs**
   - Rounded "pill" buttons with a line icon in the Sunset Soul style beside each word (Wow: sun with rays; Wish I was there: horizon; Love this!: heart; Sending hugs: a person with open arms). No emoji.
   - Sending hugs responds to the person, so it fits happy and bittersweet stories alike.
 - The first time a friend taps a reaction, they're asked for their first name (one quick prompt; they aren't asked again on that device)
 - When a friend taps a reaction:
   - The button fills with the `reaction-selected` color (peach blush), a small checkmark appears beside the count (never color alone), the icon gives one short animation (skipped under reduced motion), and the count goes up by one
-  - A box appears to add a short note, with the placeholder text **"Add a note for [Name] (optional)"** and a **Send** button in the `action` color
+  - (The separate note box is replaced by the one reply box below.)
   - Tapping the reaction again undoes it
 - **After sending,** a short thank-you replaces the note box: **"Sent! [Name] will see your reaction."** (or, if the friend added to the story, **"Sent! [Name] will see your reaction and what you added to the story."**). Friends can still change their reactions afterward.
-- Under the reactions and note: **"Were you there? Add to the story."** (type it or say it, see 6.10e). One **Send** button sends the reactions, note and what they added together.
+- **One reply box** under the reactions (decided November 28, 2026, replacing the separate note box and the Type it · Say it card): a card headed **"Add to the story"** holding one box with the placeholder **"Write back to [Name] (optional)"** and a **microphone button inside the box** to say it instead (see 6.10e), and the line "Only [Name] will read or hear it." One **Send** button sends the reactions and what they wrote or said together.
 - At the bottom: a **Start your own Journal** link that invites friends to join the app (the built-in growth path). It's styled as a text link, not a button, so Send stays the one main button on the page (design system rule).
 - No app download or account is needed to react
 
@@ -285,16 +285,16 @@ When a sunset is shared by email, the email works like a postcard that invites t
   - A review step lists the sunsets with checkmarks, so the user can uncheck any they'd rather not include.
   - The Share Page shows the set in a scrolling list: *"Louise shared 12 sunsets with Steve"*, each with photo, title and story.
   - **"Share my story"** on the review step, with the same two choices (**With my voice** chosen to start when any sunset in the set was told out loud; decided November 28, 2026). On the Share Page, each of those sunsets shows **"Hear Louise tell it"** under its title.
-  - Friends react once to the whole set (one set of reactions, not one per photo).
+  - Friends react once to the whole set (one set of reactions, not one per photo), with the same one-row reactions and one **"Write back to Louise"** box with a microphone (typed or spoken).
   - **Stop sharing** works for the set as it does for single sunsets.
 
 #### 6.10e Add to the story (type it or say it)
 **Wording (decided November 24, 2026):** "Add to the story" replaces "Add your side of the story" and "memory" everywhere, because "side of the story" can sound like a disagreement. It also works for friends who weren't there.
 - On the Share Page, under the reactions: **"Were you there? Add to the story."**
 - **Every friend the user sends the sunset to can add to the story,** on the normal link and on personal links.
-- The friend chooses to **type it** or **say it**:
-  - **Type it:** a box for what they want to add (longer than a note; limit to be set, e.g. about 500 characters).
-  - **Say it:** a record button in the web page. The browser asks once for microphone permission. **Up to 1 minute.** The AI turns it into text as well, so the user can read or listen.
+- The friend **types it** in the reply box, or **says it** with the microphone button inside the box (one box replaces the separate note box and Type it · Say it buttons, decided November 28, 2026):
+  - **Type it:** what they want to add, from a short note to a longer memory (limit to be set, e.g. about 500 characters).
+  - **Say it:** tapping the mic records in the web page. The browser asks once for microphone permission. **Up to 1 minute.** The AI turns it into text as well, so the user can read or listen.
   - If recording isn't available (some in-app browsers inside Facebook, Instagram or messaging apps block the microphone, as do some older phones), the page quietly offers typing only.
 - No app or account needed. The friend gives their first name (same prompt as reactions), or it's already known from a personal link (6.10g).
 - The user sees each one on Entry Detail and on the From your friends screen as **"Steve added to the story"**, with a play button if it was spoken.
@@ -356,7 +356,7 @@ Designs for every MVP screen, in dark and light mode: https://claude.ai/artifact
 6. **Entry Detail** — full photo, title, date and place, names ("With Steve"), Wow line, story, recording, what friends added to the story, Edit, Share, "See what friends sent" row, Score details (closed), Delete
 7. **From your friends** (internal name: Afterglow) — totals for four reactions, what friends added to the story, names, notes, Share again, link settings
 8. **You** — first name, email, Sign out
-9. **Share Page (web)** — "[Name] shared a sunset with you", photo, title, optional "Hear [Name] tell it", story, "Let [Name] know you saw it", four reactions, note box, "Add to the story" (type it or say it), one Send, thank-you, "Start your own Journal". Variants: personal link ("Steve, you're in Louise's sunset", with "I was there!") and a shared set ("Steve, Louise shared 11 sunsets with you")
+9. **Share Page (web)** — "[Name] shared a sunset with you", photo, title, optional "Hear [Name] tell it", story, "Let [Name] know you saw it", four reactions in one row, "Add to the story" with one reply box and a mic, one Send, thank-you, "Start your own Journal". Variants: personal link ("Steve, you're in Louise's sunset", with "I was there!") and a shared set ("Steve, Louise shared 11 sunsets with you")
 10. **Sunsets with [Name]** — every sunset with one person, "Send Steve all your sunsets together", then a review step to leave any out
 11. **Before you share** — "Who are you sending this to?" and "Share my story" (With my voice / Just the written story) (shown only when they apply)
 12. **Live Map** and **Settings** — later; designed right before they're built (see the Later List)
@@ -399,6 +399,6 @@ The full list of later features lives in `sunset-soul-later-list.md`.
 
 **Decided November 22, 2026:** what friends add by speaking is up to 1 minute; every friend the sunset is sent to can add to the story; photos of children are never allowed on the public map; voice wording is "Private until you share it" (6.10f); the reactions screen is titled "From your friends" and its row says "See what friends sent" (Afterglow stays the internal name); the Journal switch is "Stories · Photos" with the filter "All · With people · Pure sunset"; "Choose from your photos" comes before "Take a photo"; in the MVP (web app), photos taken in the app stay in the Journal with no extra save step.
 
-**Decided November 28, 2026:** the Include my voice switch becomes two choice cards under "Share my story" (With my voice / Just the written story), with With my voice chosen to start when the story was spoken (6.10f), and shared sets include the voice on each spoken sunset (6.10d).
+**Decided November 28, 2026:** the Share Page is shorter: reactions in one row with counts, one "Add to the story" card with a single reply box and a mic button (replacing the note box and the Type it · Say it card), and long stories cut to four lines with Read more (6.9a, 6.10e, 6.10d). Also, the Include my voice switch becomes two choice cards under "Share my story" (With my voice / Just the written story), with With my voice chosen to start when the story was spoken (6.10f), and shared sets include the voice on each spoken sunset (6.10d).
 
 **Noted November 24, 2026:** the app already saves each entry's location and place name, and the state and country can be looked up from the location, so the future Sunset Map needs no new building in the MVP (6.3). A place, for the Sunset Map, is a city or a named location such as a park or beach. **"Add to the story"** replaces "Add your side of the story" and "memory" for what friends add (6.10e).
