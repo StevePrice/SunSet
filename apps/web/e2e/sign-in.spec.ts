@@ -3,7 +3,7 @@
 // password alone; a wrong password gets the plain message. Local and CI only: it reads the emails
 // from the server log.
 import { expect, test } from "@playwright/test";
-import { deployed, emailCount, emailedLink, emailedSubject, expectSignedOut, signUp, submitAuth, trySignIn } from "./helpers";
+import { deployed, emailCount, emailedLink, emailedSubject, expectSignedOut, gotoSignIn, signUp, submitAuth, trySignIn } from "./helpers";
 
 test.skip(deployed, "Reads emails from the server log; local and CI only.");
 
@@ -17,7 +17,7 @@ test("signing up again with the same email sends a sign-in link and keeps the pa
 
   const context = await browser.newContext();
   const page = await context.newPage();
-  await page.goto("/sign-in?mode=sign-up");
+  await gotoSignIn(page, "/sign-in?mode=sign-up");
   await page.getByLabel("Your email").fill(email);
   await page.getByLabel("Choose a password", { exact: true }).fill(`Other-${crypto.randomUUID()}`);
   const before = emailCount(email);
@@ -37,7 +37,7 @@ test("signing up again with the same email sends a sign-in link and keeps the pa
   const signIn = await fresh.newPage();
   const wrong = await trySignIn(signIn, email, "not-the-password");
   expect(wrong.status()).toBe(401);
-  await expect(signIn.getByRole("alert")).toHaveText(
+  await expect(signIn.locator("main").getByRole("alert")).toHaveText(
     "That email and password don't match. Try again, or tap Forgot your password? to choose a new one.",
   );
   await expect(signIn.getByLabel("Your email")).toHaveValue(email);
@@ -49,7 +49,7 @@ test("signing up again with the same email sends a sign-in link and keeps the pa
 });
 
 test("an email link opens Check your email, and Send the link again sends one more", async ({ page }) => {
-  await page.goto("/sign-in");
+  await gotoSignIn(page);
   await page.getByLabel("Your email").fill(email);
   const before = emailCount(email);
   await submitAuth(page, page.getByRole("button", { name: "Email me a sign-in link instead" }), "/sign-in/magic-link");

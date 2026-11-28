@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { BackButton } from "@/components/app-nav";
 import { Button } from "@/components/button";
 import { Logo } from "@/components/logo";
@@ -47,6 +47,14 @@ export function SignInForm({
   const [notice, setNotice] = useState<SignInNotice>(initialNotice);
   const [error, setError] = useState<string | null>(null);
   const [sentAgain, setSentAgain] = useState(false);
+  // The fields show before the page's script has loaded; a tap on Sign in or the email link before
+  // then would do nothing, so the buttons wait until it has (a slow phone, or a test).
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const blocked = busy || !hydrated;
   const heading = useRef<HTMLHeadingElement>(null);
   const firstStep = useRef(true);
 
@@ -136,7 +144,7 @@ export function SignInForm({
       {notice === "link-expired" && (
         <div role="status" className={`${noticeClass} flex flex-col items-start gap-1`}>
           <p>{LINK_EXPIRED}</p>
-          <button type="button" onClick={emailMeALink} disabled={busy} className="inline-flex min-h-12 items-center text-label font-bold underline">
+          <button type="button" onClick={emailMeALink} disabled={blocked} className="inline-flex min-h-12 items-center text-label font-bold underline">
             Email me a new link
           </button>
           {!email && <p className="text-caption text-ink-muted">Type your email below first.</p>}
@@ -224,7 +232,7 @@ export function SignInForm({
         <div className="mt-auto flex flex-col items-center gap-2 pt-6">
           <Button
             className="w-full"
-            disabled={busy || sentAgain}
+            disabled={blocked || sentAgain}
             onClick={() => sendAgain(step.kind === "confirm" ? sendSignUp : link ? sendLink : sendReset)}
             aria-live="polite"
           >
@@ -264,7 +272,7 @@ export function SignInForm({
             value={password}
             onChange={setPassword}
           />
-          <Button type="submit" variant="action" className="w-full" disabled={busy}>
+          <Button type="submit" variant="action" className="w-full" disabled={blocked}>
             Create account
           </Button>
         </form>
@@ -292,7 +300,7 @@ export function SignInForm({
         {messages}
         <form onSubmit={forgot} className="flex flex-col gap-5">
           {emailField}
-          <Button type="submit" variant="action" className="w-full" disabled={busy}>
+          <Button type="submit" variant="action" className="w-full" disabled={blocked}>
             Email me a reset link
           </Button>
         </form>
@@ -315,11 +323,11 @@ export function SignInForm({
         <button type="button" className={`${textLink} self-start`} onClick={() => go({ kind: "forgot" })}>
           Forgot your password?
         </button>
-        <Button type="submit" variant="action" className="w-full" disabled={busy}>
+        <Button type="submit" variant="action" className="w-full" disabled={blocked}>
           Sign in
         </Button>
       </form>
-      <button type="button" className={`${textLink} self-center`} onClick={emailMeALink} disabled={busy}>
+      <button type="button" className={`${textLink} self-center`} onClick={emailMeALink} disabled={blocked}>
         Email me a sign-in link instead
       </button>
 
@@ -346,7 +354,7 @@ export function SignInForm({
       <hr className="border-divider" />
       <div className="flex flex-col gap-3">
         <p>New to Sunset Soul?</p>
-        <Button className="w-full" onClick={() => go({ kind: "sign-up" }, { keepPassword: false })}>
+        <Button className="w-full" disabled={!hydrated} onClick={() => go({ kind: "sign-up" })}>
           Create an account
         </Button>
       </div>

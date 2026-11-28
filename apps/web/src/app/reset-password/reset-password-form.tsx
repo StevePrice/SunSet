@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { Button } from "@/components/button";
 import { PasswordField } from "@/components/password-field";
 import { noticeClass } from "@/components/styles";
@@ -20,6 +20,12 @@ export function ResetPasswordForm() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Save waits for the page's script, so an early tap isn't lost.
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   if (!token || params.get("error")) {
     return (
@@ -72,7 +78,7 @@ export function ResetPasswordForm() {
         onChange={setPassword}
         autoFocus
       />
-      <Button type="submit" variant="action" className="w-full" disabled={busy}>
+      <Button type="submit" variant="action" className="w-full" disabled={busy || !hydrated}>
         Save and sign in
       </Button>
     </form>

@@ -64,9 +64,18 @@ export async function submitAuth(page: Page, button: Locator, path: string): Pro
   }
 }
 
+/**
+ * Opens a sign-in screen and waits for its script: the fields show first, and the buttons stay
+ * disabled until it has loaded, so typing earlier could be lost.
+ */
+export async function gotoSignIn(page: Page, path = "/sign-in") {
+  await page.goto(path);
+  await expect(page.locator("main button[type=submit]")).toBeEnabled();
+}
+
 /** Fills in the password sign-in form (S1) and submits it. Returns the response; doesn't check it. */
 export async function trySignIn(page: Page, email: string, password: string): Promise<Response> {
-  await page.goto("/sign-in");
+  await gotoSignIn(page);
   await page.getByLabel("Your email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   return submitAuth(page, page.getByRole("button", { name: "Sign in", exact: true }), "/sign-in/email");
@@ -83,7 +92,7 @@ export async function signIn(page: Page, email: string, password: string) {
  * gives the first name on Welcome (Create account no longer asks for it).
  */
 export async function signUp(page: Page, name: string, email: string, password: string) {
-  await page.goto("/sign-in?mode=sign-up");
+  await gotoSignIn(page, "/sign-in?mode=sign-up");
   await page.getByLabel("Your email").fill(email);
   await page.getByLabel("Choose a password", { exact: true }).fill(password);
   const before = emailCount(email);
