@@ -15,6 +15,12 @@ const password = deployed ? (process.env.E2E_USER_PASSWORD ?? "") : `Smoke-${cry
 
 test.describe.configure({ mode: "serial" });
 
+// The staging deploy runs only the tests tagged @staging (`--grep @staging`): the core path from
+// sign-in to share, and the public pages. Staging keeps one test account between runs, so the
+// tests that pile up data on it (personal links, shared sets, the ZIP download) run only in CI,
+// where every run starts with an empty database.
+const core = { tag: "@staging" };
+
 test.beforeAll(() => {
   if (deployed && (!email || !password)) throw new Error("Set E2E_USER_EMAIL and E2E_USER_PASSWORD to run against a deployment.");
 });
@@ -28,14 +34,14 @@ test("sign up and verify the email", async ({ page }) => {
 // Sign-in is rate limited, so only this test signs in; the rest reuse its session cookies.
 let session: Awaited<ReturnType<BrowserContext["cookies"]>> = [];
 
-test("sign in", async ({ page, context }) => {
+test("sign in", core, async ({ page, context }) => {
   await signIn(page, email, password);
   session = await context.cookies();
 });
 
 let entryUrl = "";
 
-test("save an entry and see it in the Journal", async ({ page, context }) => {
+test("save an entry and see it in the Journal", core, async ({ page, context }) => {
   await context.addCookies(session);
   await page.goto("/journal/new");
   await page.locator('input[type="file"]').last().setInputFiles("e2e/fixtures/sunset.jpg");
@@ -55,7 +61,7 @@ test("save an entry and see it in the Journal", async ({ page, context }) => {
   await expect(page.getByText(/^\d+ sunsets?$/)).toHaveCount(0);
 });
 
-test("add a story by typing, then change it with Edit", async ({ page, context }) => {
+test("add a story by typing, then change it with Edit", core, async ({ page, context }) => {
   await context.addCookies(session);
   await page.goto(entryUrl);
   await page.getByRole("link", { name: "Add your story" }).click();
@@ -79,7 +85,7 @@ test("add a story by typing, then change it with Edit", async ({ page, context }
   await expect(page.getByText("The sky went gold, then pink, over the water.")).toBeVisible();
 });
 
-test("name who's in a sunset, then find it under With people and Sunsets with (Phase 4f-2)", async ({ page, context }) => {
+test("name who's in a sunset, then find it under With people and Sunsets with (Phase 4f-2)", core, async ({ page, context }) => {
   await context.addCookies(session);
   // The test photo has no people, so the card opens from Edit ("Add who's in it").
   await page.goto(`${entryUrl}/edit`);
@@ -109,7 +115,7 @@ test("name who's in a sunset, then find it under With people and Sunsets with (P
   await expect(page.locator(`a[href="${entryUrl}"]`)).toBeVisible();
 });
 
-test("share in one tap, open the link signed out, then stop sharing from From your friends", async ({ page, context, browser }) => {
+test("share in one tap, open the link signed out, then stop sharing from From your friends", core, async ({ page, context, browser }) => {
   await context.addCookies(session);
   // Test browsers have no share menu: stand in for it and keep what the page shared.
   await page.addInitScript(() => {
@@ -147,10 +153,13 @@ test("share in one tap, open the link signed out, then stop sharing from From yo
   await friendPage.getByLabel(/first name/).fill("Maria");
   await friendPage.getByRole("button", { name: "Continue" }).click();
   await expect(friendPage.getByRole("button", { name: /Sending hugs/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(friendPage.getByText("Reacting as Maria.", { exact: false })).toBeVisible();
-  await friendPage.getByLabel(/Your note to/).fill("Beautiful, thank you");
+  await expect(friendPage.getByText("Sending as Maria.", { exact: false })).toBeVisible();
+  await friendPage.getByLabel(/A short note to/).fill("Beautiful, thank you");
+  // Add to the story (4f-4): typed, sent with the note by the one Send button.
+  await expect(friendPage.getByRole("heading", { name: "Were you there? Add to the story." })).toBeVisible();
+  await friendPage.getByLabel("What you'd like to add").fill("You sent me a photo from that same trip.");
   await friendPage.getByRole("button", { name: "Send", exact: true }).click();
-  await expect(friendPage.getByRole("status")).toContainText("will see your reaction");
+  await expect(friendPage.getByRole("status")).toContainText("will see your reaction, note and what you added to the story");
 
   // "Start your own Journal" goes through /join (counted, Phase 7a) to sign-up.
   await friendPage.getByRole("link", { name: "Start your own Journal" }).click();
@@ -158,10 +167,17 @@ test("share in one tap, open the link signed out, then stop sharing from From yo
 
   // From your friends has Share again and the link settings; Stop sharing kills the link.
   await page.reload();
-  await expect(page.getByRole("link", { name: /See what friends sent/ })).toContainText("Shared · 1 reaction");
+  await expect(page.getByRole("link", { name: /See what friends sent/ })).toContainText("Shared · 1 reaction · 1 added to the story");
+  // What Maria added shows on Entry Detail too, for the owner only.
+  await expect(page.getByRole("heading", { name: "Maria added to the story" })).toBeVisible();
   await page.getByRole("link", { name: /See what friends sent/ }).click();
-  await expect(page.getByText("Maria", { exact: true })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Reactions and notes" }).getByText("Maria", { exact: true })).toBeVisible();
   await expect(page.getByText("Beautiful, thank you")).toBeVisible();
+  await expect(page.getByText("“You sent me a photo from that same trip.”")).toBeVisible();
+  await expect(page.getByText("Written · Private to you")).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Remove what Maria added" }).click();
+  await expect(page.getByRole("heading", { name: "Maria added to the story" })).toHaveCount(0);
   await expect(page.getByRole("term").filter({ hasText: "Sending hugs" })).toBeVisible();
   // A link to Before you share, since this sunset has a name on it (4f-3).
   await expect(page.getByRole("link", { name: "Share again" })).toHaveAttribute("href", `${entryUrl}/share`);
@@ -208,7 +224,73 @@ test("a personal link greets the person in the photo, who taps I was there! with
   await expect(page.getByRole("listitem").filter({ hasText: "Smoke Friend" }).getByText("I was there!")).toBeVisible();
 });
 
-test("the web app manifest is public, so phones can install it (Phase 7a)", async ({ request }) => {
+test("send someone all your sunsets together as one link, and they reply once for the set (Phase 4f-5)", async ({ page, context, browser }) => {
+  await context.addCookies(session);
+  await page.addInitScript(() => {
+    const w = window as unknown as { shared?: ShareData };
+    navigator.share = async (data?: ShareData) => {
+      w.shared = data;
+    };
+    navigator.canShare = () => false;
+  });
+  await page.goto(`/journal/people/${encodeURIComponent("Smoke Friend")}`);
+  await page.getByRole("link", { name: /^Send Smoke Friend (all )?your sunsets? together$/ }).click();
+
+  // Review: everything checked to start; with nothing checked there's nothing to share.
+  await expect(page.getByRole("heading", { name: "Share with Smoke Friend" })).toBeVisible();
+  const row = page.getByRole("list", { name: "Sunsets to send" }).getByRole("listitem").filter({ has: page.locator(`img[src*="${entryUrl.split("/").pop()}"]`) });
+  const box = row.getByRole("checkbox");
+  await expect(box).toBeChecked();
+  await expect(page.getByRole("switch")).toHaveCount(0);
+  await box.uncheck();
+  const total = await page.getByRole("list", { name: "Sunsets to send" }).getByRole("checkbox").count();
+  await expect(page.getByText(`${total - 1} of ${total} selected`)).toBeVisible();
+  await box.check();
+  await page.getByRole("button", { name: /^Share \d+ sunsets?$/ }).click();
+  const shared = await page.waitForFunction(() => (window as unknown as { shared?: ShareData }).shared);
+  const data = (await shared.jsonValue())!;
+  expect(data.url).toMatch(/\/s\/set\/[0-9A-Za-z]{22}$/);
+  expect(data.text).toMatch(/^Smoke Friend, .+ shared \d+ sunsets? with you$/);
+  await expect(page.getByRole("heading", { name: "Shared with Smoke Friend" })).toBeVisible();
+
+  // The friend: greeted by name, the sunsets in a list, one reply for the set, no name asked.
+  const friend = await browser.newContext();
+  const friendPage = await friend.newPage();
+  const path = new URL(data.url!).pathname;
+  expect((await friendPage.goto(path))?.status()).toBe(200);
+  await expect(friendPage.getByText(/^Smoke Friend, .+ shared \d+ sunsets? with you$/)).toBeVisible();
+  await expect(friendPage.getByRole("heading", { name: "Our sunsets together" })).toBeVisible();
+  await expect(friendPage.getByText("One reply for the whole set. Tap one or more.")).toBeVisible();
+  await expect(friendPage.getByText("Were you there? Add to the story.")).toHaveCount(0);
+  const photo = friendPage.getByRole("list", { name: "The sunsets" }).locator("img").first();
+  await expect(photo).toBeVisible();
+  expect((await friendPage.request.get(new URL((await photo.getAttribute("src"))!, data.url!).pathname)).status()).toBe(200);
+  await friendPage.getByRole("button", { name: /I was there!/ }).click();
+  await expect(friendPage.getByRole("button", { name: /I was there!/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(friendPage.getByLabel(/first name/)).toHaveCount(0);
+  // Staging keeps the smoke account between runs, and replies outlive Stop sharing, so each run
+  // writes its own note and looks only at its own reply.
+  const note = `Best summer ever ${Date.now()}`;
+  await friendPage.getByLabel(/A short note to/).fill(note);
+  await friendPage.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(friendPage.getByRole("status")).toContainText("will see your reaction and note");
+
+  // The owner sees the reply on Sunsets with [Name], then stops sharing: the link is gone.
+  await page.reload();
+  const replies = page.getByRole("region", { name: "Replies to your sunsets together" });
+  const reply = replies.getByRole("listitem").filter({ hasText: note });
+  await expect(reply.getByText("I was there!")).toBeVisible();
+  await expect(reply.getByText(`“${note}”`)).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Stop sharing" }).click();
+  await expect(page.getByRole("heading", { name: "Shared with Smoke Friend" })).toHaveCount(0);
+  // The reply stays with the owner.
+  await expect(replies.getByText(`“${note}”`)).toBeVisible();
+  expect((await friendPage.goto(path))?.status()).toBe(404);
+  await friend.close();
+});
+
+test("the web app manifest is public, so phones can install it (Phase 7a)", core, async ({ request }) => {
   const response = await request.get("/manifest.webmanifest");
   expect(response.status()).toBe(200);
   const manifest = (await response.json()) as { name: string; display: string; icons: { sizes: string; purpose: string; src: string }[] };
@@ -217,7 +299,7 @@ test("the web app manifest is public, so phones can install it (Phase 7a)", asyn
   for (const icon of manifest.icons) expect((await request.get(icon.src)).status()).toBe(200);
 });
 
-test("the privacy policy and terms are public and linked from every page (Phase 7a)", async ({ page }) => {
+test("the privacy policy and terms are public and linked from every page (Phase 7a)", core, async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Privacy" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Privacy policy" })).toBeVisible();
@@ -225,7 +307,7 @@ test("the privacy policy and terms are public and linked from every page (Phase 
   await expect(page.getByRole("heading", { level: 1, name: "Terms" })).toBeVisible();
 });
 
-test("an error report from the browser is accepted (Phase 7a)", async ({ request }) => {
+test("an error report from the browser is accepted (Phase 7a)", core, async ({ request }) => {
   const response = await request.post("/api/client-errors", { data: { message: "smoke test", path: "/smoke" } });
   expect(response.status()).toBe(204);
 });
@@ -246,7 +328,7 @@ test("download your sunsets as a ZIP (Phase 7a)", async ({ context }) => {
 });
 
 // Leaves a shared account's Journal as it was (matters on staging, where the account is reused).
-test("delete the test entry", async ({ page, context }) => {
+test("delete the test entry", core, async ({ page, context }) => {
   await context.addCookies(session);
   page.on("dialog", (dialog) => dialog.accept());
   await page.goto(entryUrl);
