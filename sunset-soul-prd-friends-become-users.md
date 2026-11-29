@@ -1,7 +1,7 @@
 # Sunset Soul — PRD: Friends Become Users (Release A)
 **Status:** Draft. Comes first, before Your Sunset Map (decided November 24).
-**Started:** November 24, 2026, by Louise, with Claude.
-**Companion docs:** MVP PRD (`sunset-soul-prd.md`, especially 6.9 Friend Reactions and 6.10 Sunsets Together) · Sunset Map PRD (`sunset-soul-prd-sunset-map.md`, Release B) · Later List (`sunset-soul-later-list.md`: "From friends to a family circle") · **Build Spec (`sunset-soul-build-spec-friends-become-users.md`)** · Screen pictures 27–37 (`design/screens/`) · Phase 4f Build Spec (`sunset-soul-build-spec-sunsets-together.md`) · Steve's build plan (`app-strategy-phases.md`)
+**Started:** November 24, 2026, by Louise, with Claude. **Updated:** November 29, 2026: claiming stays by name, with a new check screen (B1c, B1d); after Steve joins, new links need an **Add to my Journal** tap (B1d); the link now reads "Start your own sunset Journal" (MVP 6.12a); the safety check on sunsets sent back accepts sunrises too, with the message "Try a sunrise or sunset photo." (B2c; MVP PRD 6.11).
+**Companion docs:** MVP PRD (`sunset-soul-prd.md`, especially 6.9 Friend Reactions, 6.10 Sunsets Together and 6.11 Sunrises) · Sunset Map PRD (`sunset-soul-prd-sunset-map.md`, Release B) · Later List (`sunset-soul-later-list.md`: "From friends to a family circle") · **Build Spec (`sunset-soul-build-spec-friends-become-users.md`)** · Screen pictures 27–37 (`design/screens/`) · Phase 4f Build Spec (`sunset-soul-build-spec-sunsets-together.md`) · Steve's build plan (`app-strategy-phases.md`)
 **Phase number:** "Release A" is a working name. Steve gives it a phase number when he plans it (Phases 5 to 10 are already used).
 
 ---
@@ -25,7 +25,7 @@ It stays within the "no friend list" rule: everything works through the links pe
 - Keep reacting and replying possible **without** an account, always.
 
 ## 3. Success metrics
-- **"Start your own Journal" rate for people named in a photo vs. other friends** (already in the MVP PRD). Release A should raise it most for named people.
+- **"Start your own sunset Journal" rate for people named in a photo vs. other friends** (already in the MVP PRD). Release A should raise it most for named people.
 - % of named people who join and claim their sunsets
 - % of claimers who save a sunset of their own within 7 days
 - **Send one back:** % of Share Page visitors who send one back
@@ -51,29 +51,31 @@ It stays within the "no friend list" rule: everything works through the links pe
 ### B1. Claim your sunsets
 
 **B1a. Who sees the invitation**
-- Only on **personal links** (MVP 6.10g), where the Share Page already knows the friend's name. Normal links keep the plain **Start your own Journal** text link.
+- Only on **personal links** (MVP 6.10g), where the Share Page already knows the friend's name. Normal links keep the MVP footer (MVP 6.12a): "Keep your sunsets and the stories behind them." and the **Start your own sunset Journal** text link.
 - The count is the number of Louise's sunsets that Louise has shared with Steve through a personal link and is still sharing.
 
 **B1b. The Share Page wording**
-- Replaces the plain "Start your own Journal" link on personal links, in the same place (bottom of the page, styled as a text link so Send stays the one main button):
-  - Several: **"Steve, you're in 8 of Louise's sunsets. Start your own Journal and they'll be waiting for you."**
-  - One: **"Steve, you're in Louise's sunset. Start your own Journal and it'll be waiting for you."**
+- Replaces the plain "Start your own sunset Journal" link on personal links, in the same place (bottom of the page, styled as a text link so Send stays the one main button):
+  - Several: **"Steve, you're in 8 of Louise's sunsets. Start your own sunset Journal and they'll be waiting for you."**
+  - One: **"Steve, you're in Louise's sunset. Start your own sunset Journal and it'll be waiting for you."**
 - If Steve already has an account: **"Add them to your Journal"**, which signs him in and adds them.
 
 **B1c. Joining**
 1. Steve taps the link and signs in the usual way (email link). The app remembers which personal link he came from.
 2. The Welcome screen fills in his first name ("Steve") from the link; he can change it.
-3. A short arrival screen: **"8 sunsets with Louise are in your Journal"**, with a row of the photos and a **See your Journal** button.
-4. His Journal opens with the sunsets in it.
+3. **A quick check** (decided November 29): **"8 sunsets Louise shared with you"**, with the photos, all checked. Steve can uncheck any that aren't his, then taps **Add them to my Journal**. Skipped when there's only one sunset.
+4. A short arrival screen: **"8 sunsets with Louise are in your Journal"**, with a row of the photos and a **See your Journal** button.
+5. His Journal opens with the sunsets in it.
 
 **B1d. Matching Steve to his sunsets**
 - Steve's account is matched through the personal link he signs up from.
-- All of Louise's personal links for the same name ("Steve", ignoring capital letters) are matched to Steve's account, so every sunset she has shared with him arrives, not just the one he tapped.
-- **After Steve joins, new personal links Louise sends him go straight into his Journal** (decided November 24), with a small line on the sunset: "New from Louise."
-- Known limitation, as in the MVP: if Steve forwards his personal link, someone else could join as Steve. Louise's notice (B1f) gives her a way to say so.
+- All of Louise's personal links for the same name ("Steve", ignoring capital letters) are matched to Steve's account, so every sunset she has shared with him arrives, not just the one he tapped. **Confirmed November 29** (over the build spec's proposal to copy only the link he opened): most people share one sunset at a time, not as a set, so tracking by name is what makes "you're in 8 of Louise's sunsets" work.
+- **Keeping the wrong person from getting them:** only Louise's own links are matched, using the name chips she picked when sharing (so the same person is always spelled the same way, and two different Steves only collide if she uses the same chip for both, which she'd naturally avoid with "Steve R." and "Steve M."); the check screen (B1c step 3) lets Steve leave out any that aren't his; and Louise's "Not Steve?" link (B1f) tells the team if the wrong person joined.
+- **After Steve joins, new links from Louise aren't copied automatically** (decided November 29, replacing the November 24 decision that they go straight into his Journal; Steve's build spec decision 2). When Steve, signed in, opens a new link from Louise, the Share Page offers one tap, **Add to my Journal**, which copies that sunset into his Journal. Nothing is copied without that tap, so Steve chooses what he keeps.
+- Known limitation, as in the MVP: if Steve forwards his personal link, someone else could join as Steve. The check screen and Louise's notice (B1f) give them both a way to catch it.
 
 **B1e. What Steve's copy contains**
-- **Copied:** the photo, title, date, place name, **Louise's story** (labeled "Louise's story") and **what Steve added to the story**, if he added anything (labeled "What you added"). Both of their words, together.
+- **Copied:** the photo, title, date, place name, the Sunrise or Sunset label (MVP 6.11), **Louise's story** (labeled "Louise's story") and **what Steve added to the story**, if he added anything (labeled "What you added"). Both of their words, together.
 - **Louise's voice** only if she included it on Steve's link.
 - **Labeled "Shared by Louise"** on the card and on Entry Detail.
 - **General location copied** (decided November 24): the town-level location, so the sunset can appear on Steve's own Sunset Map later. Never Louise's exact location.
@@ -103,7 +105,7 @@ It stays within the "no friend list" rule: everything works through the links pe
 
 **B2c. Safety and privacy**
 - **Remove the location from the photo file** before it's stored. Phone photos carry the exact place they were taken, and a friend shouldn't share that by accident.
-- Run the existing "is this a sunset / is it safe" check (Phase 3) on the photo. If it fails, nothing is delivered and the friend sees: "This one couldn't be sent. Try a sunset photo."
+- Run the existing "is this a sunset / is it safe" check (Phase 3) on the photo. **It accepts sunrises as well as sunsets** (decided November 29; MVP 6.11e). If it fails, nothing is delivered and the friend sees: **"This one couldn't be sent. Try a sunrise or sunset photo."**
 - Basic spam protection: **up to 4 sunsets sent back per visitor per day** (decided November 24; a setting the team can change). After that: "You can send more tomorrow."
 - Only Louise sees a sunset sent back to her.
 
@@ -117,7 +119,7 @@ It stays within the "no friend list" rule: everything works through the links pe
 
 **B2e. Keeping it**
 - After sending, the friend sees: **"Want to keep this one? Save it to your own Journal."**
-- Tapping it starts sign-up (as in B1c). The sunset becomes the first sunset in their Journal, with its story; it's titled and scored at that point (so the AI cost only happens for people who join).
+- Tapping it starts sign-up (as in B1c). The sunset becomes the first sunset in their Journal, with its story; it's titled, scored and labeled Sunrise or Sunset at that point (so the AI cost only happens for people who join). Because the photo's location was removed, the label uses the photo's time and time zone, or Sunset if there's no time (MVP 6.11a); the friend can change it.
 - If the friend never signs up, the sunset stays only with Louise.
 
 ### B3. Email notices (decided November 24)
@@ -138,7 +140,8 @@ The app has each account holder's sign-in email (friends who haven't joined have
 2. **Share Page (all links):** "Send one back" after the thank-you (B2a).
 3. **Send one back:** choose photo, story (type it or say it), name, Send, thank-you, "Save it to your own Journal" (B2b, B2e).
 4. **Welcome:** first name filled in from the link (B1c).
-5. **Arrival screen:** "8 sunsets with Louise are in your Journal" (B1c).
+5. **Check your sunsets:** "8 sunsets Louise shared with you", uncheck any that aren't yours (B1c, new November 29).
+5b. **Arrival screen:** "8 sunsets with Louise are in your Journal" (B1c).
 6. **"Sent to you" list:** every sunset friends sent back, from the You screen (B2d).
 7. **Journal and Entry Detail for a copy:** "Shared by Louise", "Louise's story" and "What you added" (B1e).
 8. **Louise's Journal:** one-time cards "Steve started his Journal with 8 of your sunsets together" and "Steve sent you a sunset" (B1f, B2d).
@@ -154,7 +157,9 @@ The app has each account holder's sign-in email (friends who haven't joined have
 ## 9. Open questions
 - [ ] When Steve shares his copy, does the Share Page show his own story, Louise's story, or both? (Suggested: his story if he wrote one, otherwise Louise's, labelled "Louise's story".)
 - [x] Louise's notices (Steve joined, Steve sent one back) also go by email, one email per event (B3). **Decided November 24.**
-- [x] After Steve joins, new personal links go straight into his Journal. **Decided November 24.**
+- [x] After Steve joins, each new link from Louise needs one tap, **Add to my Journal**, to copy it (no automatic copies). **Decided November 29** (Steve's proposal, confirmed by Louise; replaces the November 24 decision).
 - [x] Steve's copy gets the general (town-level) location, so it can appear on his own Sunset Map later. **Decided November 24.**
 - [x] Up to 4 sunsets sent back per visitor per day. **Decided November 24.**
 - [x] If Louise deletes the sunset a friend replied to, the sunset they sent stays in a simple "Sent to you" list. **Decided November 24.**
+- [x] Claiming gathers every sunset Louise shared with the same name, with a check screen first (not only the link he opened). **Decided November 29.**
+- [x] The safety check accepts sunrises; message "Try a sunrise or sunset photo." **Decided November 29.**
