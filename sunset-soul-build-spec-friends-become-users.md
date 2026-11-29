@@ -103,7 +103,7 @@ This spec builds on Phase 4f (`sunset-soul-build-spec-sunsets-together.md`). It 
 - First name filled in from the personal link ("Steve"); helper "We filled it in from Louise's link. Change it if you like."
 - **Continue** → 2.5. Without a claim, the Welcome screen is unchanged.
 
-### 2.4b Check your sunsets (new November 29, not drawn yet) — after Welcome, before Arrival
+### 2.4b Check your sunsets (E4b, new November 29; on the live designs, no still picture yet) — after Welcome, before Arrival
 - Shown only when the claim finds more than one sunset.
 - Title **"8 sunsets Louise shared with you"**, line "Uncheck any that aren't yours."
 - The photos in a two-column grid, each with a checkmark, all checked to start (tap to uncheck; the check is drawn, never color alone).
