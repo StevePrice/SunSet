@@ -37,12 +37,13 @@
   // Cloudflare Email Service (magic links, verification, password reset).
   "send_email": [{ "name": "EMAIL" }],
   // The site lives at www.sunsetsoul.app (moved from staging.sunsetsoul.app on 2026-11-28), still
-  // deployed from the Steve branch. staging.sunsetsoul.app stays attached only so its DNS record and
-  // certificate stay up for the Cloudflare redirect rule that sends it to www, keeping links people
-  // already have working. Remove it once old links no longer matter.
+  // deployed from the Steve branch. staging.sunsetsoul.app (old links) and sunsetsoul.app (people
+  // typing the bare name) are attached too, and the app redirects both to www (next.config.ts).
+  // Deploying creates their DNS records and certificates. Drop staging once old links no longer matter.
   "routes": [
     { "pattern": "www.sunsetsoul.app", "custom_domain": true },
-    { "pattern": "staging.sunsetsoul.app", "custom_domain": true }
+    { "pattern": "staging.sunsetsoul.app", "custom_domain": true },
+    { "pattern": "sunsetsoul.app", "custom_domain": true }
   ],
   "observability": {
     "enabled": true
