@@ -19,8 +19,10 @@ jobs:
       - name: Site health
         run: |
           for attempt in 1 2 3; do
-            if curl -fsS --max-time 20 https://www.sunsetsoul.app/api/health; then exit 0; fi
-            echo "Attempt $attempt failed"; sleep 20
+            # Only a 200 counts: curl -f alone passes a redirect, which hid a broken redirect on 2026-11-29.
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://www.sunsetsoul.app/api/health || true)
+            if [ "$code" = "200" ]; then echo "OK"; exit 0; fi
+            echo "Attempt $attempt failed (HTTP $code)"; sleep 20
           done
           echo "::error::www.sunsetsoul.app/api/health failed 3 times"
           exit 1
