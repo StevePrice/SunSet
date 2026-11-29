@@ -1,10 +1,10 @@
 # Sunset Soul — Build Spec: Phase 4g, Friends Become Users
-**Status:** Approved by Steve, November 27, 2026, with the changes under "Decisions" · **Date:** November 24, 2026 · **Updated:** November 29, 2026 (the link reads "Start your own sunset Journal" with a line above it, MVP PRD 6.12a; sunrises, MVP PRD 6.11: the safety check accepts sunrises with the message "Try a sunrise or sunset photo."; copies keep the Sunrise or Sunset label; a sunset sent back and then saved gets its label at that point) · **Decided by:** Louise (product), designed with Claude
+**Status:** Approved by Steve, November 27, 2026, with the changes under "Decisions" · **Date:** November 24, 2026 · **Updated:** November 29, 2026 (decision 1 changed by Louise: claim by name, with a new check screen, 2.4b; decision 2 confirmed; the link reads "Start your own sunset Journal" with a line above it, MVP PRD 6.12a; sunrises, MVP PRD 6.11: the safety check accepts sunrises with the message "Try a sunrise or sunset photo."; copies keep the Sunrise or Sunset label; a sunset sent back and then saved gets its label at that point) · **Decided by:** Louise (product), designed with Claude
 **For:** Steve, or Claude Code working in this repo
 **Phase number:** Phase 4g (called "Release A" until November 27).
 
 **Decisions (Steve, November 27, 2026).** These change the spec below where they disagree; the sections they touch are marked.
-1. **Claim only what the link brings.** Claiming copies the sunsets of the link Steve opened: one sunset for a personal link (4f-3), every sunset in the set for a set link (4f-5, `/s/set/[id]`). No other sunsets are matched by first name, so two friends called Steve can't receive each other's sunsets. Louise sends someone all their sunsets at once with a set.
+1. **Claim by name, with a check (changed by Louise, November 29).** Claiming copies every sunset Louise has shared through a personal link for the same name, not just the link Steve opened, because most people share one sunset at a time rather than as a set. Steve's original decision ("claim only what the link brings") protected against the wrong person receiving them; that's now handled three ways: (a) only one owner's links are matched, using her name chips (ignoring capital letters), so two different friends only collide if Louise uses the same chip for both; (b) before anything is copied, Steve sees a check screen with the photos, all checked, and can uncheck any that aren't his (2.4b); (c) Louise's "Not Steve?" link (decision 4). A set link still copies every sunset in the set.
 2. **Later links aren't copied automatically.** When Steve, signed in, opens a new link from Louise, the Share Page offers one tap, **Add to my Journal**, which copies it. (Confirmed by Louise, November 29. This replaces "go straight into his Journal" in 1.1 and the PRD's November 24 decision; "New from Louise" is not needed.)
 3. **The safety check on a sunset sent back counts against Louise's daily AI limit,** like friends' recordings in 4f-4, on top of the 4-per-visitor-per-day cap.
 4. **"Not Steve?"** writes an entry to the admin activity log.
@@ -34,7 +34,7 @@ This spec builds on Phase 4f (`sunset-soul-build-spec-sunsets-together.md`). It 
 
 ### 1.1 Claiming (Steve joins from a personal link)
 - **Carry the personal link through sign-up.** `/s/[id]/join` already sets `REF_COOKIE` and redirects to `/sign-in?mode=sign-up`. When the request has a valid `r` token, also set a short-lived, httpOnly **claim cookie** holding the share id and token (1 day, like `REF_COOKIE`). Sign-in by email link or password works as today.
-- **Claim after sign-in.** When a signed-in user has a claim cookie, look up the `share_recipients` row by token, then copy that share's sunset (or, for a set link, every sunset in the set). *(Decision 1: no matching of other rows by name.)* Suggested columns on `share_recipients`: `claimed_user_id` (nullable) and `claimed_at`. Clear the cookie afterwards.
+- **Claim after sign-in.** When a signed-in user has a claim cookie, look up the `share_recipients` row by token, then find **every** `share_recipients` row on shares owned by the same owner whose `lower(name)` equals that recipient's name and that is still shared (for a set link, also every sunset in the set). Show the check screen (2.4b) when there's more than one, and copy only the sunsets left checked. *(Decision 1, as changed November 29.)* Suggested columns on `share_recipients`: `claimed_user_id` (nullable) and `claimed_at`. Clear the cookie afterwards.
 - **Existing accounts.** If Steve already has an account, the Share Page link reads "Add them to your Journal" and does the same claim after sign-in.
 - **Later links.** *(Decision 2.)* When a signed-in user opens a link from Louise, the Share Page offers **Add to my Journal**, which makes the copy (1.2). Nothing is copied without that tap.
 
@@ -103,7 +103,14 @@ This spec builds on Phase 4f (`sunset-soul-build-spec-sunsets-together.md`). It 
 - First name filled in from the personal link ("Steve"); helper "We filled it in from Louise's link. Change it if you like."
 - **Continue** → 2.5. Without a claim, the Welcome screen is unchanged.
 
-### 2.5 Arrival (E5, picture 31) — new, right after Welcome
+### 2.4b Check your sunsets (new November 29, not drawn yet) — after Welcome, before Arrival
+- Shown only when the claim finds more than one sunset.
+- Title **"8 sunsets Louise shared with you"**, line "Uncheck any that aren't yours."
+- The photos in a two-column grid, each with a checkmark, all checked to start (tap to uncheck; the check is drawn, never color alone).
+- Main button **Add them to my Journal** (the count follows the checks), then Arrival (2.5) with the number actually added.
+- Small link **None of these are mine**: copies nothing, signs him in to an empty Journal, and writes an entry to the admin activity log, like "Not Steve?".
+
+### 2.5 Arrival (E5, picture 31) — new, right after Welcome (and 2.4b)
 - Logo, **"8 sunsets with Louise are in your Journal"**, a 2×2 grid (three photos and "+5 more"), "Each one has Louise's story, and what you added to the story. They're yours to keep."
 - Button **See your Journal**. Shown once.
 
@@ -147,6 +154,7 @@ This spec builds on Phase 4f (`sunset-soul-build-spec-sunsets-together.md`). It 
 ## States to build (described, not drawn)
 - Claim link opened by someone already signed in as a different person: claim for the signed-in account only after a confirm ("Add Louise's 8 sunsets to your Journal?").
 - Claim cookie expired or the shares were stopped: the Welcome screen shows normally; nothing is copied.
+- Check screen with some sunsets unchecked: only the checked ones are copied; the unchecked ones stay unclaimed, so the right person can still claim them.
 - A share stopped after Steve claimed: his copy stays.
 - Send back failed upload: keep the photo and story on the page with "Couldn't send. Try again."
 - Send back rejected by the safety check: "This one couldn't be sent. Try a sunrise or sunset photo." (Sunrises pass the check.)
@@ -191,6 +199,7 @@ This spec builds on Phase 4f (`sunset-soul-build-spec-sunsets-together.md`). It 
 - Steve opens a personal link, sends a reaction, taps **Start your own sunset Journal**, signs up, sees his name filled in, and lands on "8 sunsets with Louise are in your Journal", with each copy showing Louise's story and what he added.
 - Louise sees "Steve started his Journal with 8 of your sunsets together." in her Journal and by email.
 - Maria (no account) sends Louise a sunset with a spoken story; its photo has no location data; Louise sees it, reacts, and gets one email; Maria saves it to her own Journal and it becomes her first sunset.
+- Louise shared 8 sunsets with Steve one at a time, on 8 personal links. Steve joins from the latest link, sees all 8 on the check screen, unchecks one, and finds 7 in his Journal.
 - Ana sends Louise a sunrise photo; it passes the safety check and arrives like any sunset.
 - A fifth send-back from the same visitor in one day is refused kindly.
 - Louise deletes a sunset Steve claimed: Steve's copy and any sunset sent back for it remain.
