@@ -7,6 +7,8 @@ Still pictures of every screen in the Phase 4e designs, in dark mode and light m
 - The photos are the design system's sample photos; titles, the Wow lines the friends "Steve" and "Maria", and their memories are examples. The sample photos don't show people; real ones would.
 - The © line at the bottom of every screen isn't drawn (see Build Spec 2.2).
 
+
+**Updated November 29, 2026 (no new pictures yet).** Two new rows on the live designs, with no still pictures here yet: **Journey F · Sunrises** (F1 New sunrise, F2 Entry Detail of a sunrise, F3 Journal with a sunrise among sunsets, F4 Photos with the sunrise count; MVP PRD 6.11) and **Journey G · Inviting friends** (G1 Share Page footer, G2 share card with the Sunset Soul name, G3 one-time invite card on From your friends, G4 invite card on the You screen; MVP PRD 6.12). Also **E4b · Check your sunsets**, at the end of the Journey E row (Friends Become Users build spec 2.4b). Screens 3, 4 and 6 changed on the live designs: the filter reads **All · With people · Pure sky**, and New sunset has the **Sunset | Sunrise** switch. Follow the live designs and the PRD for these.
 | # | Screen | Build Spec | Dark | Light |
 |---|---|---|---|---|
 | 1 | Welcome / first name (first sign-in) | 3.1 | [dark](dark/01-welcome.jpg) | [light](light/01-welcome.jpg) |
