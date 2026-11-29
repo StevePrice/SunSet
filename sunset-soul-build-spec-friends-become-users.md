@@ -5,7 +5,7 @@
 
 **Decisions (Steve, November 27, 2026).** These change the spec below where they disagree; the sections they touch are marked.
 1. **Claim only what the link brings.** Claiming copies the sunsets of the link Steve opened: one sunset for a personal link (4f-3), every sunset in the set for a set link (4f-5, `/s/set/[id]`). No other sunsets are matched by first name, so two friends called Steve can't receive each other's sunsets. Louise sends someone all their sunsets at once with a set.
-2. **Later links aren't copied automatically.** When Steve, signed in, opens a new link from Louise, the Share Page offers one tap, **Add to my Journal**, which copies it. (This replaces "go straight into his Journal" in 1.1 and the PRD's November 24 decision; Louise to confirm. "New from Louise" is not needed.)
+2. **Later links aren't copied automatically.** When Steve, signed in, opens a new link from Louise, the Share Page offers one tap, **Add to my Journal**, which copies it. (Confirmed by Louise, November 29. This replaces "go straight into his Journal" in 1.1 and the PRD's November 24 decision; "New from Louise" is not needed.)
 3. **The safety check on a sunset sent back counts against Louise's daily AI limit,** like friends' recordings in 4f-4, on top of the 4-per-visitor-per-day cap.
 4. **"Not Steve?"** writes an entry to the admin activity log.
 

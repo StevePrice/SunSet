@@ -1,6 +1,6 @@
 # Sunset Soul — PRD: Friends Become Users (Release A)
 **Status:** Draft. Comes first, before Your Sunset Map (decided November 24).
-**Started:** November 24, 2026, by Louise, with Claude. **Updated:** November 29, 2026: the link now reads "Start your own sunset Journal" (MVP 6.12a); the safety check on sunsets sent back accepts sunrises too, with the message "Try a sunrise or sunset photo." (B2c; MVP PRD 6.11).
+**Started:** November 24, 2026, by Louise, with Claude. **Updated:** November 29, 2026: after Steve joins, new links need an **Add to my Journal** tap (B1d); the link now reads "Start your own sunset Journal" (MVP 6.12a); the safety check on sunsets sent back accepts sunrises too, with the message "Try a sunrise or sunset photo." (B2c; MVP PRD 6.11).
 **Companion docs:** MVP PRD (`sunset-soul-prd.md`, especially 6.9 Friend Reactions, 6.10 Sunsets Together and 6.11 Sunrises) · Sunset Map PRD (`sunset-soul-prd-sunset-map.md`, Release B) · Later List (`sunset-soul-later-list.md`: "From friends to a family circle") · **Build Spec (`sunset-soul-build-spec-friends-become-users.md`)** · Screen pictures 27–37 (`design/screens/`) · Phase 4f Build Spec (`sunset-soul-build-spec-sunsets-together.md`) · Steve's build plan (`app-strategy-phases.md`)
 **Phase number:** "Release A" is a working name. Steve gives it a phase number when he plans it (Phases 5 to 10 are already used).
 
@@ -69,7 +69,7 @@ It stays within the "no friend list" rule: everything works through the links pe
 **B1d. Matching Steve to his sunsets**
 - Steve's account is matched through the personal link he signs up from.
 - All of Louise's personal links for the same name ("Steve", ignoring capital letters) are matched to Steve's account, so every sunset she has shared with him arrives, not just the one he tapped.
-- **After Steve joins, new personal links Louise sends him go straight into his Journal** (decided November 24), with a small line on the sunset: "New from Louise."
+- **After Steve joins, new links from Louise aren't copied automatically** (decided November 29, replacing the November 24 decision that they go straight into his Journal; Steve's build spec decision 2). When Steve, signed in, opens a new link from Louise, the Share Page offers one tap, **Add to my Journal**, which copies that sunset into his Journal. Nothing is copied without that tap, so Steve chooses what he keeps.
 - Known limitation, as in the MVP: if Steve forwards his personal link, someone else could join as Steve. Louise's notice (B1f) gives her a way to say so.
 
 **B1e. What Steve's copy contains**
@@ -154,7 +154,7 @@ The app has each account holder's sign-in email (friends who haven't joined have
 ## 9. Open questions
 - [ ] When Steve shares his copy, does the Share Page show his own story, Louise's story, or both? (Suggested: his story if he wrote one, otherwise Louise's, labelled "Louise's story".)
 - [x] Louise's notices (Steve joined, Steve sent one back) also go by email, one email per event (B3). **Decided November 24.**
-- [x] After Steve joins, new personal links go straight into his Journal. **Decided November 24.**
+- [x] After Steve joins, each new link from Louise needs one tap, **Add to my Journal**, to copy it (no automatic copies). **Decided November 29** (Steve's proposal, confirmed by Louise; replaces the November 24 decision).
 - [x] Steve's copy gets the general (town-level) location, so it can appear on his own Sunset Map later. **Decided November 24.**
 - [x] Up to 4 sunsets sent back per visitor per day. **Decided November 24.**
 - [x] If Louise deletes the sunset a friend replied to, the sunset they sent stays in a simple "Sent to you" list. **Decided November 24.**
