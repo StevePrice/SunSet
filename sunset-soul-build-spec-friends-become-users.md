@@ -1,5 +1,5 @@
 # Sunset Soul — Build Spec: Phase 4g, Friends Become Users
-**Status:** Approved by Steve, November 27, 2026, with the changes under "Decisions" · **Date:** November 24, 2026 · **Decided by:** Louise (product), designed with Claude
+**Status:** Approved by Steve, November 27, 2026, with the changes under "Decisions" · **Date:** November 24, 2026 · **Updated:** November 29, 2026 (the link reads "Start your own sunset Journal" with a line above it, MVP PRD 6.12a; sunrises, MVP PRD 6.11: the safety check accepts sunrises with the message "Try a sunrise or sunset photo."; copies keep the Sunrise or Sunset label; a sunset sent back and then saved gets its label at that point) · **Decided by:** Louise (product), designed with Claude
 **For:** Steve, or Claude Code working in this repo
 **Phase number:** Phase 4g (called "Release A" until November 27).
 
@@ -16,7 +16,7 @@ This spec builds on Phase 4f (`sunset-soul-build-spec-sunsets-together.md`). It 
 **Designs and references**
 - **Screen designs** (Dark mode and Light mode pages; new screens are in the row **Journey E · Friends become users**): https://claude.ai/artifact/XCsz8MDaV7vdQPb6UM5Wd2
 - **Screen pictures in this repo:** [`design/screens/`](design/screens/README.md), pictures 27–37 (new) and 18, 22, 24–26 (redrawn with "Add to the story")
-- **Requirements:** [`sunset-soul-prd-friends-become-users.md`](sunset-soul-prd-friends-become-users.md) (B1, B2, B3), plus MVP PRD 6.9, 6.10e and 6.10g (`sunset-soul-prd.md`)
+- **Requirements:** [`sunset-soul-prd-friends-become-users.md`](sunset-soul-prd-friends-become-users.md) (B1, B2, B3), plus MVP PRD 6.9, 6.10e, 6.10g, 6.11 and 6.12 (`sunset-soul-prd.md`)
 - Names ("Louise", "Steve", "Maria", "Ana") and stories are examples. The sample photos don't show people; real ones would.
 
 ---
@@ -40,7 +40,7 @@ This spec builds on Phase 4f (`sunset-soul-build-spec-sunsets-together.md`). It 
 
 ### 1.2 Copies in Steve's Journal
 - **A copy is Steve's own entry.** Suggested columns on `entries`: `copied_from_entry_id` (nullable, `ON DELETE SET NULL` so the copy survives Louise deleting hers), `shared_by_user_id`, `shared_by_name`, `new_from_owner boolean`.
-- **What's copied:** the photo, title, `taken_at`, `place_name`, `time_zone`, Louise's story text (read-only, shown as "Louise's story"), and Louise's recording only if **Include my voice** was on for Steve's link.
+- **What's copied:** the photo, title, `taken_at`, `place_name`, `time_zone`, the Sunrise or Sunset label (`sky_moment`, MVP 6.11), Louise's story text (read-only, shown as "Louise's story"), and Louise's recording only if **Include my voice** was on for Steve's link.
 - **Photo and recording files:** copy the R2 objects (don't share keys), so Louise deleting her entry or recording can't remove Steve's. Copies are small.
 - **General location only:** store the **town-level** point, for example the matching row in the `places` table, never Louise's exact location. That lets the copy appear on Steve's own Sunset Map later.
 - **What Steve added:** the 4f-4 rows Steve sent on that share (matched through `share_recipients.visitor_id`) are copied onto his entry as **What you added**, including the recording if spoken.
@@ -54,12 +54,12 @@ This spec builds on Phase 4f (`sunset-soul-build-spec-sunsets-together.md`). It 
 
 ### 1.4 Sunsets sent back (no account needed)
 - `sent_backs (id, share_id, owner_user_id, visitor_id, name, photo_r2_key, story_text, clip_r2_key, clip_duration_ms, transcript, created_at, saved_entry_id, deleted_at)`.
-- **Remove the location from the photo** before it's stored: re-encode the upload server-side without its metadata (EXIF, including GPS), and store only that copy. Never keep the original file.
-- **Safety check:** run the scorer's existing "is this a sunset / is it safe" check (counts against Louise's daily AI limit, decision 3). If it fails, store nothing and show "This one couldn't be sent. Try a sunset photo." No title or Wow score yet (no AI cost until the friend joins).
+- **Remove the location from the photo** before it's stored: re-encode the upload server-side without its metadata (EXIF, including GPS), and store only that copy. Never keep the original file. Before removing it, keep the time the photo was taken and its time zone (no location) in the row (suggested `taken_at`, `time_zone`), so the Sunrise or Sunset label can be worked out if the friend saves it (Keeping it, below).
+- **Safety check:** run the scorer's existing "is this a sunset / is it safe" check (counts against Louise's daily AI limit, decision 3). If it fails, store nothing and show **"This one couldn't be sent. Try a sunrise or sunset photo."** The check **must accept sunrises as well as sunsets** (MVP PRD 6.11e); if the same check is used anywhere else (for example when a normal entry is saved), make the same change there. No title or Wow score yet (no AI cost until the friend joins).
 - **Limit:** up to **4 per visitor per day** (a setting the team can change). After that: "You can send more tomorrow."
 - **Story:** typed, or spoken up to **1 minute**, reusing the 4f-4 recording, upload and speech-to-text pieces. Typing only where the microphone isn't available.
 - **Owner reactions:** `sent_back_reactions (sent_back_id, kind, created_at)` with the four existing reaction kinds. Steve sees them once he has a Journal.
-- **Keeping it:** "Save it to my Journal" sets a claim-style cookie with the `sent_back` id. After sign-in, create Steve's first entry from it (photo, story, recording), then title and score it as a normal new sunset, and set `saved_entry_id`.
+- **Keeping it:** "Save it to my Journal" sets a claim-style cookie with the `sent_back` id. After sign-in, create Steve's first entry from it (photo, story, recording), then title, score and label it (Sunrise or Sunset from `taken_at` and `time_zone`, or Sunset if there's no time; MVP 6.11a) as a normal new sunset, and set `saved_entry_id`.
 - If Louise deletes the sunset the friend replied to, the `sent_backs` row stays (it lives in **Sent to you**).
 
 ### 1.5 Emails (MVP PRD 6.9c look; `lib/email.ts`)
@@ -84,7 +84,7 @@ This spec builds on Phase 4f (`sunset-soul-build-spec-sunsets-together.md`). It 
   - Small line: **"No account needed. Only Louise will see it."**
   - Card style: the usual card fill with a **peach outline** (`#F2B08E`), so it stands out from the rest of the page.
   - Before the friend sends their reactions, show the card lower and quieter (secondary button), so **Send** stays the one main button (design system rule).
-- **Footer, personal links only:** heading **"Steve, you're in 8 of Louise's sunsets"** (count: the sunsets this link brings, decision 1; so on a personal link it's the one-sunset wording below, and on a set link the set's count), three small photos plus "+5", the line **"Start your own Journal and they'll be waiting for you."** and the text link **Start your own Journal** → `/s/[id]/join?r=[token]`. One sunset: **"Steve, you're in Louise's sunset … and it'll be waiting for you."** Normal links keep today's plain footer.
+- **Footer, personal links only:** heading **"Steve, you're in 8 of Louise's sunsets"** (count: the sunsets this link brings, decision 1; so on a personal link it's the one-sunset wording below, and on a set link the set's count), three small photos plus "+5", the line **"Start your own sunset Journal and they'll be waiting for you."** and the text link **Start your own sunset Journal** → `/s/[id]/join?r=[token]`. One sunset: **"Steve, you're in Louise's sunset … and it'll be waiting for you."** Normal links keep the MVP footer (MVP PRD 6.12a): "Shared from" Sunset Soul, "Keep your sunsets and the stories behind them." and **Start your own sunset Journal**.
 
 ### 2.2 Send Louise a sunset (E2, picture 28) — new, `/s/[id]/send` (keep `?r=` on personal links)
 - Back link **Louise's sunset**. Title **"Send Louise a sunset"**, line "Share a sunset you've seen lately, and the story behind it."
@@ -108,7 +108,7 @@ This spec builds on Phase 4f (`sunset-soul-build-spec-sunsets-together.md`). It 
 - Button **See your Journal**. Shown once.
 
 ### 2.6 Steve's Journal (E6, picture 32) — `/journal`
-- Copies appear by date like any sunset, with a line **"Shared by Louise"** (small sunrise-arrow icon) under the title.
+- Copies appear by date like any sunset, with a line **"Shared by Louise"** under the title. (November 29: the sunrise icon now marks sunrises on the date line, MVP 6.11c, so use a different icon here, for example a small person or share arrow.)
 - Copies created after he joined also show a **"New from Louise"** tag until opened.
 - The card's status line for a copy: **"Louise's story · What you added"** when he added something.
 
@@ -149,7 +149,7 @@ This spec builds on Phase 4f (`sunset-soul-build-spec-sunsets-together.md`). It 
 - Claim cookie expired or the shares were stopped: the Welcome screen shows normally; nothing is copied.
 - A share stopped after Steve claimed: his copy stays.
 - Send back failed upload: keep the photo and story on the page with "Couldn't send. Try again."
-- Send back rejected by the safety check: "This one couldn't be sent. Try a sunset photo."
+- Send back rejected by the safety check: "This one couldn't be sent. Try a sunrise or sunset photo." (Sunrises pass the check.)
 - Daily limit reached: the card's button is replaced by "You can send more tomorrow."
 - Microphone blocked or unavailable: Say it is hidden; typing only.
 - Sent to you, empty: "When friends send you a sunset, it shows up here."
@@ -159,7 +159,7 @@ This spec builds on Phase 4f (`sunset-soul-build-spec-sunsets-together.md`). It 
 |---|---|
 | Share Page, after Send | "Sent! Louise will see your reaction and what you added to the story." · Change |
 | Send card | "Send Louise a sunset" · "With the story behind it." · Choose a sunset photo · "No account needed. Only Louise will see it." · prints: "Louise's", "Your sunset" |
-| Share Page footer (personal link) | "Steve, you're in 8 of Louise's sunsets" · "Start your own Journal and they'll be waiting for you." · Start your own Journal |
+| Share Page footer (personal link) | "Steve, you're in 8 of Louise's sunsets" · "Start your own sunset Journal and they'll be waiting for you." · Start your own sunset Journal |
 | Send screen | "Send Louise a sunset" · "The story behind it" · Type it · Say it · Send to Louise · "We remove the photo's exact location before it's sent." |
 | Sent | "Sent!" · "Want to keep this one?" · Save it to my Journal · Back to Louise's sunset |
 | Welcome | "8 sunsets from Louise are coming with you." · "We filled it in from Louise's link. Change it if you like." |
@@ -172,7 +172,7 @@ This spec builds on Phase 4f (`sunset-soul-build-spec-sunsets-together.md`). It 
 
 ## Privacy rules (build-time checks)
 - A copy never carries Louise's exact location, names, other friends' reactions, notes or additions, or the score.
-- Sent-back photos are stored only after their metadata is removed.
+- Sent-back photos are stored only after their metadata is removed (only the time taken and time zone are kept, never the location).
 - Sunsets sent back are seen only by the owner; reactions on them only by the owner and the sender.
 - No face recognition anywhere.
 - Update the privacy policy: copies go to the person a sunset was shared with when they join; sent-back photos have their location removed.
@@ -182,15 +182,16 @@ This spec builds on Phase 4f (`sunset-soul-build-spec-sunsets-together.md`). It 
 2. **Claim:** claim cookie on `/s/[id]/join`, claim after sign-in, `share_recipients.claimed_user_id`.
 3. **Copies:** copy entries and files, Steve's Journal and Entry Detail for copies (2.6, 2.7), Welcome and Arrival (2.4, 2.5).
 4. **Louise is told:** notices (2.8, the line in 2.9) and the "started his Journal" email.
-5. **Send Louise a sunset:** the card (2.1), send screen (2.2), metadata removal, safety check, daily limit, Sent (2.3).
+5. **Send Louise a sunset:** the card (2.1), send screen (2.2), metadata removal, safety check (accepting sunrises), daily limit, Sent (2.3).
 6. **Receiving:** 2.9 "Steve sent one back" with owner reactions, Sent to you (2.10), the "sent you a sunset" email.
 7. **Keep it:** "Save it to my Journal" sign-up from a sunset sent back.
 8. **Later links:** Add to my Journal for a signed-in friend (decision 2).
 
 ## Done when
-- Steve opens a personal link, sends a reaction, taps **Start your own Journal**, signs up, sees his name filled in, and lands on "8 sunsets with Louise are in your Journal", with each copy showing Louise's story and what he added.
+- Steve opens a personal link, sends a reaction, taps **Start your own sunset Journal**, signs up, sees his name filled in, and lands on "8 sunsets with Louise are in your Journal", with each copy showing Louise's story and what he added.
 - Louise sees "Steve started his Journal with 8 of your sunsets together." in her Journal and by email.
 - Maria (no account) sends Louise a sunset with a spoken story; its photo has no location data; Louise sees it, reacts, and gets one email; Maria saves it to her own Journal and it becomes her first sunset.
+- Ana sends Louise a sunrise photo; it passes the safety check and arrives like any sunset.
 - A fifth send-back from the same visitor in one day is refused kindly.
 - Louise deletes a sunset Steve claimed: Steve's copy and any sunset sent back for it remain.
 

@@ -1,7 +1,7 @@
 # Sunset Soul — Later List
-**Started:** November 8, 2026, by Louise. **Updated:** November 28, 2026: Continue with Google added to Soon after launch, Continue with Apple to the native app section. Before that, November 24, 2026: reorganized by *when* each feature should be built (Release A Friends become users, then Release B Your Sunset Map, then Release C Bucket List and trips; the story travels with every share; Phase 6 Live Map; proposed Release D Family Circle and Release E finding and looking back). Keepsakes and business are no longer tied to the holidays. Earlier updates: November 22 (Sunsets Together, Finding Your Sunsets, native app section).
+**Started:** November 8, 2026, by Louise. **Updated:** November 29, 2026: sunrises. The MVP now labels each entry Sunrise or Sunset (PRD 6.11), with no sunrise filter for now. The sunrise ideas below were added (a sunrise filter, counts and pins on Your Sunset Map, sunrise pins on the Live Map, sunrise story prompts, sunrise reminders, Bookends), the November 24 "Sunsets only" decision was replaced, and "Pure sunset" is renamed "Pure sky". Before that, November 28, 2026: Continue with Google added to Soon after launch, Continue with Apple to the native app section. Before that, November 24, 2026: reorganized by *when* each feature should be built (Release A Friends become users, then Release B Your Sunset Map, then Release C Bucket List and trips; the story travels with every share; Phase 6 Live Map; proposed Release D Family Circle and Release E finding and looking back). Keepsakes and business are no longer tied to the holidays. Earlier updates: November 22 (Sunsets Together, Finding Your Sunsets, native app section).
 **What this is:** features we've decided are *not* in the MVP, kept in one place so good ideas aren't lost, and arranged in the order we expect to build them. Each one is designed right before it's built, using the design system and the flow map. When a group is chosen for building, it gets its own build spec (like Phase 4e flow fixes and Phase 4f Sunsets Together).
-**Related:** MVP requirements in `sunset-soul-prd.md` · MVP decisions in `claude/sunset-soul-flow-fixes.md` · Concept doc "Later (v2+)".
+**Related:** MVP requirements in `sunset-soul-prd.md` · MVP decisions in `sunset-soul-flow-fixes.md` · Concept doc "Later (v2+)".
 
 ---
 
@@ -28,6 +28,8 @@
 
 **The story travels with every share (decided November 24).** Anywhere a sunset is shared in these phases (from a map pin, a map link, a trip, a set, or a friend's "Send one back"), the story goes with it, along with the voice if the user chose to include it. A sunset is never shared as a bare photo.
 
+**Sunrises only show up for people who save them (decided November 29).** Every sunrise idea below follows the MVP rule in PRD 6.11: people who have never saved a sunrise see no sunrise counts, pins, prompts or reminders, so nobody feels they're missing out.
+
 ---
 
 ## Soon after launch
@@ -42,6 +44,8 @@ Small, low-risk additions that real users will need quickly. Could be one small 
 - **Safety: a gentle check on saved stories** (before a wider public launch): if a story suggests someone is in crisis, show a kind message with a crisis line for their country. The old interview had this, triggered by its follow-up questions; the Phase 4e story screen has no follow-up questions, so the message had no trigger. Dropped for the beta on November 23 (Steve). Needs careful wording, country-specific numbers and review before it comes back.
 - **A Share Page that opens like a sunset:** the photo warms from dusk to full color when a friend opens the link.
 - **Continue with Google** (added November 28): one-tap sign in and sign up on the Sign in screen, below email and password. The code is ready; Steve registers Sunset Soul with Google (free) and adds the keys. Showing the Sunset Soul name and logo on Google's screen needs a brand check of about 2 to 3 business days. Setup steps are in `sunset-soul-build-spec-sign-in.md`.
+- **Sunrise filter** (added November 29): a way to see only sunrises in the Journal. Left out of the MVP on purpose: a Sunrises chip beside With people and Pure sky was drawn and rejected, because it puts sunrises on the same level as the people choices (PRD 6.11d). When it comes back: a quiet text link under the filter, **"Show only sunrises (2)"**, shown only to people who have saved sunrises; when it's on, it reads "Showing sunrises only · Show all", and it works together with With people and Pure sky, in both Stories and Photos. Bring it back if the MVP shows a real share of entries are sunrises, or people ask for it. Every entry is already labeled, so no reprocessing is needed.
+- **Sunrise story prompts** (added November 29): when the entry is a sunrise, the story box hint changes to a morning one, such as **"What got you up this early?"** (the usual hint is "Where were you, and what made you stop to take this?"). Seen only by people who save sunrises. In the MVP, the AI story ideas under Need ideas? already fit a sunrise (PRD 6.11e); this adds sunrise-specific wording to the hint itself.
 
 ---
 
@@ -52,8 +56,8 @@ Small, low-risk additions that real users will need quickly. Could be one small 
 - **Step 1, "Claim your sunsets," and Step 2, "Send one back"** (details under "From friends to a family circle" below)
 
 **Release B: Your Sunset Map (second)**
-- **Your Sunset Map, people first** (details below)
-- **We found your sunsets, simple version:** pick many old sunset photos at once; they land with real dates and places, AI titles and Wow lines, so the map is full on day one. Without it, the map starts empty. Each one can get a story later, and the app gently invites it ("Add the story behind this one?"). (The full version, where the app finds them for you, is under "When it's a native app".)
+- **Your Sunset Map, people first** (details below), including **sunrise counts and sunrise pins** for people who have saved sunrises (added November 29)
+- **We found your sunsets, simple version:** pick many old sunset photos at once; they land with real dates and places, AI titles and Wow lines, so the map is full on day one. Without it, the map starts empty. Each one can get a story later, and the app gently invites it ("Add the story behind this one?"). (The full version, where the app finds them for you, is under "When it's a native app".) Each photo gets its Sunrise or Sunset label from its time and place, as in PRD 6.11.
   - **Limit: 10 past sunsets per person for now** (decided November 24), to keep AI costs down (each photo gets an AI title and Wow score). The limit is a setting the team can raise later without new building. It applies only to adding photos in bulk; adding sunsets one at a time works as it does today.
   - The screen says how many are left ("Add up to 10 of your favorite past sunsets"), so nobody is surprised.
 - **Jump to:** a button in Photos that lists years and months, needed once people add old photos in bulk.
@@ -69,7 +73,7 @@ Small, low-risk additions that real users will need quickly. Could be one small 
 
 **Not in Releases A–C:** Same Sky and two-person maps (they need the family circle, Release D), and anything that needs the native app.
 **Timing:** let the MVP run first and check the main test (are photos with people shared more?). A yes is strong evidence for a people-first map.
-**Already in place:** the MVP saves place details with every entry (PRD 6.3), so Release B won't need to reprocess old sunsets.
+**Already in place:** the MVP saves place details with every entry (PRD 6.3) and the Sunrise or Sunset label (PRD 6.11), so Release B won't need to reprocess old sunsets.
 
 ### Your Sunset Map (a personal map of every sunset you've seen)
 Inspired by Been, an app that fills in a world map with the countries you've visited. Sunset Soul borrows the map and the satisfying numbers, but **not the focus on travel.** Been is about how many countries you've been to. Sunset Soul is about **the sunsets you've shared with the people in your life.** The map should feel like "every place we've watched the sun go down together," not a travel scoreboard. Each pin holds the photo and story behind it, which Been can't do.
@@ -78,12 +82,13 @@ Inspired by Been, an app that fills in a world map with the countries you've vis
 - The bottom bar grows from Journal · You to **Journal · Map · You**. The Map tab opens on **My sunsets**. When the Live Map arrives (Phase 6), a switch at the top adds **Everyone**, so one tab does both jobs.
 
 **People come first (decided)**
-- The map uses the same filter as the Journal: **All · With people · Pure sunset**. Choosing **With people** shows the name chips ("Steve 23", "The grandkids 12"), and tapping one shows only the sunsets with that person on the map.
+- The map uses the same filter as the Journal: **All · With people · Pure sky** (sunrises and sunsets together; if the sunrise filter under Soon after launch exists by then, the map uses it too). Choosing **With people** shows the name chips ("Steve 23", "The grandkids 12"), and tapping one shows only the sunsets with that person on the map.
 - **Your sunset people:** under the headline numbers, a row of the people you've watched the most sunsets with, each with a count. Tapping a person opens Sunsets with [Name], including its map view.
 - Pins for sunsets with people have a small marker (for example, a tiny figure), so the shared moments stand out at a glance.
 
 **The map**
 - Each saved sunset with a place is a pin showing a small round photo. Tapping it opens Entry Detail, with its story and the normal **Share** button (photo, title and story, as in PRD 6.6).
+- **Sunrise pins** (added November 29): sunrises get a small sunrise marker on the pin (the same sunrise line icon used on Entry Detail), so mornings stand out from evenings. Uses the existing colors, never a new accent. Only people who have saved sunrises see any.
 - Zoomed out, nearby pins group into one bubble with a count ("12").
 - Pins sit at the exact spot, because only the owner sees this map.
 - Filter: **All time · This year**, alongside the people filter above.
@@ -97,7 +102,7 @@ Inspired by Been, an app that fills in a world map with the countries you've vis
 - **States and countries: shown, but not a focus** (decided). They appear quietly in the places list (tap the headline to see places grouped by state and country, with a small count such as "9 states · 3 countries"). They are not in the headline, and there are no region tabs or "% of the world".
 - **Build note:** the place name, city, state, country and map location are saved with every entry from the MVP on (PRD 6.3).
 - Numbers only go up.
-- **Sunsets only** (decided). Sunrises aren't counted or promoted. The app doesn't check whether a photo is a sunrise.
+- **Sunrises counted separately** (decided November 29, 2026; replaces the November 24 decision "Sunsets only: sunrises aren't counted or promoted"). For people who have saved sunrises, the headline adds them after sunsets: **"128 sunsets · 12 sunrises · 42 with your people · 34 places."** People with no sunrises see the headline exactly as above, with no sunrise number. "With your people" and "places" count sunrises and sunsets together. Uses the label from PRD 6.11.
 
 **Celebrations**
 - **People moments first:** "Your 10th sunset with Steve," "Your first sunset with the grandkids this year."
@@ -130,7 +135,7 @@ Inspired by Been, an app that fills in a world map with the countries you've vis
 **Open questions**
 - **Map service:** use what Steve already has (decided November 24). Today place names come from GeoNames (towns of 1,000+ people) in the app's own database, so no location is sent to an outside service; landmark names can come later with the Phase 6 map provider (Steve's November 20 decision). To confirm with Steve: how parks, beaches and landmarks (Torrey Pines, Sequoia National Park) get named, and the cost as usage grows.
 - How the app tells which places are "home" for trips (likely the place with the most sunsets).
-- The exact marker for pins with people.
+- The exact marker for pins with people, and how it sits alongside the sunrise marker when a sunrise has people in it.
 
 ### Sunset Bucket List
 **Decided November 24, 2026:** suggestions to get started, plus places the user adds. Because people live in different places, everyone's list will be different. It also gives people a reason to open the app when they *aren't* watching a sunset: planning a trip, dreaming, or saving a spot a friend mentioned.
@@ -164,6 +169,7 @@ Inspired by Been, an app that fills in a world map with the countries you've vis
 ## Phase 6: Live Map
 - **Live Map and "Post to map."** Comes after Your Sunset Map. The Map tab (Journal · Map · You) opens on My sunsets, with a switch to **Everyone** for the Live Map. New sunset stays at the top of the screen.
 - **People check before posting:** photos with people stay off the public map by default, and photos of children are never allowed (PRD 6.10).
+- **Sunrises on the Live Map** (added November 29): posted sunrises show the same small sunrise marker as on Your Sunset Map (PRD 6.11), so the map shows both ends of the day around the world.
 - **Community voting** that keeps great sunsets on the map longer, and **a community score** alongside the automatic one.
 - **Look-alike sunsets on the Live Map** (public posts only; uses the photo fingerprints from Release E, so it may arrive later).
 
@@ -178,7 +184,7 @@ Inspired by Been, an app that fills in a world map with the countries you've vis
 
 **Step 1: "Claim your sunsets" (the biggest lever; Release A)**
 - Builds on personal links (PRD 6.10g), which already know who's in a photo.
-- On Steve's Share Page: **"Steve, you're in 8 of Louise's sunsets. Start your own Journal and they'll be waiting for you."** This replaces the plain "Start your own Journal" link on personal links.
+- On Steve's Share Page: **"Steve, you're in 8 of Louise's sunsets. Start your own sunset Journal and they'll be waiting for you."** This replaces the plain "Start your own sunset Journal" link on personal links.
 - When Steve joins, the sunsets he's in appear in his new Journal **with Louise's story and what he added to the story, together**, **only those Louise has shared with him.** Louise's original stays hers; Steve's copy shows "Shared by Louise."
 - **Louise is told (decided):** a warm notice, not "claimed": **"Steve started his Journal with 8 of your sunsets together."**
 - **Steve's copies stay (decided).** If Louise later stops sharing or deletes her own sunset, Steve keeps his copy. Once shared, it's his memory too, like giving someone a printed photo. Steve can delete his own copies; Louise can't delete them for him.
@@ -187,7 +193,7 @@ Inspired by Been, an app that fills in a world map with the countries you've vis
 - **Open questions:** how Steve's account is matched to the name on Louise's photos (likely through the personal link he signs up from); details are in the Friends Become Users PRD. Decided November 24: sunsets Louise shares with Steve after he joins go straight into his Journal, and his copies carry the general (town-level) location for his own Sunset Map.
 
 **Step 2: "Send one back" (Release A)**
-- On the Share Page: a card headed **"Send Louise a sunset"**, with the line "With the story behind it." and the main button **Choose a sunset photo**. It stands out from the rest of the page: two tilted photo prints (Louise's sunset and an empty one with a plus sign and "Your sunset") and a warm peach outline. Once the friend has sent their reaction, this is the one main button on the page. The friend adds a photo **and its story, typed or spoken**, with no account (reusing Add to the story, PRD 6.10e).
+- On the Share Page: a card headed **"Send Louise a sunset"**, with the line "With the story behind it." and the main button **Choose a sunset photo**. It stands out from the rest of the page: two tilted photo prints (Louise's sunset and an empty one with a plus sign and "Your sunset") and a warm peach outline. Once the friend has sent their reaction, this is the one main button on the page. The friend adds a photo **and its story, typed or spoken**, with no account (reusing Add to the story, PRD 6.10e). Sunrises are accepted too (PRD 6.11e).
 - Louise sees it in From your friends, photo and story together, and can react to it.
 - The friend then sees **"Want to keep this one? Save it to your own Journal,"** a natural, no-pressure moment to sign up.
 - Turns a one-way share into a back-and-forth, which keeps both people coming back.
@@ -206,7 +212,7 @@ Inspired by Been, an app that fills in a world map with the countries you've vis
 - **Notifications** when a friend reacts and the **home-screen widget** (both work best in the native app).
 
 **How we'll know it's working**
-- The PRD already tracks "Start your own Journal" taps. Compare the rate for people named in a photo with other friends. If Step 1 works, named people should join at a much higher rate.
+- The PRD already tracks "Start your own sunset Journal" taps. Compare the rate for people named in a photo with other friends. If Step 1 works, named people should join at a much higher rate.
 - For Step 2: how often friends send one back, and how many of them then save it to their own Journal.
 
 ---
@@ -218,6 +224,7 @@ Sunset Soul is a web app for the MVP. These features need, or work much better i
 - **We found your sunsets, full version:** the app finds the sunsets in the camera roll for you. (The simple pick-many version is in Release B.)
 - **One-tap Instagram, Snapchat, TikTok and Facebook buttons** on the share panel.
 - **Sunset reminders** that work reliably (PRD 6.8; on a web app they need the app installed to the home screen on iPhone).
+- **Sunrise reminders** (added November 29): an optional morning reminder ("Sunrise in 20 minutes"), **off by default** and turned on in Settings, next to sunset reminders. Could pair with the forecast idea below, so it only wakes people when the sky looks promising.
 - **Golden-hour daily moment:** a nudge to capture tonight's sunset (BeReal-style), possibly saying whether tonight's sky looks promising ("Worth stepping outside").
 - **Notification when a friend reacts.**
 - **Home-screen widget** for a close circle (Locket-style).
@@ -249,6 +256,7 @@ Most valuable once Journals are large. Uses the photo and story "fingerprints" (
 Good ideas without a phase yet. Revisit after the MVP results.
 - **Several photos per sunset** (a carousel).
 - **Rare Sightings badges:** "Sun rays", "Alpenglow", "Green flash" and others, with a collection in the Journal. The best candidate for something on the photo, instead of a number.
+- **Bookends** (added November 29): when someone saves a sunrise and a sunset on the same day, or on the same trip, the app shows them as a pair ("Sunrise to sunset, Maui"). Could become a Rare Sightings-style badge or a small celebration. Only for people who save sunrises.
 - **Public story feed** (Phase 2 in the PRD; after the family circle, if at all).
 
 **Keepsakes and business** (no longer tied to the holidays, decided November 24)

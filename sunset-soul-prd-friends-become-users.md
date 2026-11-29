@@ -1,7 +1,7 @@
 # Sunset Soul — PRD: Friends Become Users (Release A)
 **Status:** Draft. Comes first, before Your Sunset Map (decided November 24).
-**Started:** November 24, 2026, by Louise, with Claude.
-**Companion docs:** MVP PRD (`sunset-soul-prd.md`, especially 6.9 Friend Reactions and 6.10 Sunsets Together) · Sunset Map PRD (`sunset-soul-prd-sunset-map.md`, Release B) · Later List (`sunset-soul-later-list.md`: "From friends to a family circle") · **Build Spec (`sunset-soul-build-spec-friends-become-users.md`)** · Screen pictures 27–37 (`design/screens/`) · Phase 4f Build Spec (`sunset-soul-build-spec-sunsets-together.md`) · Steve's build plan (`app-strategy-phases.md`)
+**Started:** November 24, 2026, by Louise, with Claude. **Updated:** November 29, 2026: the link now reads "Start your own sunset Journal" (MVP 6.12a); the safety check on sunsets sent back accepts sunrises too, with the message "Try a sunrise or sunset photo." (B2c; MVP PRD 6.11).
+**Companion docs:** MVP PRD (`sunset-soul-prd.md`, especially 6.9 Friend Reactions, 6.10 Sunsets Together and 6.11 Sunrises) · Sunset Map PRD (`sunset-soul-prd-sunset-map.md`, Release B) · Later List (`sunset-soul-later-list.md`: "From friends to a family circle") · **Build Spec (`sunset-soul-build-spec-friends-become-users.md`)** · Screen pictures 27–37 (`design/screens/`) · Phase 4f Build Spec (`sunset-soul-build-spec-sunsets-together.md`) · Steve's build plan (`app-strategy-phases.md`)
 **Phase number:** "Release A" is a working name. Steve gives it a phase number when he plans it (Phases 5 to 10 are already used).
 
 ---
@@ -25,7 +25,7 @@ It stays within the "no friend list" rule: everything works through the links pe
 - Keep reacting and replying possible **without** an account, always.
 
 ## 3. Success metrics
-- **"Start your own Journal" rate for people named in a photo vs. other friends** (already in the MVP PRD). Release A should raise it most for named people.
+- **"Start your own sunset Journal" rate for people named in a photo vs. other friends** (already in the MVP PRD). Release A should raise it most for named people.
 - % of named people who join and claim their sunsets
 - % of claimers who save a sunset of their own within 7 days
 - **Send one back:** % of Share Page visitors who send one back
@@ -51,13 +51,13 @@ It stays within the "no friend list" rule: everything works through the links pe
 ### B1. Claim your sunsets
 
 **B1a. Who sees the invitation**
-- Only on **personal links** (MVP 6.10g), where the Share Page already knows the friend's name. Normal links keep the plain **Start your own Journal** text link.
+- Only on **personal links** (MVP 6.10g), where the Share Page already knows the friend's name. Normal links keep the MVP footer (MVP 6.12a): "Keep your sunsets and the stories behind them." and the **Start your own sunset Journal** text link.
 - The count is the number of Louise's sunsets that Louise has shared with Steve through a personal link and is still sharing.
 
 **B1b. The Share Page wording**
-- Replaces the plain "Start your own Journal" link on personal links, in the same place (bottom of the page, styled as a text link so Send stays the one main button):
-  - Several: **"Steve, you're in 8 of Louise's sunsets. Start your own Journal and they'll be waiting for you."**
-  - One: **"Steve, you're in Louise's sunset. Start your own Journal and it'll be waiting for you."**
+- Replaces the plain "Start your own sunset Journal" link on personal links, in the same place (bottom of the page, styled as a text link so Send stays the one main button):
+  - Several: **"Steve, you're in 8 of Louise's sunsets. Start your own sunset Journal and they'll be waiting for you."**
+  - One: **"Steve, you're in Louise's sunset. Start your own sunset Journal and it'll be waiting for you."**
 - If Steve already has an account: **"Add them to your Journal"**, which signs him in and adds them.
 
 **B1c. Joining**
@@ -73,7 +73,7 @@ It stays within the "no friend list" rule: everything works through the links pe
 - Known limitation, as in the MVP: if Steve forwards his personal link, someone else could join as Steve. Louise's notice (B1f) gives her a way to say so.
 
 **B1e. What Steve's copy contains**
-- **Copied:** the photo, title, date, place name, **Louise's story** (labeled "Louise's story") and **what Steve added to the story**, if he added anything (labeled "What you added"). Both of their words, together.
+- **Copied:** the photo, title, date, place name, the Sunrise or Sunset label (MVP 6.11), **Louise's story** (labeled "Louise's story") and **what Steve added to the story**, if he added anything (labeled "What you added"). Both of their words, together.
 - **Louise's voice** only if she included it on Steve's link.
 - **Labeled "Shared by Louise"** on the card and on Entry Detail.
 - **General location copied** (decided November 24): the town-level location, so the sunset can appear on Steve's own Sunset Map later. Never Louise's exact location.
@@ -103,7 +103,7 @@ It stays within the "no friend list" rule: everything works through the links pe
 
 **B2c. Safety and privacy**
 - **Remove the location from the photo file** before it's stored. Phone photos carry the exact place they were taken, and a friend shouldn't share that by accident.
-- Run the existing "is this a sunset / is it safe" check (Phase 3) on the photo. If it fails, nothing is delivered and the friend sees: "This one couldn't be sent. Try a sunset photo."
+- Run the existing "is this a sunset / is it safe" check (Phase 3) on the photo. **It accepts sunrises as well as sunsets** (decided November 29; MVP 6.11e). If it fails, nothing is delivered and the friend sees: **"This one couldn't be sent. Try a sunrise or sunset photo."**
 - Basic spam protection: **up to 4 sunsets sent back per visitor per day** (decided November 24; a setting the team can change). After that: "You can send more tomorrow."
 - Only Louise sees a sunset sent back to her.
 
@@ -117,7 +117,7 @@ It stays within the "no friend list" rule: everything works through the links pe
 
 **B2e. Keeping it**
 - After sending, the friend sees: **"Want to keep this one? Save it to your own Journal."**
-- Tapping it starts sign-up (as in B1c). The sunset becomes the first sunset in their Journal, with its story; it's titled and scored at that point (so the AI cost only happens for people who join).
+- Tapping it starts sign-up (as in B1c). The sunset becomes the first sunset in their Journal, with its story; it's titled, scored and labeled Sunrise or Sunset at that point (so the AI cost only happens for people who join). Because the photo's location was removed, the label uses the photo's time and time zone, or Sunset if there's no time (MVP 6.11a); the friend can change it.
 - If the friend never signs up, the sunset stays only with Louise.
 
 ### B3. Email notices (decided November 24)
@@ -158,3 +158,4 @@ The app has each account holder's sign-in email (friends who haven't joined have
 - [x] Steve's copy gets the general (town-level) location, so it can appear on his own Sunset Map later. **Decided November 24.**
 - [x] Up to 4 sunsets sent back per visitor per day. **Decided November 24.**
 - [x] If Louise deletes the sunset a friend replied to, the sunset they sent stays in a simple "Sent to you" list. **Decided November 24.**
+- [x] The safety check accepts sunrises; message "Try a sunrise or sunset photo." **Decided November 29.**
