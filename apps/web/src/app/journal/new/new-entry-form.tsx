@@ -4,15 +4,18 @@
 // New sunset (Phase 4e, Build Spec 3.5), in two steps:
 // - B2a, choose a photo: Take a photo (camera) or Choose from your photos, as two large cards;
 // - B2b, photo chosen: the photo, Choose a different photo, Date taken and Place (each with
-//   Change), then Add your story (saves first, then opens the story screen) or Save for now.
+//   Change), the Sunset | Sunrise switch (PRD 6.11b), then Add your story (saves first, then
+//   opens the story screen) or Save for now.
 // Cancel at top left, no header button, no bottom bar. The story is told on the story screen.
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ChangeEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
+import { SkyMomentSwitch } from "@/components/sky-moment";
 import { fieldClass, noticeClass } from "@/components/styles";
 import { MAX_PLACE_NAME_LENGTH, type Location } from "@/lib/entry-input";
 import { formatTakenAt } from "@/lib/format";
 import { preparePhoto, UnsupportedPhotoError, type PreparedPhoto } from "@/lib/photo-processing";
+import { autoSkyMoment, type SkyMoment } from "@/lib/sky-moment";
 
 type LocationChoice = "photo" | "device" | "none";
 
@@ -35,6 +38,8 @@ export function NewEntryForm() {
   // The nearest town for the chosen location (undefined while looking), and a name typed instead.
   const [town, setTown] = useState<{ key: string; name: string | null } | null>(null);
   const [typedPlace, setTypedPlace] = useState("");
+  // Sunrise or Sunset chosen by the person; until then the app's choice from the time and place.
+  const [skyChoice, setSkyChoice] = useState<SkyMoment | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -61,6 +66,7 @@ export function NewEntryForm() {
       setPrepared(result);
       setTakenAt(result.takenAt);
       setChoice(result.location ? "photo" : "none");
+      setSkyChoice(null);
       setEditing(null);
     } catch (e) {
       setError(e instanceof UnsupportedPhotoError ? e.message : "Couldn't open that photo. Please try another.");
@@ -94,6 +100,11 @@ export function NewEntryForm() {
 
   const location = choice === "photo" ? prepared?.location : choice === "device" ? deviceLocation : null;
   const locationKey = location ? `${location.latitude},${location.longitude}` : null;
+  // Worked out again when the date or place changes, unless the person chose (6.11a). A date picked
+  // for a photo with no time of its own has no real time of day, so that stays Sunset.
+  const timeFromPhoto = prepared?.takenAt != null;
+  const auto = autoSkyMoment(timeFromPhoto ? takenAt : null, location ?? null, Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const skyMoment = skyChoice ?? auto.moment;
 
   // Look up the town in words for the chosen location (our own database; nothing leaves it).
   useEffect(() => {
@@ -123,6 +134,8 @@ export function NewEntryForm() {
     body.set("timeZone", Intl.DateTimeFormat().resolvedOptions().timeZone);
     if (typedPlace.trim()) body.set("placeName", typedPlace.trim());
     if (takenAt) body.set("takenAt", takenAt.toISOString());
+    if (timeFromPhoto) body.set("takenAtHasTime", "1");
+    if (skyChoice) body.set("skyMoment", skyChoice);
     if (location) {
       body.set("latitude", String(location.latitude));
       body.set("longitude", String(location.longitude));
@@ -198,7 +211,7 @@ export function NewEntryForm() {
   return (
     <div className="flex flex-col gap-5">
       {cancelButton}
-      <h1 className="font-serif text-title-1">New sunset</h1>
+      <h1 className="font-serif text-title-1">{skyMoment === "sunrise" ? "New sunrise" : "New sunset"}</h1>
       <img src={prepared.previewUrl} alt="Your sunset" className="w-full rounded-ss-lg" />
       <label className="inline-flex min-h-12 cursor-pointer items-center self-start text-label font-bold underline">
         Choose a different photo
@@ -271,6 +284,13 @@ export function NewEntryForm() {
             <p className="text-caption text-ink-muted">Your Journal is private, including its places. The exact place is never shared.</p>
           </fieldset>
         </DetailRow>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <SkyMomentSwitch value={skyMoment} onChange={setSkyChoice} disabled={saving} />
+        {!skyChoice && auto.moment === "sunrise" && (
+          <p className="text-caption text-ink-muted">This photo was taken in the morning. Tap Sunset if that&apos;s not right.</p>
+        )}
       </div>
 
       {error && (

@@ -1,5 +1,6 @@
 // The AI Story Interviewer's instructions, condensed from sunset-soul-interviewer-guide.md.
 // When the guide changes, change these to match and rerun the story test set.
+import type { SkyMoment } from "@/lib/sky-moment";
 import { z } from "zod";
 import type { StoryTurn } from "@/db/schema";
 
@@ -33,6 +34,21 @@ export const FALLBACK_OPENERS = [
   "Who were you with, or who were you thinking of?",
   "Why did this sunset catch your eye?",
 ];
+
+/** The story ideas used when the AI isn't available, worded for a sunrise when it is one (6.11e). */
+export function fallbackOpeners(moment: SkyMoment): string[] {
+  return moment === "sunrise" ? FALLBACK_OPENERS.map((q) => q.replace("sunset", "sunrise")) : FALLBACK_OPENERS;
+}
+
+/**
+ * Added to the request when the entry is a sunrise (MVP PRD 6.11e), so titles, story ideas and
+ * stories fit it. Nothing is added for a sunset, so sunsets get exactly the same request as before.
+ */
+export function skyMomentNote(moment: SkyMoment): string {
+  return moment === "sunrise"
+    ? `\n\nThis photo is a sunrise, taken in the morning. Wherever your instructions say "sunset", read "sunrise": say "sunrise", never "sunset", and never write "last light", "going down" or "end of the day".`
+    : "";
+}
 
 export const FOLLOW_UP_PROMPT = `${PERSONA}
 

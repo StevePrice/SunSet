@@ -22,12 +22,12 @@ export async function fillMissingTitle(db: Db, env: Env, userId: string, entryId
 
   let result;
   if (story && settings?.noticeSeen) {
-    result = await withAi(db, userId, "title", () => suggestTitle(env, story));
+    result = await withAi(db, userId, "title", () => suggestTitle(env, story, entry.skyMoment));
   } else {
     const object = await env.PHOTOS.get(photoKey(userId, entryId, "thumb"));
     if (!object) return null;
     const photo = await object.arrayBuffer();
-    result = await withAi(db, userId, "title_photo", () => suggestTitleFromPhoto(env, photo));
+    result = await withAi(db, userId, "title_photo", () => suggestTitleFromPhoto(env, photo, entry.skyMoment));
   }
   if (!result || result === "off" || result === "limited") return null;
 

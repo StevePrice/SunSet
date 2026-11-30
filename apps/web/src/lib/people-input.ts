@@ -33,7 +33,7 @@ export function joinNames(names: string[]): string {
 
 /**
  * The Journal filter (Build Spec 1.3): "With people" is the people check saying yes, or names on
- * the entry; "Pure sunset" is neither.
+ * the entry; "Pure sky" is neither.
  */
 export function hasPeopleIn(entry: { hasPeople: boolean | null }, names: string[] | undefined): boolean {
   return entry.hasPeople === true || (names?.length ?? 0) > 0;

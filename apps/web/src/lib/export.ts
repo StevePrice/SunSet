@@ -57,6 +57,8 @@ export function exportSunset(sunset: ExportSunset) {
     takenAt: entry.takenAt.toISOString(),
     timeZone: entry.timeZone,
     place: entry.placeName,
+    // "sunset" or "sunrise" (PRD 6.11).
+    skyMoment: entry.skyMoment,
     location: entry.location,
     story: entry.story,
     people,

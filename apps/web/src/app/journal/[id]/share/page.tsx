@@ -41,6 +41,7 @@ export default async function BeforeYouSharePage(props: PageProps<"/journal/[id]
       <BeforeYouShareForm
         entryId={id}
         ownerName={user.name.trim() || null}
+        skyMoment={entry.skyMoment}
         names={names}
         voiceMs={clips.reduce((total, c) => total + c.durationMs, 0)}
         shareUrl={share && `${env.BETTER_AUTH_URL}/s/${share.id}`}

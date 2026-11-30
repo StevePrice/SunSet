@@ -9,7 +9,8 @@ import { redirect } from "next/navigation";
 import { entryFacts, track, wordBucket } from "@/lib/analytics";
 import { getCurrentUser } from "@/lib/auth";
 import { withDrizzle } from "@/lib/db";
-import { getEntry, photoKey, updateEntry } from "@/lib/entries";
+import { getEntry, photoKey, setSkyMoment, updateEntry } from "@/lib/entries";
+import { isSkyMoment } from "@/lib/sky-moment";
 import { parseNames, setEntryNames } from "@/lib/people";
 import { parseStory } from "@/lib/entry-input";
 import { getScore } from "@/lib/scores";
@@ -17,7 +18,7 @@ import { AI_OFF_MESSAGE, getStorySettings, markAiNoticeSeen, setAiStoryHelp } fr
 import { cleanTranscripts, openingQuestions, suggestTitle, writeStory } from "@/lib/story/ai";
 import { withAi } from "@/lib/story/ai-guard";
 import { clipsForAnswer, getClip, setClipTranscript } from "@/lib/story/clips";
-import { acceptCleaned, FALLBACK_OPENERS, STORY_STYLES, type StoryStyle } from "@/lib/story/prompts";
+import { acceptCleaned, fallbackOpeners, STORY_STYLES, type StoryStyle } from "@/lib/story/prompts";
 import {
   addTurn,
   ensureSession,
@@ -65,14 +66,16 @@ export async function openersAction(entryId: string, more: boolean): Promise<Sto
     if (!session) redirect("/journal");
     if (session.openers.length && !more) return { view: toView(session) };
 
-    const [env, thumb] = await Promise.all([aiEnv(), photo(user.id, entryId, "thumb")]);
-    const result = thumb ? await withAi(db, user.id, "openers", () => openingQuestions(env, thumb, session!.asked)) : null;
+    const [env, thumb, entry] = await Promise.all([aiEnv(), photo(user.id, entryId, "thumb"), getEntry(db, user.id, entryId)]);
+    const moment = entry?.skyMoment ?? "sunset";
+    const result = thumb ? await withAi(db, user.id, "openers", () => openingQuestions(env, thumb, session!.asked, moment)) : null;
     if (result && result !== "off" && result !== "limited") {
       session = await setOpeners(db, session, result.questions);
       return { view: toView(session) };
     }
-    const unused = FALLBACK_OPENERS.filter((q) => !session!.openers.includes(q));
-    session = await setOpeners(db, session, unused.length ? FALLBACK_OPENERS : session.openers);
+    const fallback = fallbackOpeners(moment);
+    const unused = fallback.filter((q) => !session!.openers.includes(q));
+    session = await setOpeners(db, session, unused.length ? fallback : session.openers);
     return { view: toView(session), ...((result === "off" || result === "limited") && { error: aiMessage(result, "") }) };
   });
 }
@@ -158,9 +161,10 @@ export async function suggestTitleAction(entryId: string, story: string): Promis
   const text = parseStoryText(story, MAX_ANSWER_LENGTH);
   if (!text) return { error: "Add your story first." };
   return withDrizzle(async (db) => {
-    if (!(await getEntry(db, user.id, entryId))) return { error: "This entry no longer exists." };
+    const entry = await getEntry(db, user.id, entryId);
+    if (!entry) return { error: "This entry no longer exists." };
     const env = await aiEnv();
-    const result = await withAi(db, user.id, "title", () => suggestTitle(env, text));
+    const result = await withAi(db, user.id, "title", () => suggestTitle(env, text, entry.skyMoment));
     if (!result || result === "off" || result === "limited") return { error: aiMessage(result, "Story help isn't available right now. Your words are saved.") };
     return { title: result.title.slice(0, MAX_TITLE_LENGTH) };
   });
@@ -176,7 +180,8 @@ export async function polishAction(entryId: string, style: StoryStyle, story: st
   const text = parseStoryText(story, MAX_ANSWER_LENGTH);
   if (!text) return { text: "", title: null, error: "Add your story first." };
   return withDrizzle(async (db) => {
-    if (!(await getEntry(db, user.id, entryId))) return { text, title: null, error: "This entry no longer exists." };
+    const entry = await getEntry(db, user.id, entryId);
+    if (!entry) return { text, title: null, error: "This entry no longer exists." };
     const [env, image, score] = await Promise.all([
       aiEnv(),
       style === "crafted-photo" ? photo(user.id, entryId, "display") : null,
@@ -184,7 +189,7 @@ export async function polishAction(entryId: string, style: StoryStyle, story: st
     ]);
     const detected = score?.status === "done" && score.wowReason ? [score.wowReason] : [];
     const turns = [{ question: null, answer: text, via: "typed" as const }];
-    const result = await withAi(db, user.id, `story_${style}`, () => writeStory(env, style, turns, image, detected));
+    const result = await withAi(db, user.id, `story_${style}`, () => writeStory(env, style, turns, image, detected, entry.skyMoment));
     if (!result || result === "off" || result === "limited") {
       return { text, title: null, error: aiMessage(result, "Story help isn't available right now. Your words are saved.") };
     }
@@ -201,7 +206,7 @@ export async function polishAction(entryId: string, style: StoryStyle, story: st
  */
 export async function saveStoryTextAction(
   entryId: string,
-  input: { story: string; title: string; removeLocation?: boolean; names?: string[] },
+  input: { story: string; title: string; removeLocation?: boolean; names?: string[]; skyMoment?: unknown },
 ): Promise<{ error: string } | void> {
   const user = await signedIn();
   const story = parseStory(input.story);
@@ -216,7 +221,7 @@ export async function saveStoryTextAction(
       // Only once the person has seen the first-use notice, so no words go to the AI unannounced.
       if (!title && !entry.title && (await getStorySettings(db, user.id))?.noticeSeen) {
         const env = await aiEnv();
-        const result = await withAi(db, user.id, "title", () => suggestTitle(env, story.value!));
+        const result = await withAi(db, user.id, "title", () => suggestTitle(env, story.value!, entry.skyMoment));
         if (result && result !== "off" && result !== "limited") title = result.title.slice(0, MAX_TITLE_LENGTH);
       }
     }
@@ -230,6 +235,11 @@ export async function saveStoryTextAction(
     const names = input.names === undefined ? null : parseNames(input.names);
     if (updated && names) await setEntryNames(db, user.id, entryId, names);
     if (updated && names?.length) await track("names_added", user.id, { entry_id: entryId, names: names.length });
+    // The Sunset | Sunrise switch in Edit (PRD 6.11b): the person's choice wins from now on.
+    if (updated && isSkyMoment(input.skyMoment) && input.skyMoment !== entry.skyMoment) {
+      await setSkyMoment(db, user.id, entryId, input.skyMoment);
+      await track("sky_moment_changed", user.id, { entry_id: entryId, sky_moment: input.skyMoment, from_source: entry.skyMomentSource });
+    }
     if (updated && story.value) {
       await track("story_saved", user.id, {
         ...(await entryFacts(db, entryId)),

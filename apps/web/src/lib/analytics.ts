@@ -32,6 +32,8 @@ export type AnalyticsEvent =
   | "set_page_viewed"
   | "set_reaction_received"
   | "set_note_received"
+  | "sky_moment_set"
+  | "sky_moment_changed"
   | "invite_card_shown"
   | "invite_card_dismissed"
   | "invite_shared"

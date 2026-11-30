@@ -17,7 +17,7 @@ export function parseJournalView(value: string | string[] | undefined, remembere
   return isView(remembered) ? remembered : "stories";
 }
 
-// The filter under the view switch (Phase 4f-2, Build Spec 1.3): All · With people · Pure sunset,
+// The filter under the view switch (Phase 4f-2, Build Spec 1.3): All · With people · Pure sky (renamed from Pure sunset, PRD 6.11d),
 // in the URL as ?show=people or ?show=pure, and remembered like the view.
 export type JournalShow = "all" | "people" | "pure";
 
@@ -76,4 +76,17 @@ export function groupByMonth<T extends { takenAt: string; timeZone?: string | nu
     }
   }
   return groups;
+}
+
+/**
+ * The Photos count (PRD 6.11c): "15 sunsets", or "15 sunsets · 2 sunrises" for people who have
+ * saved sunrises among what's shown. People with no sunrises never see the word.
+ */
+export function photosCount(entries: { skyMoment: "sunset" | "sunrise" }[]): string {
+  const sunrises = entries.filter((e) => e.skyMoment === "sunrise").length;
+  const sunsets = entries.length - sunrises;
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  if (!sunrises) return plural(sunsets, "sunset");
+  if (!sunsets) return plural(sunrises, "sunrise");
+  return `${plural(sunsets, "sunset")} · ${plural(sunrises, "sunrise")}`;
 }
