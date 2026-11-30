@@ -1,4 +1,5 @@
 // Validation for what a browser sends when saving or editing a Journal entry.
+import { isSkyMoment, type SkyMoment } from "@/lib/sky-moment";
 
 export const MAX_STORY_LENGTH = 2000;
 export const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
@@ -10,6 +11,8 @@ export type Location = { latitude: number; longitude: number };
 export type EntryInput = {
   story: string | null;
   takenAt: Date | null;
+  /** The photo carried a real time of day (not a date the person picked, or "now"). */
+  takenAtHasTime?: boolean;
   location: Location | null;
   /** A place name the owner typed, e.g. "Sequoia National Park"; otherwise looked up. */
   placeName?: string | null;
@@ -17,6 +20,8 @@ export type EntryInput = {
   timeZone?: string | null;
   photoWidth: number;
   photoHeight: number;
+  /** Sunrise or Sunset chosen on New sunset (PRD 6.11b); null when the person left the app's choice. */
+  skyMomentChoice?: SkyMoment | null;
 };
 
 export const MAX_PLACE_NAME_LENGTH = 80;
@@ -99,16 +104,20 @@ export function parseEntryForm(form: {
   const photoWidth = parseDimension(form.get("photoWidth"));
   const photoHeight = parseDimension(form.get("photoHeight"));
   if (!photoWidth || !photoHeight) return { ok: false, error: "Photo dimensions are missing." };
+  const takenAt = parseTakenAt(form.get("takenAt"));
   return {
     ok: true,
     value: {
       story: story.value,
-      takenAt: parseTakenAt(form.get("takenAt")),
+      takenAt,
+      // A date picked for a photo with no time of its own carries no real time of day.
+      takenAtHasTime: takenAt !== null && form.get("takenAtHasTime") === "1",
       location: location.value,
       placeName: placeName.value,
       timeZone: parseTimeZoneName(form.get("timeZone")),
       photoWidth,
       photoHeight,
+      skyMomentChoice: isSkyMoment(form.get("skyMoment")) ? (form.get("skyMoment") as SkyMoment) : null,
     },
   };
 }

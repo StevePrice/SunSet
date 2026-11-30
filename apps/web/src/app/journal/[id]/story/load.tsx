@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { LocalDate } from "@/components/local-date";
+import { SunriseMark } from "@/components/sky-moment";
 import { getCurrentUser } from "@/lib/auth";
 import { withDrizzle } from "@/lib/db";
 import { getEntry } from "@/lib/entries";
@@ -51,6 +52,7 @@ export async function StoryScreenPage({ id, mode }: { id: string; mode: "new" | 
         dateLine={
           <>
             <LocalDate iso={entry.takenAt.toISOString()} timeZone={entry.timeZone} />
+            <SunriseMark moment={entry.skyMoment} />
             {place && ` · ${place}`}
           </>
         }
@@ -64,6 +66,7 @@ export async function StoryScreenPage({ id, mode }: { id: string; mode: "new" | 
         hasPeople={entry.hasPeople}
         initialNames={names}
         knownNames={known.map((k) => k.name)}
+        initialSkyMoment={entry.skyMoment}
       />
     </main>
   );

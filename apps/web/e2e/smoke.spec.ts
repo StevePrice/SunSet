@@ -103,12 +103,13 @@ test("name who's in a sunset, then find it under With people and Sunsets with (P
   await expect(page.getByRole("heading", { name: "Sunsets with Smoke Friend" })).toBeVisible();
   await expect(page.locator(`a[href="${entryUrl}"]`)).toBeVisible();
 
-  // The Journal filter: With people shows it with the name chip; Pure sunset doesn't.
+  // The Journal filter: With people shows it with the name chip; Pure sky doesn't.
   await page.goto("/journal?view=stories&show=people");
   await expect(page.getByRole("link", { name: "With people" })).toHaveAttribute("aria-current", "page");
   await expect(page.locator(`a[href="${entryUrl}"]`)).toContainText("With Smoke Friend");
   await expect(page.getByRole("link", { name: /^Smoke Friend\s*\d+$/ })).toBeVisible();
   await page.goto("/journal?view=stories&show=pure");
+  await expect(page.getByRole("link", { name: "Pure sky" })).toHaveAttribute("aria-current", "page");
   await expect(page.locator(`a[href="${entryUrl}"]`)).toHaveCount(0);
   // Back to All, so later tests (and the next visit) see everything.
   await page.goto("/journal?view=stories&show=all");

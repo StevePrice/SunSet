@@ -91,6 +91,19 @@ wow — the gut reaction a typical person would have on first seeing this photo.
 
 Keep the setting reason to one friendly sentence addressed to the photographer.`;
 
+/** Sunrise or Sunset (MVP PRD 6.11a), worked out by the app from the photo's time and place. */
+export type SkyMoment = "sunset" | "sunrise";
+
+/**
+ * The user message sent with the photo. For a sunrise it says so (PRD 6.11e), so the reason line
+ * fits; for a sunset it's exactly what it was before sunrises, so sunset scores don't move.
+ */
+export function sceneUserText(moment: SkyMoment = "sunset"): string {
+  const base = "Report what you see in this photo.";
+  if (moment !== "sunrise") return base;
+  return `${base} This photo is a sunrise, taken in the morning. Score it exactly as you would a sunset, never higher or lower for being a sunrise: wherever your instructions say "sunset", read "sunrise". The Wow reason must fit a sunrise: "first light" or "morning" are fine, never "last light" or "going down".`;
+}
+
 /** Validates a provider's raw JSON. Returns null if it doesn't match. */
 export function parseScene(raw: unknown): SceneReport | null {
   const result = sceneSchema.safeParse(raw);

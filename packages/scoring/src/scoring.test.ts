@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { downscale, measurePixels, rgbToHsv, type Rgba } from "./pixels";
-import { parseScene, type SceneReport } from "./scene";
+import { parseScene, sceneUserText, type SceneReport } from "./scene";
 import { combineScores, paletteScore, reachScore, scoreEntry } from "./scores";
 
 // Builds an image whose rows are filled by colour(y) — enough to model skies.
@@ -120,5 +120,19 @@ describe("scene validation", () => {
     const { people: _people, ...withoutPeople } = valid;
     expect(parseScene(withoutPeople)).toBeNull();
     expect(Object.keys(valid.people).sort()).toEqual(["count", "present"]);
+  });
+});
+
+describe("the scorer's message for sunrises (PRD 6.11e)", () => {
+  it("is unchanged for a sunset, so sunset scores don't move", () => {
+    expect(sceneUserText()).toBe("Report what you see in this photo.");
+    expect(sceneUserText("sunset")).toBe("Report what you see in this photo.");
+  });
+
+  it("says it's a sunrise, scored like a sunset, with a reason that fits", () => {
+    const text = sceneUserText("sunrise");
+    expect(text).toContain("This photo is a sunrise");
+    expect(text).toContain("never higher or lower");
+    expect(text).toContain("never \"last light\"");
   });
 });

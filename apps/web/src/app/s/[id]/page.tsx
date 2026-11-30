@@ -38,12 +38,14 @@ export async function generateMetadata(props: PageProps<"/s/[id]">): Promise<Met
   const content = cardContent(share);
   const card = `${env.BETTER_AUTH_URL}/s/${id}/card?v=${await cardVersion(content)}`;
   const recipient = await loadRecipient(id, tokenFrom(await props.searchParams));
-  // A personal link's preview greets the person ("Steve, you're in Louise's sunset").
+  // A personal link's preview greets the person ("Steve, you're in Louise's sunset"). "sunrise" for
+  // sunrises (PRD 6.11c).
+  const word = share.skyMoment;
   const title = recipient
-    ? `${recipient.name}, you're in ${share.ownerName ? `${share.ownerName}'s` : "this"} sunset`
-    : (share.title ?? (share.ownerName ? `A sunset from ${share.ownerName}` : "A sunset on Sunset Soul"));
+    ? `${recipient.name}, you're in ${share.ownerName ? `${share.ownerName}'s` : "this"} ${word}`
+    : (share.title ?? (share.ownerName ? `A ${word} from ${share.ownerName}` : `A ${word} on Sunset Soul`));
   const description = content.story ?? shareByline(share);
-  const image = { url: card, type: "image/jpeg", width: CARD_WIDTH, height: CARD_HEIGHT, alt: content.story ?? "A sunset" };
+  const image = { url: card, type: "image/jpeg", width: CARD_WIDTH, height: CARD_HEIGHT, alt: content.story ?? `A ${word}` };
   return {
     title: `${title} · Sunset Soul`,
     description,
@@ -78,17 +80,17 @@ export default async function SharedSunsetPage(props: PageProps<"/s/[id]">) {
       <p className="text-body">
         {recipient ? (
           <>
-            <strong>{recipient.name}</strong>, you&apos;re in {share.ownerName ? `${share.ownerName}'s` : "this"} sunset
+            <strong>{recipient.name}</strong>, you&apos;re in {share.ownerName ? `${share.ownerName}'s` : "this"} {share.skyMoment}
           </>
         ) : share.ownerName ? (
           <>
-            <strong>{share.ownerName}</strong> shared a sunset with you
+            <strong>{share.ownerName}</strong> shared a {share.skyMoment} with you
           </>
         ) : (
-          "A sunset shared with you"
+          `A ${share.skyMoment} shared with you`
         )}
       </p>
-      <PhotoCard src={`/s/${id}/photo`} alt={share.story ?? "A sunset"} width={photo.width} height={photo.height} short />
+      <PhotoCard src={`/s/${id}/photo`} alt={share.story ?? `A ${share.skyMoment}`} width={photo.width} height={photo.height} short />
       <div className="flex flex-col gap-1">
         {share.title && <h1 className="font-serif text-title-2">{share.title}</h1>}
         {/* Date and place only: the owner's name is in the line above. */}

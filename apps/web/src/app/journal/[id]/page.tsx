@@ -15,6 +15,7 @@ import { formatDuration } from "@/lib/story/voice";
 import { AppHeader, BottomBar } from "@/components/app-nav";
 import { buttonClass, ButtonLink } from "@/components/button";
 import { LocalDate } from "@/components/local-date";
+import { SunriseIcon, SunriseMark } from "@/components/sky-moment";
 import { NameLink } from "@/components/people";
 import { PhotoCard } from "@/components/photo-card";
 import { ScoreDetails, ScoreProvider, WowLine } from "@/components/score-card";
@@ -26,7 +27,8 @@ import { ShareButton } from "./share-button";
 
 export const metadata = { title: "Sunset · Sunset Soul" };
 
-// Entry Detail (Phase 4e, Build Spec 3.6), top to bottom: photo, title, date and place, Wow line,
+// Entry Detail (Phase 4e, Build Spec 3.6), top to bottom: photo, title, date ("· Sunrise" for
+// sunrises, PRD 6.11c) and place, Wow line,
 // story (or Add your story), "Hear it in your own voice", Edit, Share, the Afterglow row, Score
 // details, Delete. Editing the story, recordings and "What you said" are on the Edit page; the
 // link settings are in Afterglow.
@@ -86,6 +88,7 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
                 <h1 className="font-serif text-title-2">{entry.title}</h1>
                 <p className="text-caption text-ink-muted">
                   <LocalDate iso={entry.takenAt.toISOString()} timeZone={entry.timeZone} />
+                  <SunriseMark moment={entry.skyMoment} />
                   {place && ` · ${place}`}
                 </p>
               </>
@@ -94,7 +97,20 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
                 <h1 className="font-serif text-title-2">
                   <LocalDate iso={entry.takenAt.toISOString()} timeZone={entry.timeZone} />
                 </h1>
-                {place && <p className="text-caption text-ink-muted">{place}</p>}
+                {(place || entry.skyMoment === "sunrise") && (
+                  <p className="text-caption text-ink-muted">
+                    {entry.skyMoment === "sunrise" && (
+                      <span className="inline-flex items-baseline gap-1">
+                        <span className="self-center">
+                          <SunriseIcon size={15} />
+                        </span>
+                        Sunrise
+                      </span>
+                    )}
+                    {entry.skyMoment === "sunrise" && place && " · "}
+                    {place}
+                  </p>
+                )}
               </>
             )}
             {/* Who's in it (4f-2, Build Spec 2.6): each name opens Sunsets with [Name]. Owner-only. */}

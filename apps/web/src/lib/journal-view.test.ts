@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupByMonth, journalHref, parseJournalShow, parseJournalView } from "./journal-view";
+import { groupByMonth, journalHref, parseJournalShow, parseJournalView, photosCount } from "./journal-view";
 
 describe("parseJournalView", () => {
   it("defaults to Stories and only accepts photos as the other view", () => {
@@ -74,5 +74,21 @@ describe("groupByMonth", () => {
     const items = [{ takenAt: "2026-11-01T05:30:00Z", timeZone: "America/Los_Angeles" }, { takenAt: "2026-11-01T05:30:00Z", timeZone: null }];
     const groups = groupByMonth(items, "UTC");
     expect(groups.map((g) => g.label)).toEqual(["October 2026", "November 2026"]);
+  });
+});
+
+describe("the Photos count (PRD 6.11c)", () => {
+  const of = (sunsets: number, sunrises: number) => [
+    ...Array.from({ length: sunsets }, () => ({ skyMoment: "sunset" as const })),
+    ...Array.from({ length: sunrises }, () => ({ skyMoment: "sunrise" as const })),
+  ];
+  it("says only sunsets for people with no sunrises", () => {
+    expect(photosCount(of(15, 0))).toBe("15 sunsets");
+    expect(photosCount(of(1, 0))).toBe("1 sunset");
+  });
+  it("adds the sunrises when there are any", () => {
+    expect(photosCount(of(15, 2))).toBe("15 sunsets · 2 sunrises");
+    expect(photosCount(of(1, 1))).toBe("1 sunset · 1 sunrise");
+    expect(photosCount(of(0, 3))).toBe("3 sunrises");
   });
 });

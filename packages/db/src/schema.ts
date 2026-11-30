@@ -116,6 +116,11 @@ export const entries = pgTable(
     // how many. Never who. Hidden from the user; null until scored by scorer v2.1 or later.
     hasPeople: boolean("has_people"),
     peopleCount: smallint("people_count"),
+    // Sunrise or Sunset (MVP PRD 6.11a), worked out from the photo's time and place, never from the
+    // picture. Source: "time" (worked out), "person" (they chose it, and it's never changed back) or
+    // "default" (no time on the photo). The source shows how often the automatic rule is right.
+    skyMoment: text("sky_moment").notNull().default("sunset"),
+    skyMomentSource: text("sky_moment_source").notNull().default("default"),
     photoWidth: integer("photo_width").notNull(),
     photoHeight: integer("photo_height").notNull(),
     ...timestamps,

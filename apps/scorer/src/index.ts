@@ -31,7 +31,10 @@ async function saveScore(db: Db, entryId: string, version: string, values: Parti
 async function handle(env: Env, db: Db, message: Message<ScoringMessage>): Promise<void> {
   const { entryId, force } = message.body;
   const version = message.body.scorerVersion ?? SCORER_VERSION;
-  const [entry] = await db.select({ userId: entries.userId }).from(entries).where(eq(entries.id, entryId));
+  const [entry] = await db
+    .select({ userId: entries.userId, skyMoment: entries.skyMoment })
+    .from(entries)
+    .where(eq(entries.id, entryId));
   if (!entry) return message.ack(); // deleted before it was scored
 
   const [existing] = await db
@@ -47,7 +50,8 @@ async function handle(env: Env, db: Db, message: Message<ScoringMessage>): Promi
       return message.ack();
     }
     const thumb = async () => (await env.PHOTOS.get(photoKey(entry.userId, entryId, "thumb")))!.arrayBuffer();
-    const result = await scorePhoto(env, provider(env), await display.arrayBuffer(), thumb);
+    const moment = entry.skyMoment === "sunrise" ? "sunrise" : "sunset";
+    const result = await scorePhoto(env, provider(env), await display.arrayBuffer(), thumb, moment);
     await saveScore(db, entryId, version, {
       status: result.status,
       ...(result.status === "done"
@@ -101,7 +105,8 @@ export default {
     }
   },
 
-  // Local-only endpoint for the calibration script: POST a JPEG to /dev/score?provider=gemma.
+  // Local-only endpoint for the calibration script: POST a JPEG to /dev/score?provider=gemma
+  // (add &moment=sunrise for the sunrises in the reference set, PRD 6.11f).
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (env.ENABLE_DEV_ENDPOINT !== "true" || request.method !== "POST" || url.pathname !== "/dev/score") {
@@ -110,7 +115,8 @@ export default {
     const requested = url.searchParams.get("provider");
     const chosen: ProviderName = requested === "gemma" || requested === "gemma-fast" ? requested : "anthropic";
     try {
-      return Response.json(await scorePhoto(env, chosen, await request.arrayBuffer()));
+      const moment = url.searchParams.get("moment") === "sunrise" ? "sunrise" : "sunset";
+      return Response.json(await scorePhoto(env, chosen, await request.arrayBuffer(), undefined, moment));
     } catch (error) {
       return Response.json({ error: error instanceof Error ? error.message : String(error) }, { status: 502 });
     }

@@ -1,7 +1,7 @@
 // Vision providers behind one interface, so the scorer (and the comparison) can switch models.
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { parseScene, SCENE_PROMPT, sceneSchema, type SceneReport } from "@sunset/scoring";
+import { parseScene, SCENE_PROMPT, sceneSchema, sceneUserText, type SceneReport, type SkyMoment } from "@sunset/scoring";
 import { z } from "zod";
 
 export type ProviderName = "anthropic" | "gemma" | "gemma-fast";
@@ -15,13 +15,12 @@ export type SceneResult = {
 /** The model declined to look at the photo; retrying won't change that. */
 export class SceneRefusedError extends Error {}
 
-const USER_TEXT = "Report what you see in this photo.";
 export const ANTHROPIC_MODEL = "claude-haiku-5-5";
 export const GEMMA_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 
 const toBase64 = (bytes: ArrayBuffer) => Buffer.from(bytes).toString("base64");
 
-async function anthropicScene(env: Env, jpeg: ArrayBuffer): Promise<SceneResult> {
+async function anthropicScene(env: Env, jpeg: ArrayBuffer, moment: SkyMoment): Promise<SceneResult> {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
   const response = await client.messages.parse({
     model: ANTHROPIC_MODEL,
@@ -33,7 +32,7 @@ async function anthropicScene(env: Env, jpeg: ArrayBuffer): Promise<SceneResult>
         role: "user",
         content: [
           { type: "image", source: { type: "base64", media_type: "image/jpeg", data: toBase64(jpeg) } },
-          { type: "text", text: USER_TEXT },
+          { type: "text", text: sceneUserText(moment) },
         ],
       },
     ],
@@ -48,7 +47,7 @@ async function anthropicScene(env: Env, jpeg: ArrayBuffer): Promise<SceneResult>
   };
 }
 
-async function gemmaScene(env: Env, jpeg: ArrayBuffer, thinking: boolean): Promise<SceneResult> {
+async function gemmaScene(env: Env, jpeg: ArrayBuffer, thinking: boolean, moment: SkyMoment): Promise<SceneResult> {
   const output = await env.AI.run(GEMMA_MODEL, {
     messages: [
       {
@@ -59,7 +58,7 @@ async function gemmaScene(env: Env, jpeg: ArrayBuffer, thinking: boolean): Promi
         role: "user",
         content: [
           { type: "image_url", image_url: { url: `data:image/jpeg;base64,${toBase64(jpeg)}` } },
-          { type: "text", text: USER_TEXT },
+          { type: "text", text: sceneUserText(moment) },
         ],
       },
     ],
@@ -90,7 +89,7 @@ async function gemmaScene(env: Env, jpeg: ArrayBuffer, thinking: boolean): Promi
   };
 }
 
-export function detectScene(env: Env, provider: ProviderName, jpeg: ArrayBuffer): Promise<SceneResult> {
-  if (provider === "anthropic") return anthropicScene(env, jpeg);
-  return gemmaScene(env, jpeg, provider === "gemma");
+export function detectScene(env: Env, provider: ProviderName, jpeg: ArrayBuffer, moment: SkyMoment = "sunset"): Promise<SceneResult> {
+  if (provider === "anthropic") return anthropicScene(env, jpeg, moment);
+  return gemmaScene(env, jpeg, provider === "gemma", moment);
 }
