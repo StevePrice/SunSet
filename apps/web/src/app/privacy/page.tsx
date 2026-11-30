@@ -18,7 +18,7 @@ export default function PrivacyPage() {
         <List>
           <li>Your Journal is private. Nobody sees a sunset unless you make a link and send it.</li>
           <li>We don&apos;t sell your data, and there are no ads.</li>
-          <li>Your recordings stay private. Friends hear one only if you turn on Include my voice when you share.</li>
+          <li>Your recordings stay private. Friends hear one only if you choose With my voice when you share.</li>
           <li>Friends see a town name, never the exact spot where you took the photo.</li>
           <li>You can download everything, or delete your account and all of it, from You at any time.</li>
         </List>
@@ -119,11 +119,11 @@ export default function PrivacyPage() {
       <Section title="What friends see when you share">
         <p>
           A share link shows the photo, its title and story, the date and the town to anyone who has the link. It never
-          shows your exact location or your email, and plays your recording only if you turned on Include my voice for
+          shows your exact location or your email, and plays your recording only if you chose With my voice for
           that link. When you send a sunset to someone you named in the photo, their link greets them by name; the names
           on your other sunsets stay private. When you send someone all your sunsets together, one link shows the sunsets
-          you left checked, the same way (the photos, titles, stories, dates and towns, and your voice only if you turned
-          it on); it greets that person by name, and you can stop sharing it at any time.
+          you left checked, the same way (the photos, titles, stories, dates and towns, and your voice only if you chose
+          With my voice); it greets that person by name, and you can stop sharing it at any time.
           What friends add to the story comes only to you; other friends never see it.
           You choose the place name friends see, and you can
           stop sharing at any time; the link then stops working. Shared pages are hidden from search engines.
@@ -136,7 +136,7 @@ export default function PrivacyPage() {
           <li>Your sign-in session.</li>
           <li>Whether you last viewed your Journal as cards or photos.</li>
           <li>For friends who react: who they are on this device, so they keep their name and reactions.</li>
-          <li>For a day after tapping &ldquo;Start your own Journal&rdquo; on a shared sunset: that you came from one.</li>
+          <li>For a day after tapping &ldquo;Start your own sunset Journal&rdquo; on a shared sunset, or opening an invite from a friend: that you came from one.</li>
         </List>
       </Section>
 

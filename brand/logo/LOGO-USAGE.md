@@ -52,8 +52,8 @@ The app icons are full squares on purpose: Apple and Google round the corners th
 ## The logo on photos
 
 - **Never** put the logo on a person's photo inside the app (Journal, Entry Detail, Live Map). Those photos are the user's memories.
-- **On images shared outside the app** (the share card, Instagram and Facebook Stories cards), put the mark in the photo's **top-left corner**: `sunset-soul-mark-for-dark-backgrounds.svg` at 34pt wide, centered on a 48pt square of translucent navy, `rgba(22, 34, 74, 0.55)`, with 10pt rounded corners, 12pt in from the edges (24pt on full-screen Stories cards).
-- On those shared images the **score badge goes in the bottom-right corner**, so the mark and the score balance each other diagonally.
+- **On images shared outside the app** (the share card, Instagram and Facebook Stories cards), put the **horizontal logo with the "Sunset Soul" name** in the photo's **top-left corner**: `sunset-soul-logo-horizontal-transparent-for-dark-backgrounds.svg` at 26pt tall, on a chip of translucent navy, `rgba(22, 34, 74, 0.55)`, with 12pt rounded corners and about 8pt above and below the logo, 12pt in from the edges (24pt on full-screen Stories cards). Changed November 29, 2026 from the mark alone, so people who see a shared sunset can find the app (MVP PRD 6.12c).
+- No score, web address or "download" text goes on a shared image: besides the title and story, the logo is the only thing on it.
 
 ## Before printing or filing
 

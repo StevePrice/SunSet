@@ -1,9 +1,12 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { notFound, redirect } from "next/navigation";
 import { listAdditions } from "@/lib/additions";
+import { track } from "@/lib/analytics";
 import { getCurrentUser } from "@/lib/auth";
 import { withDrizzle } from "@/lib/db";
 import { getEntry } from "@/lib/entries";
+import { inviteLink } from "@/lib/invite-message";
+import { inviteCardOpen, markInviteCardShown } from "@/lib/invites";
 import { REACTION_KINDS, REACTION_LABELS, reactionLabel } from "@/lib/reaction-input";
 import { getAfterglow } from "@/lib/reactions";
 import { namesForEntry } from "@/lib/people";
@@ -12,6 +15,7 @@ import { ButtonLink } from "@/components/button";
 import { getShareForEntry, recipientVisitorIds, shareVoiceLinks } from "@/lib/shares";
 import { LocalDate } from "@/components/local-date";
 import { AppHeader, BottomBar } from "@/components/app-nav";
+import { InviteCard } from "@/components/invite-card";
 import { PhotoCard } from "@/components/photo-card";
 import { ReactionIcon } from "@/components/reaction-icons";
 import { AddedToStory } from "../added-to-story";
@@ -22,7 +26,8 @@ import { RemoveButton } from "./remove-button";
 export const metadata = { title: "From your friends · Sunset Soul" };
 
 // What friends sent for one entry (PRD 6.9b): totals, what they added to the story (4f-4), who
-// reacted, their notes. Owner only.
+// reacted, their notes. Owner only. Once a friend has responded, the one-time invite card (PRD
+// 6.12d) shows here until it's dismissed or used.
 export default async function AfterglowPage(props: PageProps<"/journal/[id]/afterglow">) {
   const { id } = await props.params;
   const user = await getCurrentUser();
@@ -42,10 +47,27 @@ export default async function AfterglowPage(props: PageProps<"/journal/[id]/afte
       : [new Set<string>(), { normal: false, people: [] }];
     // Share again goes through Before you share when there's something to ask (4f-3).
     const askFirst = names.length > 0 || clips.length > 0;
-    return afterglow && { entry, afterglow, share, inPhoto, voice: clips.length ? voice : { normal: false, people: [] }, askFirst, additions };
+    // A happy moment: a friend has reacted, written back or added to the story.
+    const friendResponded = (afterglow?.people.length ?? 0) > 0 || additions.length > 0;
+    const invite = friendResponded && (await inviteCardOpen(db, user.id));
+    const firstInvite = invite && (await markInviteCardShown(db, user.id));
+    return (
+      afterglow && {
+        entry,
+        afterglow,
+        share,
+        inPhoto,
+        voice: clips.length ? voice : { normal: false, people: [] },
+        askFirst,
+        additions,
+        invite,
+        firstInvite,
+      }
+    );
   });
   if (!found) notFound();
-  const { entry, afterglow, share, inPhoto, voice, askFirst, additions } = found;
+  const { entry, afterglow, share, inPhoto, voice, askFirst, additions, invite, firstInvite } = found;
+  if (firstInvite) await track("invite_card_shown", user.id);
   const { env } = await getCloudflareContext({ async: true });
 
   return (
@@ -60,6 +82,15 @@ export default async function AfterglowPage(props: PageProps<"/journal/[id]/afte
         <PhotoCard src={`/api/photos/${entry.id}/thumb`} alt="" square corners="sm" className="w-20 shrink-0" />
         <p className="font-serif text-title-3">{entry.title ?? <LocalDate iso={entry.takenAt.toISOString()} timeZone={entry.timeZone} />}</p>
       </div>
+
+      {invite && (
+        <InviteCard
+          where="card"
+          heading="Know someone who'd love this?"
+          body="Invite them to keep their own sunsets and the stories behind them."
+          link={inviteLink(env.BETTER_AUTH_URL)}
+        />
+      )}
 
       <dl className="grid grid-cols-2 gap-2">
         {REACTION_KINDS.map((kind) => (

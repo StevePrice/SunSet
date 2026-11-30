@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { MicIcon } from "@/app/journal/[id]/story/voice-recorder";
+import { ChoiceCards, ShareMyStory, type StoryChoice } from "@/components/choice-cards";
 import { ShareIcon } from "@/components/share-icon";
-import { Switch } from "@/components/switch";
 import { joinNames } from "@/lib/people-input";
 import { formatDuration } from "@/lib/story/voice";
 import { ShareButton } from "../share-button";
@@ -11,8 +10,8 @@ import { ShareButton } from "../share-button";
 const SOMEONE_ELSE = "";
 
 /**
- * Who the link is for (only when the photo has names) and Include my voice (only when the story
- * was spoken, off by default). Share makes the link, personal or normal, and opens the share menu.
+ * Who the link is for (only when the photo has names) and Share my story (only when the story was
+ * spoken; With my voice is chosen to start). Share makes the link, personal or normal, and opens the share menu.
  */
 export function BeforeYouShareForm({
   entryId,
@@ -31,69 +30,44 @@ export function BeforeYouShareForm({
 }) {
   // The first named person is picked to start (Build Spec 2.7).
   const [recipient, setRecipient] = useState(names[0] ?? SOMEONE_ELSE);
-  const [includeVoice, setIncludeVoice] = useState(false);
+  // With my voice is chosen to start (PRD 6.10f, decided November 28, 2026).
+  const [story, setStory] = useState<StoryChoice>("voice");
   const owner = ownerName ?? "Someone";
-  const listener = recipient || "them";
 
   return (
     <div className="flex flex-col gap-6">
       {names.length > 0 && (
-        <fieldset className="flex flex-col gap-3">
-          <legend className="mb-1 flex flex-col gap-1">
-            <span className="font-serif text-title-3">Who are you sending this to?</span>
-            <span className="block">
-              {names.length === 1
-                ? `${names[0]} is in this photo. Pick ${names[0]} and the link will greet ${names[0]} by name.`
-                : `${joinNames(names)} are in this photo. Pick who you're sending it to and the link will greet them by name.`}
-            </span>
-          </legend>
-          {[...names, SOMEONE_ELSE].map((name) => {
-            const selected = recipient === name;
-            return (
-              <label
-                key={name || "someone-else"}
-                className={`flex min-h-16 cursor-pointer items-center gap-4 rounded-ss-lg border-[1.5px] bg-surface-raised px-4 py-3 ${
-                  selected ? "border-ink" : "border-border-subtle"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="recipient"
-                  checked={selected}
-                  onChange={() => setRecipient(name)}
-                  className="size-6 shrink-0 accent-[var(--color-ink)]"
-                />
-                <span className="flex flex-col">
-                  <span className="text-label font-bold">{name || "Someone else"}</span>
-                  <span className="text-caption text-ink-muted">
-                    &ldquo;{name ? `${name}, you're in ${owner}'s sunset` : `${owner} shared a sunset with you`}&rdquo;
-                  </span>
-                </span>
-              </label>
-            );
-          })}
-        </fieldset>
+        <ChoiceCards
+          name="recipient"
+          heading="Who are you sending this to?"
+          description={
+            names.length === 1
+              ? `${names[0]} is in this photo. Pick ${names[0]} and the link will greet ${names[0]} by name.`
+              : `${joinNames(names)} are in this photo. Pick who you're sending it to and the link will greet them by name.`
+          }
+          choices={[...names, SOMEONE_ELSE].map((name) => ({
+            value: name,
+            label: name || "Someone else",
+            detail: <>&ldquo;{name ? `${name}, you're in ${owner}'s sunset` : `${owner} shared a sunset with you`}&rdquo;</>,
+          }))}
+          value={recipient}
+          onChange={setRecipient}
+        />
       )}
 
       {voiceMs > 0 && (
-        <div className="flex flex-col gap-2 rounded-ss-lg bg-surface-raised p-5">
-          <div className="flex items-center justify-between gap-4">
-            <span id="voice-label" className="flex items-center gap-3 text-label font-bold">
-              <MicIcon />
-              Include my voice
-            </span>
-            <Switch checked={includeVoice} onChange={setIncludeVoice} labelledBy="voice-label" describedBy="voice-help" />
-          </div>
-          <p id="voice-help" className="text-caption text-ink-muted">
-            Let {listener} hear you tell this story ({formatDuration(voiceMs)}). Off unless you turn it on.
-          </p>
-        </div>
+        <ShareMyStory
+          name="story"
+          voiceDetail={`Your voice (${formatDuration(voiceMs)}) and the written story`}
+          value={story}
+          onChange={setStory}
+        />
       )}
 
       <ShareButton
         entryId={entryId}
         initialUrl={shareUrl}
-        choice={{ recipient: recipient || null, includeVoice: voiceMs > 0 && includeVoice }}
+        choice={{ recipient: recipient || null, includeVoice: voiceMs > 0 && story === "voice" }}
         icon={<ShareIcon />}
       />
       <p className="text-caption text-ink-muted">

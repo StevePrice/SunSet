@@ -148,21 +148,21 @@ test("share in one tap, open the link signed out, then stop sharing from From yo
   await expect(friendPage.getByRole("main")).toBeVisible();
 
   // The friend taps Sending hugs (asked for a first name once), sees the checkmark state, and
-  // sends a note; the owner sees both on From your friends.
+  // writes back in the one reply box; the owner sees both on From your friends.
   await friendPage.getByRole("button", { name: /Sending hugs/ }).click();
   await friendPage.getByLabel(/first name/).fill("Maria");
   await friendPage.getByRole("button", { name: "Continue" }).click();
   await expect(friendPage.getByRole("button", { name: /Sending hugs/ })).toHaveAttribute("aria-pressed", "true");
   await expect(friendPage.getByText("Sending as Maria.", { exact: false })).toBeVisible();
-  await friendPage.getByLabel(/A short note to/).fill("Beautiful, thank you");
-  // Add to the story (4f-4): typed, sent with the note by the one Send button.
-  await expect(friendPage.getByRole("heading", { name: "Were you there? Add to the story." })).toBeVisible();
-  await friendPage.getByLabel("What you'd like to add").fill("You sent me a photo from that same trip.");
+  // Add to the story (4f-4, one reply box since November 28): typed, sent by the one Send button.
+  await expect(friendPage.getByRole("heading", { name: "Add to the story" })).toBeVisible();
+  await friendPage.getByRole("textbox", { name: /^Write back to/ }).fill("You sent me a photo from that same trip.");
   await friendPage.getByRole("button", { name: "Send", exact: true }).click();
-  await expect(friendPage.getByRole("status")).toContainText("will see your reaction, note and what you added to the story");
+  await expect(friendPage.getByRole("status")).toContainText("will see your reaction and what you added to the story");
 
-  // "Start your own Journal" goes through /join (counted, Phase 7a) to sign-up.
-  await friendPage.getByRole("link", { name: "Start your own Journal" }).click();
+  // "Start your own sunset Journal" goes through /join (counted, Phase 7a) to sign-up.
+  await expect(friendPage.getByText("Keep your sunsets and the stories behind them.")).toBeVisible();
+  await friendPage.getByRole("link", { name: "Start your own sunset Journal" }).click();
   await expect(friendPage).toHaveURL(/\/sign-in\?mode=sign-up$/);
 
   // From your friends has Share again and the link settings; Stop sharing kills the link.
@@ -172,7 +172,6 @@ test("share in one tap, open the link signed out, then stop sharing from From yo
   await expect(page.getByRole("heading", { name: "Maria added to the story" })).toBeVisible();
   await page.getByRole("link", { name: /See what friends sent/ }).click();
   await expect(page.getByRole("list", { name: "Reactions and notes" }).getByText("Maria", { exact: true })).toBeVisible();
-  await expect(page.getByText("Beautiful, thank you")).toBeVisible();
   await expect(page.getByText("“You sent me a photo from that same trip.”")).toBeVisible();
   await expect(page.getByText("Written · Private to you")).toBeVisible();
   page.once("dialog", (dialog) => dialog.accept());
@@ -201,8 +200,8 @@ test("a personal link greets the person in the photo, who taps I was there! with
   await page.goto(`${entryUrl}/share`);
   await expect(page.getByRole("radio", { name: /Smoke Friend/ })).toBeChecked();
   await expect(page.getByText("“Smoke Friend, you're in")).toBeVisible();
-  // No spoken story, so no Include my voice.
-  await expect(page.getByRole("switch")).toHaveCount(0);
+  // No spoken story, so no "Share my story".
+  await expect(page.getByText("Share my story")).toHaveCount(0);
   await page.getByRole("button", { name: "Share", exact: true }).click();
   const shared = await page.waitForFunction(() => (window as unknown as { shared?: ShareData }).shared);
   const link = (await shared.jsonValue())!.url!;
@@ -261,7 +260,7 @@ test("send someone all your sunsets together as one link, and they reply once fo
   await expect(friendPage.getByText(/^Smoke Friend, .+ shared \d+ sunsets? with you$/)).toBeVisible();
   await expect(friendPage.getByRole("heading", { name: "Our sunsets together" })).toBeVisible();
   await expect(friendPage.getByText("One reply for the whole set. Tap one or more.")).toBeVisible();
-  await expect(friendPage.getByText("Were you there? Add to the story.")).toHaveCount(0);
+  await expect(friendPage.getByRole("heading", { name: "Add to the story" })).toHaveCount(0);
   const photo = friendPage.getByRole("list", { name: "The sunsets" }).locator("img").first();
   await expect(photo).toBeVisible();
   expect((await friendPage.request.get(new URL((await photo.getAttribute("src"))!, data.url!).pathname)).status()).toBe(200);
@@ -271,7 +270,7 @@ test("send someone all your sunsets together as one link, and they reply once fo
   // Staging keeps the smoke account between runs, and replies outlive Stop sharing, so each run
   // writes its own note and looks only at its own reply.
   const note = `Best summer ever ${Date.now()}`;
-  await friendPage.getByLabel(/A short note to/).fill(note);
+  await friendPage.getByRole("textbox", { name: /^Write back to/ }).fill(note);
   await friendPage.getByRole("button", { name: "Send", exact: true }).click();
   await expect(friendPage.getByRole("status")).toContainText("will see your reaction and note");
 

@@ -11,7 +11,7 @@ import { connection } from "next/server";
 import { Client } from "pg";
 import * as schema from "@/db/schema";
 import { REF_COOKIE, track } from "@/lib/analytics";
-import { magicLinkEmail, resetPasswordEmail, sendEmail, verifyEmailEmail } from "@/lib/email";
+import { existingAccountEmail, MAGIC_LINK_MINUTES, magicLinkEmail, resetPasswordEmail, sendEmail, verifyEmailEmail } from "@/lib/email";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { onSessionStart, parseAdminEmails } from "@/lib/user-admin";
 
@@ -29,7 +29,11 @@ export function enabledSocialProviders(env: ProviderEnv) {
 
 export function createAuth(env: CloudflareEnv, client: Client, runInBackground: (task: Promise<unknown>) => void) {
   const providers = enabledSocialProviders(env);
-  return betterAuth({
+  // Set just before asking the magic-link plugin for a link to send as S7 ("You already have an
+  // account") instead of the usual sign-in email. A fresh auth is made for each request, so this
+  // can't leak between people, and nobody can ask for S7 from outside (it isn't a request field).
+  let existingAccount: string | null = null;
+  const auth = betterAuth({
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(drizzle(client, { schema }), { provider: "pg", schema, usePlural: true }),
@@ -45,11 +49,14 @@ export function createAuth(env: CloudflareEnv, client: Client, runInBackground: 
     databaseHooks: {
       user: {
         create: {
-          // "from_share": they came from a friend's share page ("Start your own Journal").
+          // "from_share": they came from a friend's share page ("Start your own sunset Journal").
+          // "from_invite": they came from an invite a user sent (PRD 6.12d).
           after: async (user, context) => {
-            const cookie = context?.request?.headers.get("cookie") ?? "";
-            const fromShare = cookie.split(/;\s*/).includes(`${REF_COOKIE}=share`);
-            await track("signed_up", user.id, { from_share: fromShare });
+            const cookies = (context?.request?.headers.get("cookie") ?? "").split(/;\s*/);
+            await track("signed_up", user.id, {
+              from_share: cookies.includes(`${REF_COOKIE}=share`),
+              from_invite: cookies.includes(`${REF_COOKIE}=invite`),
+            });
           },
         },
       },
@@ -75,9 +82,31 @@ export function createAuth(env: CloudflareEnv, client: Client, runInBackground: 
       requireEmailVerification: true,
       password: { hash: hashPassword, verify: verifyPassword },
       sendResetPassword: ({ user, url }) => sendEmail(env, resetPasswordEmail(user.email, url)),
+      // Sign In Build Spec 1.1: signing up with an email that already has an account still shows
+      // the same "check your email" screen (so the form can't be used to find out who has an
+      // account), but now the owner gets an email: a sign-in link (S7) if the account is
+      // confirmed, or the confirmation email again if it isn't. Their password doesn't change.
+      onExistingUserSignUp: async ({ user }, request) => {
+        if (!user.emailVerified) {
+          await auth.api.sendVerificationEmail({ body: { email: user.email, callbackURL: "/journal" }, headers: request?.headers ?? new Headers() });
+          return;
+        }
+        existingAccount = user.email.toLowerCase();
+        try {
+          await auth.api.signInMagicLink({
+            body: { email: user.email, callbackURL: "/journal", errorCallbackURL: "/sign-in?link=expired" },
+            headers: request?.headers ?? new Headers(),
+          });
+        } finally {
+          existingAccount = null;
+        }
+      },
     },
     emailVerification: {
       sendOnSignUp: true,
+      // An unconfirmed account signing in with its password gets a new confirmation link, so the
+      // form's "We've sent you a new link" is true (Sign In Build Spec 1.3).
+      sendOnSignIn: true,
       autoSignInAfterVerification: true,
       sendVerificationEmail: ({ user, url }) => sendEmail(env, verifyEmailEmail(user.email, url)),
     },
@@ -90,12 +119,17 @@ export function createAuth(env: CloudflareEnv, client: Client, runInBackground: 
       }),
     },
     plugins: [
-      magicLink({ sendMagicLink: ({ email, url }) => sendEmail(env, magicLinkEmail(email, url)) }),
+      magicLink({
+        expiresIn: MAGIC_LINK_MINUTES * 60,
+        sendMagicLink: ({ email, url }) =>
+          sendEmail(env, email.toLowerCase() === existingAccount ? existingAccountEmail(email, url) : magicLinkEmail(email, url)),
+      }),
       // Rejects passwords found in known breaches (k-anonymity lookup; the password never leaves).
       haveIBeenPwned(),
       nextCookies(), // must stay last
     ],
   });
+  return auth;
 }
 
 export type Auth = ReturnType<typeof createAuth>;

@@ -5,7 +5,7 @@ name: Deploy to staging
 #   1. check the commit's CI run passed
 #   2. run database migrations (through an SSH tunnel to the Droplet)
 #   3. deploy the Worker
-#   4. run the smoke tests against https://staging.sunsetsoul.app
+#   4. run the smoke tests against https://www.sunsetsoul.app
 #   5. if the smoke tests fail, `wrangler rollback` to the previous Worker version
 #
 # Rollback restores the Worker only, not the database. Write migrations so the previous version of
@@ -115,7 +115,7 @@ jobs:
         run: npx playwright test --grep @staging
         working-directory: apps/web
         env:
-          E2E_BASE_URL: https://staging.sunsetsoul.app
+          E2E_BASE_URL: https://www.sunsetsoul.app
           E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
           E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
           E2E_FORCE_FAIL: ${{ inputs.fail_smoke_test && '1' || '' }}

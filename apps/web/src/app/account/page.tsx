@@ -1,8 +1,11 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { AppHeader, BottomBar } from "@/components/app-nav";
+import { InviteCard } from "@/components/invite-card";
 import { getCurrentUser } from "@/lib/auth";
 import { withDrizzle } from "@/lib/db";
+import { inviteLink } from "@/lib/invite-message";
 import { getStorySettings } from "@/lib/settings";
 import { countRecordings } from "@/lib/story/clips";
 import { FirstNameForm } from "./first-name-form";
@@ -12,8 +15,8 @@ import { SignOutButton } from "./sign-out-button";
 
 export const metadata = { title: "Your account · Sunset Soul" };
 
-// You (Phase 4e, Build Spec 3.13): first name, the signed-in email, settings, and Sign out at the
-// bottom. Header and bottom bar, with You selected.
+// You (Phase 4e, Build Spec 3.13): first name, the signed-in email, Invite a friend (PRD 6.12d),
+// settings, and Sign out at the bottom. Header and bottom bar, with You selected.
 export default function AccountPage() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pt-4 pb-8">
@@ -34,6 +37,7 @@ async function AccountDetails() {
     settings: await getStorySettings(db, user.id),
     recordings: await countRecordings(db, user.id),
   }));
+  const { env } = await getCloudflareContext({ async: true });
   return (
     <div className="flex flex-col gap-8">
       <FirstNameForm initial={user.name.trim()} />
@@ -41,6 +45,12 @@ async function AccountDetails() {
         <p className="text-caption text-ink-muted">Signed in as</p>
         <p className="break-all">{user.email}</p>
       </div>
+      <InviteCard
+        where="you_screen"
+        heading="Know someone who'd love Sunset Soul?"
+        body="Invite them to keep their sunsets and the stories behind them."
+        link={inviteLink(env.BETTER_AUTH_URL)}
+      />
       <SettingsPanel aiStoryHelp={settings?.aiStoryHelp ?? true} recordings={recordings} />
       <SignOutButton />
       <YourData />
