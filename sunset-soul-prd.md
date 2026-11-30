@@ -1,13 +1,13 @@
 # Sunset Soul — Product Requirements Document (PRD)
 **Status:** Draft — MVP scope
-**Last updated:** November 29, 2026 (new **6.12 Inviting friends to start their own sunset Journal**: the Share Page link now reads **"Start your own sunset Journal"** with the line **"Keep your sunsets and the stories behind them."**; share images carry the Sunset Soul name with the logo; an **Invite a friend** row on the You screen and a one-time invite card on From your friends. Also new **6.11 Sunrises**: each entry is labeled Sunrise or Sunset from the photo's time and place, with a Sunset | Sunrise switch on New sunset; **no sunrise filter for now** (moved to the Later List); **"Pure sunset" renamed "Pure sky"**; scoring (6.4, 6.4a, 6.4b), the AI title and the safety check accept sunrises; the Share Page and email say "sunrise" for sunrises). Previously November 28, 2026 (6.9a: shorter Share Page, one-row reactions, one reply box with a mic; 6.10f: "Share my story" choice cards replace the Include my voice switch, With my voice chosen to start; 6.10d: shared sets include the voice). Previously November 24, 2026 (6.3: place details for the future Sunset Map, mostly already saved by the app; see "Your Sunset Map" in `sunset-soul-later-list.md`. Wording: friends now **"Add to the story"**, replacing "side of the story" and "memory"). Previously November 22, 2026 (added 6.10 Sunsets Together and the November 22 wording decisions; see `sunset-soul-build-spec-sunsets-together.md`) and November 8, 2026 (MVP flow fixes; see `sunset-soul-build-spec-flow-fixes.md`)
-**Companion docs:** Sunset Soul – Concept & Strategy (sunset-soul-concept.md) · Build Spec, Phase 4e flow fixes (sunset-soul-build-spec-flow-fixes.md) · Build Spec, Phase 4f Sunsets Together (sunset-soul-build-spec-sunsets-together.md) · Later List (sunset-soul-later-list.md)
+**Last updated:** November 30, 2026 (**rarity levels replace the score number**, agreed with Steve: four levels, **Everyday · Special · Extraordinary · Once in a Lifetime**; the photo's four scores set the starting level and the owner's story can move it up one for a meaningful moment; full detail in `sunset-soul-prd-rarity-levels.md`; changes in 1, 3, 5, 6.3, 6.4, 6.4a, 6.4b, 6.5, 6.7, 6.9b, 6.10, 7, 8 and 9). Previously November 29, 2026 (new **6.12 Inviting friends to start their own sunset Journal**: the Share Page link now reads **"Start your own sunset Journal"** with the line **"Keep your sunsets and the stories behind them."**; share images carry the Sunset Soul name with the logo; an **Invite a friend** row on the You screen and a one-time invite card on From your friends. Also new **6.11 Sunrises**: each entry is labeled Sunrise or Sunset from the photo's time and place, with a Sunset | Sunrise switch on New sunset; **no sunrise filter for now** (moved to the Later List); **"Pure sunset" renamed "Pure sky"**; scoring (6.4, 6.4a, 6.4b), the AI title and the safety check accept sunrises; the Share Page and email say "sunrise" for sunrises). Previously November 28, 2026 (6.9a: shorter Share Page, one-row reactions, one reply box with a mic; 6.10f: "Share my story" choice cards replace the Include my voice switch, With my voice chosen to start; 6.10d: shared sets include the voice). Previously November 24, 2026 (6.3: place details for the future Sunset Map, mostly already saved by the app; see "Your Sunset Map" in `sunset-soul-later-list.md`. Wording: friends now **"Add to the story"**, replacing "side of the story" and "memory"). Previously November 22, 2026 (added 6.10 Sunsets Together and the November 22 wording decisions; see `sunset-soul-build-spec-sunsets-together.md`) and November 8, 2026 (MVP flow fixes; see `sunset-soul-build-spec-flow-fixes.md`)
+**Companion docs:** Sunset Soul – Concept & Strategy (sunset-soul-concept.md) · Rarity Levels PRD (sunset-soul-prd-rarity-levels.md) · Build Spec, Phase 4e flow fixes (sunset-soul-build-spec-flow-fixes.md) · Build Spec, Phase 4f Sunsets Together (sunset-soul-build-spec-sunsets-together.md) · Later List (sunset-soul-later-list.md)
 
 ---
 
 ## 1. Overview
 
-Sunset Soul is a mobile app that lets everyday people capture a sunset as a personal memory, attach the story behind it, receive an automatic quality score, and share it with a small circle of friends and/or post it to a live global map.
+Sunset Soul is a mobile app that lets everyday people capture a sunset as a personal memory, attach the story behind it, see how rare it was (an automatic rarity level that the story can raise), and share it with a small circle of friends and/or post it to a live global map.
 
 This document defines the requirements for the **MVP** — the smallest version of the product needed to test whether people will repeatedly capture and keep meaningful sunset memories.
 
@@ -36,6 +36,7 @@ This document defines the requirements for the **MVP** — the smallest version 
   - % of shares that include the user's voice
   - % of shared sunsets where a friend adds to the story (typed or spoken)
   - "Start your own sunset Journal" rate for people named in a photo vs. other friends
+- **Rarity levels (6.4):** how often people open Score details and "How levels work", the share of sunsets at each level, how often a story moves a sunset up, use of "Was this a special moment?" and "Show my best" (full list in the Rarity Levels PRD, section 6)
 - **Sunrises (6.11):**
   - % of saved entries that are sunrises, and % of users who save at least one
   - How often people change the automatic Sunrise/Sunset label (tells us whether the rule works)
@@ -49,8 +50,8 @@ Everyday people who are moved by beautiful, fleeting moments — not photographe
 
 - As a user, I want to save a photo of a sunset I just saw, so that I can keep it as a memory.
 - As a user, I want to add a short story or caption to a sunset, so that the memory means more than just the photo.
-- As a user, I want to see a score for my sunset when I'm curious, so that I understand how it compares to an "ordinary" one (the score is a quiet detail, never on the photo).
-- As a user, I want to know why my sunset got its Wow score, so the score feels meaningful rather than random.
+- As a user, I want to see how rare my sunset was, and have the moments that mattered to me count, so the level feels like mine (6.4).
+- As a user, I want to know why my sunset got its level (the sky, and the moment if there was one), so it feels meaningful rather than random.
 - As a user, I want to look back through my past sunsets in one place, so that I can revisit memories over time.
 - As a user, I want to share a sunset (photo + title + story) with a few friends outside the app, so that I can show them a moment that mattered to me.
 - As a user, I want to see how my friends reacted to a sunset I shared, so that I know it meant something to them too.
@@ -92,7 +93,7 @@ Everyday people who are moved by beautiful, fleeting moments — not photographe
   - The location is private to the owner. It is never shown on the Share Page, share images or the public map (the public map uses a general area, see 6.7).
   - **Questions for Steve (later, not before launch):** how named spots such as parks, beaches and landmarks ("Torrey Pines", "Sequoia National Park") get named, since the town list covers towns only; and whether the state and country should be stored on each entry or looked up when needed.
 - If the AI sees people in the photo, the story screen offers "Who's in this one?" (see 6.10b)
-- On save, the entry is scored automatically (see 6.4) and added to the user's Journal
+- On save, the entry is scored automatically and gets its **starting level** from the photo (see 6.4), and is added to the user's Journal. When the owner saves or changes the story or names, a moment check can move the level up one (6.4).
 
 ### 6.4 Scoring Algorithm (MVP version)
 - Every saved entry is automatically scored across four parameters:
@@ -102,8 +103,14 @@ Everyday people who are moved by beautiful, fleeting moments — not photographe
   - **The Wow Factor** — the overall gut reaction to the photo, judged by an AI model that can see images (see 6.4a)
 - Each parameter scored 1–10; composite score is a simple average
 - **Sunrises are scored exactly like sunsets** (decided November 29, 2026; see 6.11). Wherever the scoring definitions here or in the Concept doc say "sunset", read "sunrise or sunset". The entry's Sunrise/Sunset label is sent to the AI with the photo.
-- **Where the score shows:** only in a **Score details** row on Entry Detail, seen only by the owner (a small apricot badge; tap to see the four parts and the reasons). Never on a photo, in the Journal, on the Share Page, on share images or on the From your friends screen. How often people open Score details tells us whether they care about a score.
-- The score is calculated once when the entry is saved and stored with the entry; it does not change each time the entry is viewed
+- **Rarity levels replace the score number** (agreed November 30, 2026; full requirements in `sunset-soul-prd-rarity-levels.md`). The rule people see: **"Your photo sets the starting level. Your story can move it up one."**
+  - **Four levels:** **Everyday** (no mark) · **Special** · **Extraordinary** · **Once in a Lifetime**, shown with the "Sunrise rays" mark (2, 3 or 4 rays) on an apricot fill.
+  - **Starting (sky) level, at save:** the average of the four parts sets it: below 6.0 Everyday, 6.0–7.4 Special, 7.5–8.9 Extraordinary, 9.0 and up Once in a Lifetime (starting cut-offs, kept as settings; to be checked with the reference photos, 6.4b). **It never changes after save.** The same AI request also saves any photo clues of an occasion or special place (a wedding dress, a summit view), unused until a story arrives.
+  - **Meaningful moment, when the owner saves or changes the story or names:** a small text check reads the story, the names and the saved photo clues. A milestone, rare time together, a special place or effort, someone remembered, or a story that says why it mattered moves the sunset **up one level** (never more). **People in a photo never count as a moment on their own.** No story, no step up.
+  - **The person's own say:** "Was this a special moment?" (when no moment was found) opens "What made it special?"; what they write or say is added to the story and moves the level up one. A checkbox there, "It was once in a lifetime", lets them call it themselves, with a gentle yearly count and no limit.
+  - **Never changed by friends:** reactions and what friends add to the story (6.10e) never trigger or feed the moment check. **Copies in a friend's Journal carry only the sky level** (Friends Become Users); the friend can add their own moment.
+- **Where the level shows (MVP):** a short reveal on Entry Detail; a **level card** under the title and date (tappable badge, **Sky** line from the Wow reason, **Moment** line, "Was this a special moment?"); a small mark on Special-and-up sunsets in the Journal; a quiet **"Show my best"** link; numbers stay inside **Score details** on Entry Detail, seen only by the owner. **Everyday shows no mark.** Never on the Share Page, share images or From your friends in the MVP. Levels are explained the first time a sunset reaches Special (and in "How levels work" from Score details), not with a card on the first sunset.
+- The four scores are calculated once when the entry is saved and stored with the entry; they do not change each time the entry is viewed
 - Scoring model is explicitly a simplified v1 — not the final trained/weighted version
 - Full definitions and anchor points are in the Concept doc (Sunset Scoring Algorithm)
 
@@ -136,7 +143,8 @@ Everyday people who are moved by beautiful, fleeting moments — not photographe
 - **Sunrise or sunset (6.11):** the AI is told which one it is. A photo is never scored higher or lower for being a sunrise. The reason line must fit: never "last light" or "going down" for a sunrise, never "first light" or "morning" for a sunset.
 
 **Output:**
-- A Wow score (1–10) and a **one-line reason** (about 15 words or fewer) explaining what makes the photo striking, shown on Entry Detail under the title and date ("Scoring…" in its place until it arrives). It is the part of the score people connect with. Example: *"Living trees standing among burned ones, glowing against the last light."* (a sunset; a sunrise might read *"Fog lifting off the lagoon as the first light turns it gold."*)
+- A Wow score (1–10) and a **one-line reason** (about 15 words or fewer) explaining what makes the photo striking, shown as the **Sky** line in the level card on Entry Detail, under the title and date ("Scoring…" in its place until it arrives; 6.4). It is the part of the score people connect with. Example: *"Living trees standing among burned ones, glowing against the last light."* (a sunset; a sunrise might read *"Fog lifting off the lagoon as the first light turns it gold."*)
+- The same request also returns **photo clues** of an occasion or special place (6.4), saved for the moment check; they never change the Wow score.
 - The reason describes only what's visible. It never identifies people. It names a landmark only when it's clearly recognizable or the user has tagged the location.
 
 **Failure handling:** if the AI is unavailable when an entry is saved, the entry is saved with the other three scores and the Wow Factor (and composite) is completed as soon as the AI is available. No entry is lost or blocked.
@@ -145,15 +153,16 @@ Everyday people who are moved by beautiful, fleeting moments — not photographe
 - Before launch, the founders rate a reference set of 30–50 photos (ordinary to extraordinary) using the Wow anchor points: mostly sunsets, plus **5 to 8 sunrises**, so sunrise scoring and the sunrise wording of the reason line are tested (6.11).
 - The reference set includes some photos with people (silhouettes, couples, groups, selfies), so the people rule in 6.4a is tested.
 - The AI's Wow scores on the same photos must closely match the founders' ratings before launch; the AI's instructions are adjusted until they do.
+- **Rarity levels (6.4):** while rating, also sort each photo into the level it deserves, to check the cut-offs, and include 10–15 moment cases (people with no story, a story that says why it mattered, a wedding photo with and without a story, a summit, a remembrance story); see the Rarity Levels PRD, section 8.
 - The reference test is re-run after any change to the AI instructions or AI model.
 
 ### 6.5 Journal (Personal Archive)
 - Two views, switched under the title: **Stories** (inset photo cards with date and place, title and the first three lines of the story) and **Photos** (two columns of square photos under month headings, photos only, with a count such as "15 sunsets", or "15 sunsets · 2 sunrises" for people who have saved sunrises (6.11c); labeled "All photos" until November 22). The Journal remembers the last view used.
 - Under the switch, a filter: **All · With people · Pure sky** (see 6.10c). Sunrises and sunsets appear together in every choice; there is no sunrise filter for now (6.11d). The Journal opens on **Stories** with **All** selected, and the filter works in both views.
-- Nothing is drawn on the photos (no score).
+- **Only the level mark** is drawn on photos: a small round apricot mark with the Sunrise rays in the bottom-left corner of Special-and-up photos in the Photos view; in Stories, a small level pill under the date. Everyday shows nothing (6.4). A quiet **"Show my best"** link under the filter shows only Extraordinary and Once in a Lifetime sunsets.
 - Shared entries show "Shared · [n] reactions" (see 6.9)
 - Entries are private by default
-- User can open an entry to view full detail: photo (full bleed), title, date and place (with "Sunrise" for sunrises, 6.11c), Wow reason line, full story, the recording if spoken, names ("With Steve"), what friends added to the story, Share, the "See what friends sent" row, Score details (closed), Delete
+- User can open an entry to view full detail: photo (full bleed), title, date and place (with "Sunrise" for sunrises, 6.11c), the level card (6.4), full story, the recording if spoken, names ("With Steve"), what friends added to the story, Share, the "See what friends sent" row, Score details (closed), Delete
 - **Navigation:** a header with the logo and a **New sunset** button (camera icon) on the main screens, and a bottom bar with **Journal · You**. Hidden while saving a sunset or telling a story; never on the Share Page.
 
 ### 6.6 Sharing (Share-Out, MVP)
@@ -190,7 +199,7 @@ Everyday people who are moved by beautiful, fleeting moments — not photographe
 - Posted entries appear as pins/markers at a general (non-precise) location
 - **Retention logic:**
   - Default visibility window: placeholder **72 hours** from post time (exact duration TBD, tunable post-launch)
-  - Entries with a high/extraordinary composite score may remain visible longer than the default window (exact threshold/logic TBD)
+  - Entries at the **Extraordinary** or **Once in a Lifetime** level may remain visible longer than the default window (exact logic TBD; see 6.4)
   - Community-vote-based retention is **out of scope for MVP** (Phase 2)
 - Map is not real-time-as-captured; it reflects a rolling window of recent public posts, not live in-progress sunsets
 - Photos with people are not posted publicly by default, and **photos of children are never allowed on the public map** (see 6.10)
@@ -239,7 +248,7 @@ A screen opened from Entry Detail. The title is **"From your friends"**. The row
 - **Link settings:** Copy link, the place name friends see, and Stop sharing (moved here from Entry Detail)
 
 **Rules**
-- Reactions are positive only. No negative reactions and no reactions about the score.
+- Reactions are positive only. No negative reactions and no reactions about the score. **Reactions never change a sunset's level** (6.4).
 - A friend can choose more than one reaction.
 - Notes are optional and limited to one short line (about 100 characters).
 - Friends are asked for their first name on their first tap, so the user knows who reacted.
@@ -309,6 +318,7 @@ When a sunset is shared by email, the email works like a postcard that invites t
 - No app or account needed. The friend gives their first name (same prompt as reactions), or it's already known from a personal link (6.10g).
 - The user sees each one on Entry Detail and on the From your friends screen as **"Steve added to the story"**, with a play button if it was spoken.
 - Only the user sees or hears what friends add. The user can delete anything a friend added.
+- **What friends add never changes the sunset's level:** it doesn't trigger or feed the moment check (6.4).
 - **Build note:** reuse the pieces from the user's own voice story (recording, time limit, saving, playback, speech to text). The new part is recording inside a web page.
 
 #### 6.10f Share it in your own voice
@@ -331,7 +341,7 @@ When a sunset is shared by email, the email works like a postcard that invites t
 #### Privacy and safety rules (6.10)
 - No face recognition and no face fingerprints, at any stage.
 - The Wow line never identifies people (6.4a).
-- People in a photo never raise its score by themselves, and appearance is never judged.
+- People in a photo never raise its score or its level by themselves, and appearance is never judged.
 - Names, what friends add to the story, and the user's voice are private to the user unless the user shares them as described above.
 - Public map (later phase): photos with people are not posted by default. Before posting one: "There are people in this photo. Post it publicly anyway?" **Photos of children are never allowed on the public map.**
 
@@ -440,15 +450,16 @@ Designs for every MVP screen, in dark and light mode: https://claude.ai/artifact
 3. **Journal** — Stories and Photos views, the All · With people · Pure sky filter (sunrises and sunsets together; opens on Stories and All), "Sunrise" on sunrise Stories cards, empty state; header with New sunset, bottom bar Journal · You
 4. **New sunset** — choose from your photos (first) or take a photo, date and place, Sunset | Sunrise switch ("New sunrise" title when Sunrise is chosen), Add your story / Save for now
 5. **The story behind this moment** — type first, "Who's in this one?" names (when the AI sees people), Need ideas?, Rather talk than type?; first-use microphone note; recording; review and edit (recording playback, Add more, Delete recording, Help me polish it, title, Save)
-6. **Entry Detail** — full photo, title, date and place ("· Sunrise ·" for sunrises), names ("With Steve"), Wow line, story, recording, what friends added to the story, Edit (including the Sunset | Sunrise switch), Share, "See what friends sent" row, Score details (closed), Delete
+6. **Entry Detail** — full photo, title, date and place ("· Sunrise ·" for sunrises), names ("With Steve"), the level card (tappable badge, Sky and Moment lines, "Was this a special moment?"), story, recording, what friends added to the story, Edit (including the Sunset | Sunrise switch), Share, "See what friends sent" row, Score details (closed, with numbers and "How levels work"), Delete
 7. **From your friends** (internal name: Afterglow) — the one-time "Know someone who'd love this?" invite card (6.12d), totals for four reactions, what friends added to the story, names, notes, Share again, link settings
 8. **You** — first name, email, **Invite a friend** (6.12d), Sign out
 9. **Share Page (web)** — "[Name] shared a sunset (or sunrise) with you", photo, title, optional "Hear [Name] tell it", story, "Let [Name] know you saw it", four reactions in one row, "Add to the story" with one reply box and a mic, one Send, thank-you, then "Shared from" Sunset Soul, "Keep your sunsets and the stories behind them." and "Start your own sunset Journal" (6.12a). Variants: personal link ("Steve, you're in Louise's sunset", with "I was there!") and a shared set ("Steve, Louise shared 11 sunsets with you")
 10. **Sunsets with [Name]** — every sunset with one person, "Send Steve all your sunsets together", then a review step to leave any out
 11. **Before you share** — "Who are you sending this to?" and "Share my story" (With my voice / Just the written story) (shown only when they apply)
-12. **Live Map** and **Settings** — later; designed right before they're built (see the Later List)
+12. **Rarity levels** (6.4) — the reveal, the level card, "What made it special?" (with "It was once in a lifetime"), Score details, Journal marks and "Show my best", "How levels work": Journey H (H1–H10, H6b, H6c, H9b), pictures in `design/screens/` (h01–h10)
+13. **Live Map** and **Settings** — later; designed right before they're built (see the Later List)
 
-The separate Score Result screen is replaced by the Wow line and "Scoring…" on Entry Detail.
+The separate Score Result screen is replaced by the level card and "Scoring…" on Entry Detail.
 
 **Copyright footer (all screens):** Every screen above, including the Share Page, shows a small line at the bottom: **"© 2026 Sunset Soul. All rights reserved."** Use the smallest text size and a muted color from the design system so it doesn't compete with the content. The shared-by-email message (6.9c) ends with the same line.
 
@@ -467,11 +478,12 @@ The full list of later features lives in `sunset-soul-later-list.md`.
 - Sunsets Together Phase 2 items and Finding Your Sunsets (see 6.10 and the Later List)
 - Your Sunset Map and Sunset Bucket List (Later List). The MVP already saves the location and place name they need (6.3).
 - A sunrise filter, sunrise counts, sunrise map pins, sunrise story prompts, sunrise reminders and Bookends (Later List; the MVP label in 6.11 is what they need)
+- Later rarity items: the collection count, levels on the Share Page, map pins, rewards (Later List)
 - Face recognition, at any stage
 
 ## 9. Open Questions / Dependencies
 
-- [ ] Exact retention window and score threshold logic for the Live Map (currently placeholder values)
+- [ ] Exact retention window and level logic for the Live Map (currently placeholder values)
 - [ ] Login method (email vs. phone vs. social)
 - [ ] AI vision provider and cost per photo for the Wow Factor
 - [ ] Should Palette, Reach, and Setting also use the AI vision model (possibly simpler to build and more accurate) instead of pixel analysis?
@@ -497,3 +509,5 @@ The full list of later features lives in `sunset-soul-later-list.md`.
 **Decided November 29, 2026 (6.11 Sunrises):** sunrises live in the same Journal as sunsets, with a Sunrise or Sunset label worked out from the photo's time and place (not by AI looking at the photo), changeable with a **Sunset | Sunrise** switch (Sunset first and the default when the app can't tell); **no sunrise filter for now**: a Sunrises chip in the filter row was drawn and rejected the same day, because it would put sunrises on the same level as With people, so the filter moves to the Later List; **"Pure sunset" becomes "Pure sky"**; the Photos count reads "15 sunsets · 2 sunrises" for people with sunrises; the Share Page, the email and the New sunrise title say "sunrise" for sunrises, and the word stays "sunset" everywhere else; scoring, AI titles and the safety check accept sunrises. This replaces the November 24 Later List decision "Sunsets only". A sunrise filter, counts, map pins, story prompts, reminders and Bookends go on the Later List.
 
 **Decided November 29, 2026 (6.12 Inviting friends):** the Share Page link reads **"Start your own sunset Journal"**, with the line **"Keep your sunsets and the stories behind them."** above it (no "free"); share images show the logo mark with the Sunset Soul name, so people who see a shared sunset can find the app; the You screen gets an **Invite a friend** row, and From your friends shows a one-time **"Know someone who'd love this?"** card the first time a friend reacts. Both invites open the phone's share menu with a ready message. Designs: Journey G on both pages of the screens canvas.
+
+**Decided November 30, 2026 (rarity levels, agreed with Steve):** the score number is replaced by four rarity levels, **Everyday · Special · Extraordinary · Once in a Lifetime** (6.4). The scoring algorithm doesn't change: the four parts, Wow included, are scored at save and their average sets the starting level, which never changes. When the owner saves or changes the story or names, a small text check reads the story with photo clues saved at upload and can move the level up one for a meaningful moment; people alone don't count. Friends' reactions and additions never change the level, and copies in a friend's Journal carry only the sky level. Levels show from Special up on Entry Detail and in the Journal; Everyday has no mark; numbers stay in Score details. About a week of build. Full detail: `sunset-soul-prd-rarity-levels.md`; designs: Journey H.

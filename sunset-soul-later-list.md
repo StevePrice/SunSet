@@ -1,5 +1,5 @@
 # Sunset Soul — Later List
-**Started:** November 8, 2026, by Louise. **Updated:** November 29, 2026: sunrises. The MVP now labels each entry Sunrise or Sunset (PRD 6.11), with no sunrise filter for now. The sunrise ideas below were added (a sunrise filter, counts and pins on Your Sunset Map, sunrise pins on the Live Map, sunrise story prompts, sunrise reminders, Bookends), the November 24 "Sunsets only" decision was replaced, and "Pure sunset" is renamed "Pure sky". Before that, November 28, 2026: Continue with Google added to Soon after launch, Continue with Apple to the native app section. Before that, November 24, 2026: reorganized by *when* each feature should be built (Release A Friends become users, then Release B Your Sunset Map, then Release C Bucket List and trips; the story travels with every share; Phase 6 Live Map; proposed Release D Family Circle and Release E finding and looking back). Keepsakes and business are no longer tied to the holidays. Earlier updates: November 22 (Sunsets Together, Finding Your Sunsets, native app section).
+**Started:** November 8, 2026, by Louise. **Updated:** November 30, 2026: **rarity levels** (agreed; MVP PRD 6.4 and `sunset-soul-prd-rarity-levels.md`); the later rarity items are under "Rarity levels, later" below. November 29, 2026: **Tonight's Sunsets** added (a daily gallery of everyone's sunset from that evening, BeReal-style): your circle first in Release D, then everyone with the Live Map in Phase 6. Also November 29: sunrises. The MVP now labels each entry Sunrise or Sunset (PRD 6.11), with no sunrise filter for now. The sunrise ideas below were added (a sunrise filter, counts and pins on Your Sunset Map, sunrise pins on the Live Map, sunrise story prompts, sunrise reminders, Bookends), the November 24 "Sunsets only" decision was replaced, and "Pure sunset" is renamed "Pure sky". Before that, November 28, 2026: Continue with Google added to Soon after launch, Continue with Apple to the native app section. Before that, November 24, 2026: reorganized by *when* each feature should be built (Release A Friends become users, then Release B Your Sunset Map, then Release C Bucket List and trips; the story travels with every share; Phase 6 Live Map; proposed Release D Family Circle and Release E finding and looking back). Keepsakes and business are no longer tied to the holidays. Earlier updates: November 22 (Sunsets Together, Finding Your Sunsets, native app section).
 **What this is:** features we've decided are *not* in the MVP, kept in one place so good ideas aren't lost, and arranged in the order we expect to build them. Each one is designed right before it's built, using the design system and the flow map. When a group is chosen for building, it gets its own build spec (like Phase 4e flow fixes and Phase 4f Sunsets Together).
 **Related:** MVP requirements in `sunset-soul-prd.md` · MVP decisions in `sunset-soul-flow-fixes.md` · Concept doc "Later (v2+)".
 
@@ -14,8 +14,8 @@
 | **Release A** | Friends become users: "Claim your sunsets" and "Send one back" | Turns people who receive sunsets into people who keep their own |
 | **Release B** | Your Sunset Map | Something new and different; a reason to come back that grows over time, and works for one person alone |
 | **Release C** | Bucket List and trips | More reasons to open the app between sunsets |
-| **Phase 6** | Live Map | Needs enough users posting to feel alive |
-| **Release D** *(proposed)* | Family Circle | Connects people who are both users |
+| **Phase 6** | Live Map (and Tonight's Sunsets for everyone) | Needs enough users posting to feel alive |
+| **Release D** *(proposed)* | Family Circle (and Tonight's Sunsets for your circle) | Connects people who are both users |
 | **When it's a native app** | Phone-only features | Timing depends on the move to the App Store and Google Play |
 | **Release E** *(proposed)* | Finding your sunsets and looking back | Valuable once Journals are large |
 | **Not yet scheduled** | Good ideas waiting for a home, including keepsakes and business | Revisit after the MVP results |
@@ -172,6 +172,8 @@ Inspired by Been, an app that fills in a world map with the countries you've vis
 - **Sunrises on the Live Map** (added November 29): posted sunrises show the same small sunrise marker as on Your Sunset Map (PRD 6.11), so the map shows both ends of the day around the world.
 - **Community voting** that keeps great sunsets on the map longer, and **a community score** alongside the automatic one.
 - **Look-alike sunsets on the Live Map** (public posts only; uses the photo fingerprints from Release E, so it may arrive later).
+- **Tonight's Sunsets, everyone** (added November 29; step 2 after the circle version in Release D): the worldwide version of the daily gallery. Everyone's sunset from tonight, one per person, shown in the order evening reaches each place, so the gallery "follows the sun" from east to west. Could be the daily view of the Live Map rather than a separate feature: the map shows where tonight's sunsets are, the gallery shows them together. Uses the general area, never the exact spot; public photos go through the safety check and the people check above. Not ranked. Only once there are enough users that the gallery feels full every night.
+- **Levels on the Live Map** (added November 30): Extraordinary and Once in a Lifetime sunsets stay up longer than the default window (replaces the "high composite score" rule in PRD 6.7). Needs the rarity levels (PRD 6.4).
 
 ---
 
@@ -204,7 +206,11 @@ Inspired by Been, an app that fills in a world map with the countries you've vis
 - Names stay private by default, and no face recognition, as in PRD 6.10.
 
 **What the family circle unlocks**
-- **Same Sky:** when two connected people save a sunset on the same evening in different places, the app shows them side by side: **"Same night, 1,000 miles apart."** A strong hook for families who live apart.
+- **Tonight's Sunsets, your circle** (added November 29, decided by Louise; step 1 of 2): a daily gallery of the sunsets your family and friends posted this evening, inspired by BeReal (everyone posts at the same moment each day). Here the moment is "tonight's sunset," at different times in different places. Each person posts one sunset per day; the gallery fills in as evening reaches each person's town and resets the next day. Works with a small circle, so it can come long before the public version (Phase 6). Ideas to decide when it's designed:
+  - **Post yours to see everyone's** (BeReal's trick), or let people peek at a few first if that feels too strict for our audience.
+  - A nudge at the person's local sunset time ("The sun sets in 20 minutes"), using sunset reminders (PRD 6.8).
+  - **No streaks and no guilt** for missed nights. **Not ranked:** every sunset counts the same. An Extraordinary sunset in the circle could get a small spotlight (rarity levels).
+- **Same Sky:** when two connected people save a sunset on the same evening in different places, the app shows them side by side: **"Same night, 1,000 miles apart."** A strong hook for families who live apart. (Fits naturally inside Tonight's Sunsets.)
 - **A family sunset map** and **two-person maps** (your map and Steve's together).
 - **"Our sunsets" shared albums** that everyone on a family trip adds to.
 - **Friends tab:** every reaction and note across all your shared sunsets in one place, newest first. The bottom bar becomes Journal · Map · Friends · You.
@@ -225,7 +231,7 @@ Sunset Soul is a web app for the MVP. These features need, or work much better i
 - **One-tap Instagram, Snapchat, TikTok and Facebook buttons** on the share panel.
 - **Sunset reminders** that work reliably (PRD 6.8; on a web app they need the app installed to the home screen on iPhone).
 - **Sunrise reminders** (added November 29): an optional morning reminder ("Sunrise in 20 minutes"), **off by default** and turned on in Settings, next to sunset reminders. Could pair with the forecast idea below, so it only wakes people when the sky looks promising.
-- **Golden-hour daily moment:** a nudge to capture tonight's sunset (BeReal-style), possibly saying whether tonight's sky looks promising ("Worth stepping outside").
+- **Golden-hour daily moment:** a nudge to capture tonight's sunset (BeReal-style), possibly saying whether tonight's sky looks promising ("Worth stepping outside"). Pairs with Tonight's Sunsets (Release D).
 - **Notification when a friend reacts.**
 - **Home-screen widget** for a close circle (Locket-style).
 - **Continue with Apple** (added November 28): added when we decide to build the phone app, since it needs the $99-a-year Apple Developer Program, which the App Store needs anyway. Apple's sign-in key must be renewed at least every 6 months, ideally automatically. Setup steps are in `sunset-soul-build-spec-sign-in.md`.
@@ -250,12 +256,21 @@ Most valuable once Journals are large. Uses the photo and story "fingerprints" (
 **Scoring**
 - **Weighted or trained scoring** once there's enough real data.
 
+**Rarity levels, later** (added November 30, 2026; the MVP part is in PRD 6.4 and `sunset-soul-prd-rarity-levels.md` section 4.2)
+- **Your collection:** "1 Once in a Lifetime · 4 Extraordinary · 18 Special" at the top of the Journal or on the You screen; tap a level to see those sunsets. Everyday isn't counted. Better once people have 20 or more sunsets.
+- **Levels on the Share Page and share images:** the mark only for Extraordinary and Once in a Lifetime, so it reads as "look at this one!", never as a grade; the owner can turn it off before sharing. Decide after seeing whether owners care about levels.
+- **Sunsets with [Name]:** "You and Steve: 23 sunsets · 2 Once in a Lifetime."
+- **Your Sunset Map:** Once in a Lifetime pins glow slightly brighter (Release B, if levels are built by then).
+- **Recaps and On this day:** "Your 3 Once in a Lifetime sunsets of 2026."
+- **Rewards and keepsakes:** your first Once in a Lifetime earns a free print; the year's sunset book opens with them.
+- **Ideas parked during the rarity discussion (November 29):** Pick your favorite (choose between two of your own sunsets to build a personal Top 10), Sunset of the Day (a few featured, never ranked; needs many users), a sunset forecast ("Tonight could be a good one"), and scoring places ("Torrey Pines: Rare sunsets 1 in 4 nights in winter").
+
 ---
 
 ## Not yet scheduled
 Good ideas without a phase yet. Revisit after the MVP results.
 - **Several photos per sunset** (a carousel).
-- **Rare Sightings badges:** "Sun rays", "Alpenglow", "Green flash" and others, with a collection in the Journal. The best candidate for something on the photo, instead of a number.
+- **Rare Sightings badges:** "Sun rays", "Alpenglow", "Green flash" and others, with a collection in the Journal. Could sit beside the rarity level mark (PRD 6.4).
 - **Bookends** (added November 29): when someone saves a sunrise and a sunset on the same day, or on the same trip, the app shows them as a pair ("Sunrise to sunset, Maui"). Could become a Rare Sightings-style badge or a small celebration. Only for people who save sunrises.
 - **Public story feed** (Phase 2 in the PRD; after the family circle, if at all).
 

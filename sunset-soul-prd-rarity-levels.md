@@ -1,7 +1,7 @@
 # Sunset Soul — Rarity Levels (feature PRD)
-**Status:** Proposal, written November 29, 2026 by Louise and complete (updated the same day: Sunrise rays mark; "It was once in a lifetime" moved off Entry Detail into the "What made it special?" sheet; tappable level badge; levels explained at the first Special sunset instead of a card on the first sunset). **Waiting for Steve's agreement** before it goes to GitHub. Nothing here is built yet.
+**Status:** **Agreed** (Steve, November 30, 2026; about a week of build). Written November 29, 2026 by Louise; updated November 30 with Steve's three refinements: the moment check runs when the story is saved and reads the story together with photo clues saved at upload; only the owner's own words trigger it; copies carry only the sky level. Nothing here is built yet.
 **What it changes:** replaces the score number in the main PRD (6.4 Where the score shows, 6.4a Output, and the Score details row) with four rarity levels. The four scoring parts (Palette, Reach, Setting, Wow) and the Wow anchor points stay exactly as they are; they now feed the level.
-**Screens:** Journey H in the MVP screens canvas, dark and light pages: https://claude.ai/artifact/XCsz8MDaV7vdQPb6UM5Wd2
+**Screens:** pictures in `design/screens/` (h01–h10, h06b, h06c, h09b); live designs in Journey H of the MVP screens canvas: https://claude.ai/artifact/XCsz8MDaV7vdQPb6UM5Wd2
 **Related:** main PRD `sunset-soul-prd.md` (6.4, 6.4a, 6.4b, 6.5, 6.10) · Later List `claude/sunset-soul-later-list.md` · Design System `claude/sunset-soul-design-system.md`
 
 ---
@@ -40,8 +40,11 @@ For Steve, so the reasons travel with the design:
 
 ## 3. How the level is worked out
 
-### Step 1: The AI grades the sky
-- The four parts are scored 1–10 exactly as today (6.4, 6.4a) and averaged.
+### Step 1: The AI grades the sky (when the photo is saved)
+**The rule people see: "Your photo sets the starting level. Your story can move it up one."**
+- The four parts, **Palette, Reach, Setting and the Wow Factor**, are scored 1–10 exactly as today (6.4, 6.4a), as soon as the photo is saved, and averaged. The scoring algorithm doesn't change.
+- **The sky level never changes after save** (Steve, November 30). Adding or changing a story never re-scores the four parts; it can only add the one step for a moment (step 2).
+- In the same AI request, the AI also notes any **photo clues** of an occasion or special place (a wedding dress, birthday hats, a graduation gown, a summit view) and saves them with the entry. **They aren't used at save** and never change the four scores; they wait for the story (step 2).
 - The average sets the **sky level**:
 
 | Sky average | Sky level |
@@ -54,8 +57,8 @@ For Steve, so the reasons travel with the design:
 - **These cut-offs are starting guesses, and we'll use them for now** (decided November 29, 2026). They're settings, not code, so they can change without rebuilding. Later, Louise and Steve check them with the 30–50 reference photos (6.4b): sort each photo into the level it deserves, see whether the AI's averages put them in the same levels, and move the lines until they match, with roughly the shares in section 2.
 - Unchanged from 6.4a: people in a photo never raise the **sky** score by themselves, appearance is never judged, and sunrises are scored exactly like sunsets.
 
-### Step 2: The AI checks for a meaningful moment
-The AI answers one yes-or-no question, **"Is this a meaningful moment?"**, and writes a short **moment reason** (about 15 words or fewer).
+### Step 2: The AI checks for a meaningful moment (when the story is saved)
+When the owner saves or changes their story or names, the AI answers one yes-or-no question, **"Is this a meaningful moment?"**, and writes a short **moment reason** (about 15 words or fewer).
 
 **What counts as a meaningful moment:** a sign that the sunset *mattered*, not just who was there.
 - **A milestone or occasion:** an anniversary, birthday, wedding, graduation, retirement, or a first or a last ("our first sunset in the new house").
@@ -66,10 +69,12 @@ The AI answers one yes-or-no question, **"Is this a meaningful moment?"**, and w
 
 **People are a clue, not the reason** (decided November 29, 2026). People in a photo never count as a moment on their own, even when they're named: lots of sunsets have people in them (a pickleball game with friends, a crowd on the pier), and if people alone counted, the levels would stop meaning anything. Names help the AI understand who's there and write a warmer reason, but the reason itself comes from the story or the occasion. If it mattered and the story doesn't say so yet, "Was this a special moment?" lets the person tell us (step 3).
 
-**How it's gathered: from what the user already gives us, with no new questions.** The AI looks at:
-- **The photo** (signs of an occasion or place: birthday hats, a wedding dress, a graduation gown, a summit view)
+**How it's gathered: from what the user already gives us, with no new questions.** The moment check reads, together:
+- **The story**, typed or spoken (spoken stories already have text). This comes first: the person's own words.
 - **The names** added on the story screen ("Who's in this one?", 6.10b), to understand who's there and word the reason, never as a reason by themselves
-- **The story**, typed or spoken (spoken stories already have text)
+- **The photo clues** saved at upload (step 1), which can back up the story (a wedding dress with "our wedding day", a summit view with "we finally made it to the top")
+
+**No story, no step up.** A sunset saved with "Save for now" shows its sky level until a story is added, even if its photo clues suggest an occasion. "Was this a special moment?" is always there (step 3). The story screen comes right after saving, so most people add one straight away.
 
 **If yes, the sunset moves up one level.** Only one, however many signs there are. Examples:
 
@@ -81,11 +86,13 @@ The AI answers one yes-or-no question, **"Is this a meaningful moment?"**, and w
 | Grandkids silhouetted, story: "their first visit since they moved away" | Everyday | Yes | **Special** |
 | Brilliant pink sky over the ocean, nobody in it | Extraordinary | No | **Extraordinary** |
 | That same sky, on your anniversary | Extraordinary | Yes | **Once in a Lifetime** |
-| Soft sunset from a summit you finally climbed | Special | Yes | **Extraordinary** (or the person calls it Once in a Lifetime, step 4) |
+| Soft sunset from a summit you finally climbed, story: "we finally made it to the top" | Special | Yes | **Extraordinary** (or the person calls it Once in a Lifetime, step 4) |
+| A wedding photo saved with "Save for now", no story yet | Special | Not yet (no story) | **Special** until a story is added |
+| The same photo, story: "our wedding day" | Special | Yes (story, backed up by the dress) | **Extraordinary** |
 
 **Rules**
-- The moment check runs in the **same AI request** that already writes the title, the Wow score and reason, and the people check (6.10a), when that's possible (question for Steve, section 9).
-- **It runs again whenever the story or names are added or changed,** since stories are often added after saving.
+- **The moment check runs only when the owner saves or changes their own story or names** (Steve, November 30). It's a small text check using the story, the names and the saved photo clues; the photo isn't sent to the AI again, and the four sky scores aren't re-run.
+- **Only the owner's own words trigger it.** Friends' "Add to the story" (typed or spoken, 6.10e) never triggers the moment check and is never read by it, the same rule as reactions: friends never change the level.
 - **The level only goes up, never down,** when the moment check runs again. (The person can still undo their own choices, steps 3 and 4.)
 - **The moment reason comes from the story or the occasion,** never just from who's there: "The Sequoia trek you and Steve talked about for twenty years," not "With Steve." It never identifies people from their faces and never comments on how anyone looks. It may use names the user typed and words from the user's story.
 - **A hard story still counts.** A sunset saved the night after losing someone is meaningful; the reason should be gentle ("Remembering your mom at her favorite beach").
@@ -115,6 +122,12 @@ People know when something was once in a lifetime, even when the AI doesn't. But
 
 ### What doesn't count
 - **Friends' reactions never change the level** (decided November 29, 2026). The level stays stable once set; a level that moved up and down with friends' taps would feel unreliable. Reactions keep their own place on From your friends.
+- **What friends add to the story never changes the level either** (Steve, November 30): it doesn't trigger or feed the moment check.
+
+### Copies in a friend's Journal (Friends Become Users)
+- **A copy carries only the sky level** (Steve, November 30). The moment belongs to the person who saved the sunset: if Louise's anniversary moved a sunset up to Once in a Lifetime, Steve's copy shows its sky level (for example Extraordinary), with no moment reason and no "You called it".
+- On his copy, Steve can add **his own** moment through his own story or "Was this a special moment?" (and call it once in a lifetime); that moves only his copy up. The moment check on a copy reads only what Steve writes there himself, never Louise's copied story or what he added as a friend.
+- Louise's level and moment never change because of anything on Steve's copy, and the other way around.
 
 ## 4. Where levels show
 
@@ -127,7 +140,7 @@ People know when something was once in a lifetime, even when the AI doesn't. But
   - **Extraordinary:** the badge fades in and its rays draw in one by one.
   - **Once in a Lifetime:** the rays draw in, a soft apricot glow passes once across the badge, and the line **"The kind of sunset you'll remember."** appears.
 - **When the moment lifted the level,** the reveal says how: **"Extraordinary sky + a moment with the grandkids"** above the badge, for the first viewing only.
-- The reveal plays **once per level change** (first save, a moment added, called Once in a Lifetime). Opening the sunset later shows the level still, with no animation.
+- The reveal plays **once per level change** (first save, a moment found when a story is saved, a moment added, called Once in a Lifetime). Usually the story is told before Entry Detail first opens, so the first reveal already includes the moment; if the story comes later, a small reveal plays when the level goes up. Opening the sunset later shows the level still, with no animation.
 - **Reduced motion** (the phone's setting): no animation; the badge simply appears.
 
 **Entry Detail**
@@ -144,7 +157,7 @@ People know when something was once in a lifetime, even when the AI doesn't. But
   - **The first time a sunset reaches Special or higher,** the reveal adds one line under the badge, **"Your first Special sunset"** (or "Extraordinary", "Once in a Lifetime"), and a text link **"How levels work"** that opens the sheet below. Shown once, on that sunset's first viewing.
   - **Until then, a quiet link:** on a person's first 3 sunsets, if none has reached Special yet, a small text link **"How levels work"** (quiet text color, with a small info icon) sits under "Was this a special moment?". It disappears after the 3rd sunset, once it's been tapped, or once they've had a Special or higher sunset.
   - Existing users: the first Special or higher sunset saved after release gets the line. The quiet link isn't shown to people who already have 3 or more sunsets.
-- **"How levels work"**, a text link in Score details (opened), always there. It opens a sheet with the same four levels, plus how a level is worked out in everyday words (the sky sets the starting level; a meaningful moment moves it up one; "Was this a special moment?" if the app missed one; you can say it was once in a lifetime when you tell what made it special; friends' reactions don't change it) and a **Done** button.
+- **"How levels work"**, a text link in Score details (opened), always there. It opens a sheet with the same four levels, plus how a level is worked out in everyday words, opening with the rule **"Your photo sets the starting level. Your story can move it up one."** (the photo's four scores set the starting level; a story that says why it mattered moves it up one; people alone don't count; "Was this a special moment?" if the app missed one; you can say it was once in a lifetime when you tell what made it special; friends' reactions don't change it) and a **Done** button.
 - **Everyday in Score details:** the level reads **"Everyday"** with the line **"Most sunsets are. Every one is worth keeping."** This is the only place the word Everyday appears for a sunset; it's never on photos, cards or the Journal.
 
 **Journal**
@@ -178,7 +191,7 @@ People know when something was once in a lifetime, even when the AI doesn't. But
 | **H8** | Journal, Photos: small round mark on Special and up; Everyday has nothing |
 | **H9** | First Special sunset: "Your first Special sunset" and "How levels work" in the reveal (the moment comes from the story: a trek waited 20 years for) |
 | **H9b** | First 3 sunsets, all Everyday: a quiet "How levels work" link |
-| **H10** | "How levels work" sheet |
+| **H10** | "How levels work" sheet, opening with "Your photo sets the starting level. Your story can move it up one." |
 
 Next to Journey H, two comparison boards show the level marks that were considered ("Level mark options" and "Beams, reworked"); A2 Sunrise rays was chosen.
 
@@ -203,24 +216,26 @@ Next to Journey H, two comparison boards show the level marks that were consider
 ## 7. Changes to earlier decisions
 - **6.4 "Where the score shows"** changes from "only in Score details, never on a photo or in the Journal" to: **levels show from Special up on Entry Detail and in the Journal; Everyday shows nothing; numbers stay inside Score details only.** Still never on the Share Page, share images or From your friends in the MVP.
 - **Design System, "the photo leads; nothing goes on a person's photo"** gets one exception: the small round level mark in the corner of Special and higher photos in the Journal's Photos view. Nothing else goes on photos.
-- **6.4a Output:** the Wow reason line is now shown as the **Sky** line in the level card. Same rules.
+- **6.4a Output:** the Wow reason line is now shown as the **Sky** line in the level card. Same rules. The same AI request also saves the photo clues (step 1).
+- **Friends Become Users PRD:** copies carry only the sky level; the friend can add their own moment.
 - **6.5 Journal:** "Nothing is drawn on the photos (no score)" becomes "only the level mark, Special and up".
 - **5. User stories:** "I want to see a score for my sunset when I'm curious" becomes "I want to see how rare my sunset was, and have the moments that mattered to me count."
 - **Concept doc, Composite Score:** the simple average now sets the sky level instead of being shown as a number.
 
 ## 8. Build notes (for Steve)
-- **Store on each entry:** `sky_average` (as today's composite), `sky_level`, `moment` (true/false), `moment_reason`, `moment_source` (`ai` or `person`), `level` (final), `level_source` (`worked_out` or `person`), `once_called_at` (date, when the person called it).
+- **Store on each entry:** `sky_average` (as today's composite), `sky_level`, `photo_clues` (short text from the save-time AI request, may be empty), `moment` (true/false), `moment_reason`, `moment_source` (`ai` or `person`), `level` (final), `level_source` (`worked_out` or `person`), `once_called_at` (date, when the person called it).
 - **Level rule:** `level = sky_level + 1 if moment, capped at Once in a Lifetime`; if `level_source = person`, `level = Once in a Lifetime`. The stored level only goes up when the moment check re-runs; the person's own Remove this moment and Undo are the only ways down.
 - **Cut-offs** (6.0, 7.5, 9.0) as settings the team can change. If a change would lower existing sunsets, keep their current level (only new sunsets use the new cut-offs) unless Louise decides otherwise.
-- **AI request:** add the moment question and moment reason to the existing request (photo, label, story, names). Re-run only the moment part when the story or names change, not the four sky parts.
-- **Existing sunsets:** work out their sky level from the stored scores, and run the moment check once on those with a story or names. No reveal for these.
+- **AI requests (agreed November 30):** (1) **At save**, the existing request (photo + Sunrise/Sunset label) also returns `photo_clues`; nothing else changes and the four scores are final. (2) **When the owner saves or changes the story or names**, a small text-only request reads the story, the names and `photo_clues`, and returns `moment` and `moment_reason`. It never runs on friends' additions to the story (6.10e) and never re-runs the four sky parts.
+- **Copies (Friends Become Users):** copy `sky_average` and `sky_level` only; the copy starts with `moment = false`, no `moment_reason`, `level_source = worked_out`. The friend's own story or "What made it special?" can set a moment on their copy.
+- **Existing sunsets:** work out their sky level from the stored scores, and run the moment check once on those with a story or names (without photo clues, since those weren't saved then). No reveal for these.
 - **The yearly count** in step 4 counts sunsets with `level_source = person` and the final level Once in a Lifetime, by the sunset's date, in the current calendar year. (Sunsets that reach Once in a Lifetime on their own aren't counted; the reminder is about the person's own calls.)
 - **Calibration (6.4b):** add 10–15 moment cases to the reference set: people with no story (a group activity like pickleball; should be No), named people with no story (No), named people with a story that says why it mattered (Yes), a milestone story with no people, a summit, a remembrance story, a selfie with an ordinary sky, and a sunset with no moment at all. When rating the photos, also sort each into a level, to check the cut-offs. Check the AI's yes/no and reason lines against Louise's answers.
 - **Analytics (PostHog):** `level_revealed` (level, lifted_by_moment), `special_moment_link_tapped`, `special_moment_added` (typed or spoken), `special_moment_removed`, `once_checked` (where: `sheet` or `score_details`), `first_level_line_shown`, `how_levels_link_shown`, `how_levels_tapped` (where: `first_level`, `quiet_link`, `score_details`), `how_levels_opened`, `once_called`, `once_undone`, `show_best_toggled`, and the existing Score details open event.
 
 ## 9. Questions for Steve
-- Roughly how big is this? Most of it reuses the current scoring.
-- Can the moment check go in the same AI request as the Wow score, and run again by itself when a story is added later?
+- ~~Roughly how big is this?~~ **About a week of build** (Steve, November 30). The sky level is quick because the four scores are already stored; most of the work is the screens: the level card, the "What made it special?" sheet and the Journal marks.
+- ~~Can the moment check go in the same AI request as the Wow score?~~ **No:** Wow runs on the photo at save, before there's a story or names. Agreed approach (November 30): the save-time request saves photo clues; a small text check runs when the owner saves or changes the story or names, and reads the story with those clues (step 2).
 - Is the reveal animation easy in the web app, or should the MVP use a simple fade for every level?
 - Is **Show my best** small enough for the MVP?
 

@@ -8,7 +8,7 @@ Still pictures of every screen in the Phase 4e designs, in dark mode and light m
 - The © line at the bottom of every screen isn't drawn (see Build Spec 2.2).
 
 
-**Updated November 29, 2026 (no new pictures yet).** Two new rows on the live designs, with no still pictures here yet: **Journey F · Sunrises** (F1 New sunrise, F2 Entry Detail of a sunrise, F3 Journal with a sunrise among sunsets, F4 Photos with the sunrise count; MVP PRD 6.11) and **Journey G · Inviting friends** (G1 Share Page footer, G2 share card with the Sunset Soul name, G3 one-time invite card on From your friends, G4 invite card on the You screen; MVP PRD 6.12). Also **E4b · Check your sunsets**, at the end of the Journey E row (Friends Become Users build spec 2.4b). Screens 3, 4 and 6 changed on the live designs: the filter reads **All · With people · Pure sky**, and New sunset has the **Sunset | Sunrise** switch. Follow the live designs and the PRD for these.
+**Updated November 29, 2026:** pictures added for **Journey F · Sunrises** (46–49, MVP PRD 6.11), **Journey G · Inviting friends** (50–53, MVP PRD 6.12) and **E4b · Check your sunsets** (30b, Friends Become Users build spec 2.4b); see the tables below. Screens 3, 4 and 6 changed on the live designs and aren't redrawn here: the filter reads **All · With people · Pure sky**, and New sunset has the **Sunset | Sunrise** switch (picture 46 shows it). Follow the PRD for those.
 **Homepage (added November 29, 2026).** Pictures of the new public homepage, which replaces "Coming soon" at sunsetsoul.app, are in [`homepage/`](homepage/): phone, desktop, the 1200 × 630 link preview image, and the hero photo. Build Spec: [`sunset-soul-build-spec-homepage.md`](../../sunset-soul-build-spec-homepage.md).
 
 | # | Screen | Build Spec | Dark | Light |
@@ -68,7 +68,7 @@ The reaction icon comparison picture (16) was removed on November 22: the sunset
 - The You screen gets a "Sent to you" row that opens screen 36 (not drawn).
 - In pictures 18, 22 and 24–37 the logo is redrawn from the brand mark for the picture; use the real logo file in the app.
 
-**Journey H · Rarity levels (PROPOSAL, November 29, 2026; not agreed yet)** ([Rarity Levels PRD](../../sunset-soul-prd-rarity-levels.md)). Nothing in the MVP PRD changes until it's agreed.
+**Journey H · Rarity levels** (agreed November 30, 2026; [MVP PRD 6.4](../../sunset-soul-prd.md) and the [Rarity Levels PRD](../../sunset-soul-prd-rarity-levels.md)). Picture H10 was redrawn November 30 to open with the rule "Your photo sets the starting level. Your story can move it up one."
 
 | # | Screen | Dark | Light |
 |---|---|---|---|

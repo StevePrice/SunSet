@@ -1,6 +1,6 @@
 # Sunset Soul — PRD: Friends Become Users (Release A)
 **Status:** Draft. Comes first, before Your Sunset Map (decided November 24).
-**Started:** November 24, 2026, by Louise, with Claude. **Updated:** November 29, 2026: claiming stays by name, with a new check screen (B1c, B1d); after Steve joins, new links need an **Add to my Journal** tap (B1d); the link now reads "Start your own sunset Journal" (MVP 6.12a); the safety check on sunsets sent back accepts sunrises too, with the message "Try a sunrise or sunset photo." (B2c; MVP PRD 6.11).
+**Started:** November 24, 2026, by Louise, with Claude. **Updated:** November 30, 2026: copies carry only the **sky level** of the rarity levels (B1e; MVP PRD 6.4). November 29, 2026: claiming stays by name, with a new check screen (B1c, B1d); after Steve joins, new links need an **Add to my Journal** tap (B1d); the link now reads "Start your own sunset Journal" (MVP 6.12a); the safety check on sunsets sent back accepts sunrises too, with the message "Try a sunrise or sunset photo." (B2c; MVP PRD 6.11).
 **Companion docs:** MVP PRD (`sunset-soul-prd.md`, especially 6.9 Friend Reactions, 6.10 Sunsets Together and 6.11 Sunrises) · Sunset Map PRD (`sunset-soul-prd-sunset-map.md`, Release B) · Later List (`sunset-soul-later-list.md`: "From friends to a family circle") · **Build Spec (`sunset-soul-build-spec-friends-become-users.md`)** · Screen pictures 27–37 (`design/screens/`) · Phase 4f Build Spec (`sunset-soul-build-spec-sunsets-together.md`) · Steve's build plan (`app-strategy-phases.md`)
 **Phase number:** "Release A" is a working name. Steve gives it a phase number when he plans it (Phases 5 to 10 are already used).
 
@@ -80,8 +80,9 @@ It stays within the "no friend list" rule: everything works through the links pe
 - **Labeled "Shared by Louise"** on the card and on Entry Detail.
 - **General location copied** (decided November 24): the town-level location, so the sunset can appear on Steve's own Sunset Map later. Never Louise's exact location.
 - **Not copied:** Louise's exact location, the names Louise added to the photo, other friends' reactions, notes and what they added, and the score details.
+- **Level (decided November 30, with the rarity levels, MVP PRD 6.4):** the copy carries **only the sky level** (the level the photo earned). Louise's moment, her moment reason and "You called it" are hers and aren't copied, so a sunset that is Once in a Lifetime for Louise may show as Extraordinary on Steve's copy. The moment check on Steve's copy reads only what Steve writes there himself (his own story, or his answer to "Was this a special moment?"), never Louise's story or what he added as a friend. Only his copy moves; Louise's level never changes because of anything on his copy.
 - Steve can add his own story, his own names, and share it like any of his sunsets. Louise's story stays as she wrote it; Steve can't edit it.
-- **No new AI cost:** the copy reuses the title and score already made for the photo.
+- **No new AI cost:** the copy reuses the title, the four scores and the sky level already made for the photo.
 - **Copies stay** (decided November 24): if Louise later stops sharing or deletes her sunset, Steve keeps his copy. Steve can delete his own copy; Louise can't delete it for him.
 
 **B1f. Louise is told** (decided November 24)

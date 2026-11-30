@@ -71,17 +71,20 @@ Link `web/tokens.css` and keep `fonts/` beside the `web/` folder. Use `var(--ss-
 
 ## Rules that matter most
 
-- The photo leads. Never put anything on a person's photo inside the app: no score, no logo, no text, no filters.
+- The photo leads. Never put anything on a person's photo inside the app: no score, no logo, no text, no filters. **One exception (November 30, 2026):** the small round rarity level mark (below) in the bottom-left corner of Special-and-up photos in the Journal's Photos view.
 - On images shared outside the app (share card, Stories cards), put the **horizontal logo with the "Sunset Soul" name** (`brand/logo/sunset-soul-logo-horizontal-transparent-for-dark-backgrounds.svg`, about 26pt tall) in the photo's top-left corner on a small chip of `photoScrim` with 12pt corners, so people who see a shared sunset can find the app (changed November 29, 2026, from the logo mark alone; MVP PRD 6.12c). Besides the title and story, the logo is the only thing on a shared image: no score, no web address.
 - A sunrise shows a small sunrise line icon (sun on the horizon with an up arrow) and the word "Sunrise" on its date line, in `inkMuted`; sunsets show nothing extra (MVP PRD 6.11c). The Journal filter is **All · With people · Pure sky** (renamed from Pure sunset).
 - Photos run full bleed (edge to edge) only at the top of Entry Detail (including just after saving) and on Stories cards. Everywhere else they are inset 16pt from the screen edges with 14pt corners (`radius.md`). No borders or frames around photos.
 - The Journal has two views, switched by a two-part toggle under the title: **Stories** (inset photo cards: photo, date, title, first three lines of the story, 32pt apart) and **All photos** (a two-column grid of square photos, 8pt apart, 10pt corners, grouped under month headings, photos only). Never three columns.
-- Use one `action` button per screen. Use `score` (apricot) only for the score badge and `reaction-selected` (peach blush) only for tapped reactions.
-- The score is a quiet detail, shown to the owner only in the **Score details** row on Entry Detail. On Entry Detail the title, date and place come first, then the one-line Wow reason (`caption`, `inkMuted`), then the story.
+- Use one `action` button per screen. Use `score` (apricot) only for the rarity level badge and mark, and `reaction-selected` (peach blush) only for tapped reactions.
+- **Rarity levels replace the score number** (November 30, 2026; MVP PRD 6.4, `sunset-soul-prd-rarity-levels.md`): **Everyday · Special · Extraordinary · Once in a Lifetime**. The mark is **"Sunrise rays"**: a half sun on a straight horizon with 2, 3 or 4 thick, rounded rays (Special, Extraordinary, Once in a Lifetime), in `onScore` (navy) on a `score` (apricot) fill. **Everyday has no mark anywhere.**
+  - Entry Detail: title, date and place come first, then the **level card**: the level badge (apricot pill with the mark and the level word, tappable, with a small down arrow, at least 48pt tall), the **Sky** line (the Wow reason, `caption`, `inkMuted`, with the label in `ink`) and the **Moment** line, then the story. Numbers stay inside the **Score details** row, owner only.
+  - Journal: in Stories, a small level pill under the date line; in Photos, a 32pt round apricot mark in the bottom-left corner of the photo, 8pt in. Nothing for Everyday.
+  - No new colors, no gold, no glow at rest. Once in a Lifetime looks like the other levels at rest; only its reveal has a single soft apricot glow (skipped under reduced motion).
 - Four reactions, fixed copy: **Wow**, **Wish I was there**, **Love this!**, **Sending hugs**, as line icons in the brand's style (sun with rays, horizon, heart, a person with open arms). A tapped reaction gets the `reactionSelected` fill **and** a checkmark, never color alone.
 - Navigation: on the main screens a header with the logo (36pt) and a **New sunset** button (secondary pill, camera icon), and a bottom tab bar **Journal · You** with a label under every icon. Hidden during tasks; never on the Share Page.
 - No red anywhere, no drop shadows, no emoji in the interface.
-- `score` and `reactionSelected` are fill colors only. In light mode never use them for text or icons: show scores as an apricot badge with `onScore` numbers, and keep links and labels in `ink`.
+- `score` and `reactionSelected` are fill colors only. In light mode never use them for text or icons: show levels as an apricot badge or mark with `onScore` rays and words, and keep links and labels in `ink`.
 - Draw the Live Map with the `map*` colors (water, land, coastline, pin ring and outline), never the surface colors.
 - Respect the phone's text size setting and let layouts grow with it.
 
