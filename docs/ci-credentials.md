@@ -123,7 +123,7 @@ npx wrangler hyperdrive update 60f126f5bbb9486c94faafde3a0f7f3d \
   --origin-user sunset_app --origin-password "$(cat ~/.config/sunset/db-app-password)"
 ```
 
-Then sign in on https://staging.sunsetsoul.app, save an entry, share it, delete it, and open /admin.
+Then sign in on https://www.sunsetsoul.app, save an entry, share it, delete it, and open /admin.
 **To undo:** run the same command with `--origin-user sunset --origin-password "$(cat ~/.config/sunset/db-password)"`.
 
 ### e. Give the tables to `sunset_migrator` (Droplet, in psql as `sunset`)

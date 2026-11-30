@@ -40,8 +40,8 @@ Still pictures of every screen in the Phase 4e designs, in dark mode and light m
 | 21 | Share Page, a set of sunsets (D5) | 2.5 | [dark](dark/21-share-page-set.jpg) | [light](light/21-share-page-set.jpg) |
 | 22 | Entry Detail with names and what friends added to the story (D6) | 2.6 | [dark](dark/22-entry-detail-names-and-memories.jpg) | [light](light/22-entry-detail-names-and-memories.jpg) |
 | 23 | Before you share (D7) | 2.7 | [dark](dark/23-before-you-share.jpg) | [light](light/23-before-you-share.jpg) |
-| 24 | Share Page, personal link, added to the story by speaking (D8) | 2.8 | [dark](dark/24-share-page-personal-link.jpg) | [light](light/24-share-page-personal-link.jpg) |
-| 25 | Share Page, any friend, added to the story by typing (D9) | 2.8 | [dark](dark/25-share-page-add-your-memory.jpg) | [light](light/25-share-page-add-your-memory.jpg) |
+| 24 | Share Page, personal link (D8) | 2.8 | [dark](dark/24-share-page-personal-link.jpg) | [light](light/24-share-page-personal-link.jpg) |
+| 25 | Share Page, any friend, typed in the reply box (D9) | 2.8 | [dark](dark/25-share-page-add-your-memory.jpg) | [light](light/25-share-page-add-your-memory.jpg) |
 | 26 | From your friends, with what friends added (D10) | 2.9 | [dark](dark/26-from-your-friends-with-memories.jpg) | [light](light/26-from-your-friends-with-memories.jpg) |
 
 The reaction icon comparison picture (16) was removed on November 22: the sunset-style icons and the open-arms Sending hugs icon are built and appear on every screen above.
@@ -56,6 +56,7 @@ The reaction icon comparison picture (16) was removed on November 22: the sunset
 | 28 | Send Louise a sunset: photo and the story behind it, type it or say it (E2) | B2b, B2c | [dark](dark/28-send-louise-a-sunset.jpg) | [light](light/28-send-louise-a-sunset.jpg) |
 | 29 | Sent! Want to keep this one? (E3) | B2e | [dark](dark/29-sent-keep-it.jpg) | [light](light/29-sent-keep-it.jpg) |
 | 30 | Welcome, first name filled in from the link (E4) | B1c | [dark](dark/30-welcome-name-from-link.jpg) | [light](light/30-welcome-name-from-link.jpg) |
+| 30b | Check your sunsets: choose which shared sunsets to keep (E4b, new November 29; between E4 and E5) | build spec 2.4b | [dark](dark/30b-check-your-sunsets.jpg) | [light](light/30b-check-your-sunsets.jpg) |
 | 31 | Arrival: "8 sunsets with Louise are in your Journal" (E5) | B1c | [dark](dark/31-arrival-sunsets-with-louise.jpg) | [light](light/31-arrival-sunsets-with-louise.jpg) |
 | 32 | Steve's Journal: "Shared by Louise" and "New from Louise" (E6) | B1d, B1e | [dark](dark/32-journal-shared-by-louise.jpg) | [light](light/32-journal-shared-by-louise.jpg) |
 | 33 | Entry Detail of a copy: Louise's story and what Steve added (E7) | B1e | [dark](dark/33-entry-detail-copy-from-louise.jpg) | [light](light/33-entry-detail-copy-from-louise.jpg) |
@@ -66,6 +67,32 @@ The reaction icon comparison picture (16) was removed on November 22: the sunset
 
 - The You screen gets a "Sent to you" row that opens screen 36 (not drawn).
 - In pictures 18, 22 and 24–37 the logo is redrawn from the brand mark for the picture; use the real logo file in the app.
+
+**Journey H · Rarity levels (PROPOSAL, November 29, 2026; not agreed yet)** ([Rarity Levels PRD](../../sunset-soul-prd-rarity-levels.md)). Nothing in the MVP PRD changes until it's agreed.
+
+| # | Screen | Dark | Light |
+|---|---|---|---|
+| H1 | The reveal: Once in a Lifetime, lifted by a moment; tappable badge | [dark](dark/h01-reveal-once-in-a-lifetime.jpg) | [light](light/h01-reveal-once-in-a-lifetime.jpg) |
+| H2 | Entry Detail: Extraordinary, no moment found; "Was this a special moment?" | [dark](dark/h02-entry-detail-extraordinary.jpg) | [light](light/h02-entry-detail-extraordinary.jpg) |
+| H3 | Entry Detail: Everyday, no badge | [dark](dark/h03-entry-detail-everyday.jpg) | [light](light/h03-entry-detail-everyday.jpg) |
+| H4 | "What made it special?" sheet, "It was once in a lifetime" unchecked | [dark](dark/h04-what-made-it-special.jpg) | [light](light/h04-what-made-it-special.jpg) |
+| H5 | Same sheet, checked: "This will be your 2nd Once in a Lifetime this year." | [dark](dark/h05-once-in-a-lifetime-checked.jpg) | [light](light/h05-once-in-a-lifetime-checked.jpg) |
+| H6 | Score details: called by the owner, with Undo | [dark](dark/h06-score-details-called.jpg) | [light](light/h06-score-details-called.jpg) |
+| H6b | Score details: the app found the moment, with "It was once in a lifetime" | [dark](dark/h06b-score-details-moment-found.jpg) | [light](light/h06b-score-details-moment-found.jpg) |
+| H6c | Score details: Everyday | [dark](dark/h06c-score-details-everyday.jpg) | [light](light/h06c-score-details-everyday.jpg) |
+| H7 | Journal, Stories: level under the date, "Show my best" | [dark](dark/h07-journal-stories-levels.jpg) | [light](light/h07-journal-stories-levels.jpg) |
+| H8 | Journal, Photos: small mark on Special and up | [dark](dark/h08-journal-photos-levels.jpg) | [light](light/h08-journal-photos-levels.jpg) |
+| H9 | First Special sunset: "How levels work" in the reveal | [dark](dark/h09-first-special-sunset.jpg) | [light](light/h09-first-special-sunset.jpg) |
+| H9b | First 3 sunsets, all Everyday: quiet "How levels work" link | [dark](dark/h09b-how-levels-work-link.jpg) | [light](light/h09b-how-levels-work-link.jpg) |
+| H10 | "How levels work" sheet | [dark](dark/h10-how-levels-work.jpg) | [light](light/h10-how-levels-work.jpg) |
+**Voice update, November 28, 2026:** the **Include my voice switch is replaced by two choice cards** under the heading **"Share my story"**: **With my voice** ("Your voice (0:48) and the written story") and **Just the written story** ("No voice"), in the same style as "Who are you sending this to?". **With my voice is chosen to start.** The switch was at the far right of the screen and people didn't see it, so friends got no way to listen (MVP PRD 6.10f). Picture 23 (Before you share) and picture 20 (Share the set, review) are redrawn. **Shared sets include the voice** (PRD 6.10d): picture 21 shows "Hear Louise tell it" under each sunset that was told out loud.
+
+**Shorter Share Page, November 28, 2026** (MVP PRD 6.9a, 6.10d, 6.10e): the Share Page was about 2½ phone screens long. Now:
+- **Reactions in one row** (icon, label and count), not two rows of two.
+- **One reply box:** a card headed **"Add to the story"** with one box, placeholder **"Write back to Louise (optional)"**, and a **microphone button inside the box** to say it. It replaces the separate note box and the Type it · Say it buttons.
+- **Shorter photo** (300 px tall in the designs) and **long stories cut to four lines** with **Read more**; a shorter footer.
+- Pictures **24** (D8) and **25** (D9) are redrawn, plus **21** (shared set: one-row reactions and the reply box, no "Add to the story" heading), **27** (after sending, Release A) and **35** (one-row reactions when Louise reacts to a sunset sent back).
+- Not changed: "Send Louise a sunset" (picture 28) keeps its **Type it · Say it** buttons.
 
 **Signing in** (canvas row "Journey S", November 28, 2026; [Sign In Build Spec](../../sunset-soul-build-spec-sign-in.md))
 
@@ -79,3 +106,23 @@ The reaction icon comparison picture (16) was removed on November 22: the sunset
 | 43 | Choose a new password, from the email (S5) | [dark](dark/43-choose-a-new-password.jpg) | [light](light/43-choose-a-new-password.jpg) |
 | 44 | Check your email, sign-in link (S6) | [dark](dark/44-check-your-email-sign-in-link.jpg) | [light](light/44-check-your-email-sign-in-link.jpg) |
 | 45 | Email: you already have an account (S7, new) | [dark](dark/45-email-you-already-have-an-account.jpg) | [light](light/45-email-you-already-have-an-account.jpg) |
+
+**Journey F · Sunrises** (November 29, 2026; [MVP PRD 6.11](../../sunset-soul-prd.md))
+
+| # | Screen | PRD | Dark | Light |
+|---|---|---|---|---|
+| 46 | New sunrise: morning photo, Sunset \| Sunrise switch set by the app (F1) | 6.11b | [dark](dark/46-new-sunrise.jpg) | [light](light/46-new-sunrise.jpg) |
+| 47 | Entry Detail of a sunrise: "Sunrise" and icon on the date line (F2) | 6.11c | [dark](dark/47-entry-detail-sunrise.jpg) | [light](light/47-entry-detail-sunrise.jpg) |
+| 48 | Journal, Stories: sunrises among sunsets (F3) | 6.11c, 6.11d | [dark](dark/48-journal-stories-with-sunrise.jpg) | [light](light/48-journal-stories-with-sunrise.jpg) |
+| 49 | Journal, Photos: "15 sunsets · 2 sunrises" count (F4) | 6.11c | [dark](dark/49-journal-photos-sunrise-count.jpg) | [light](light/49-journal-photos-sunrise-count.jpg) |
+
+**Journey G · Inviting friends** (November 29, 2026; [MVP PRD 6.12](../../sunset-soul-prd.md))
+
+| # | Screen | PRD | Dark | Light |
+|---|---|---|---|---|
+| 50 | Share Page footer: "Keep your sunsets and the stories behind them." and "Start your own sunset Journal" (G1) | 6.12a | [dark](dark/50-share-page-footer-invite.jpg) | [light](light/50-share-page-footer-invite.jpg) |
+| 51 | Share card (Stories image) with the Sunset Soul name and logo (G2; looks the same in both modes) | 6.12c | [dark](dark/51-share-card-with-name.jpg) | [light](light/51-share-card-with-name.jpg) |
+| 52 | From your friends: one-time "Know someone who'd love this?" card (G3) | 6.12d | [dark](dark/52-from-your-friends-invite-card.jpg) | [light](light/52-from-your-friends-invite-card.jpg) |
+| 53 | You: "Know someone who'd love Sunset Soul?" and Invite a friend (G4) | 6.12d | [dark](dark/53-you-invite-a-friend.jpg) | [light](light/53-you-invite-a-friend.jpg) |
+
+- Pictures 30b and 46–53 were made November 29, 2026 from the live designs, with the design system's fonts and the real logo files.

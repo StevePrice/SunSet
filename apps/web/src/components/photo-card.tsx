@@ -15,6 +15,7 @@ export function PhotoCard({
   score = null,
   square = false,
   bleed = false,
+  short = false,
   corners = "md",
   loading,
   className = "",
@@ -26,6 +27,8 @@ export function PhotoCard({
   score?: number | null;
   square?: boolean;
   bleed?: boolean;
+  /** The Share Page (PRD 6.9a): at most 300px tall, cropped to fill, so the page is shorter. */
+  short?: boolean;
   /** radius.md (14pt) for photos; radius.sm (10pt) for small ones (the All photos grid, thumbnails). */
   corners?: "md" | "sm";
   loading?: "lazy" | "eager";
@@ -39,7 +42,7 @@ export function PhotoCard({
         width={width}
         height={height}
         loading={loading}
-        className={square ? "aspect-square w-full object-cover" : "h-auto w-full"}
+        className={square ? "aspect-square w-full object-cover" : short ? "h-auto max-h-[300px] w-full object-cover" : "h-auto w-full"}
       />
       {score != null && <ScoreBadge score={score} size="sm" className="absolute top-2 right-2" />}
     </div>

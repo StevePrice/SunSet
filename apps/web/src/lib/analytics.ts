@@ -10,7 +10,7 @@ import { headers } from "next/headers";
 import { entries, entryPeople, shares, storyClips } from "@/db/schema";
 import type { Db } from "@/lib/db";
 
-/** Set by /s/[id]/join so sign-up can tell it came from a share page. Holds only the word "share". */
+/** Set by /s/[id]/join ("share") and /invite ("invite") so sign-up can tell where it came from. Holds only that word. */
 export const REF_COOKIE = "ss_ref";
 
 export const DEFAULT_POSTHOG_HOST = "https://us.i.posthog.com";
@@ -32,6 +32,9 @@ export type AnalyticsEvent =
   | "set_page_viewed"
   | "set_reaction_received"
   | "set_note_received"
+  | "invite_card_shown"
+  | "invite_card_dismissed"
+  | "invite_shared"
   | "account_deleted"
   | "data_exported";
 

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Logo } from "@/components/logo";
 import { PhotoCard } from "@/components/photo-card";
+import { ReadMore } from "@/components/read-more";
 import { anonymous, isBot, shareFacts, track } from "@/lib/analytics";
 import { getCurrentUser } from "@/lib/auth";
 import { withDrizzle } from "@/lib/db";
@@ -63,10 +64,10 @@ export default async function SharedSunsetPage(props: PageProps<"/s/[id]">) {
     Promise.all([getPublicReactions(db, id, visitorId), listClips(db, share.ownerId, share.entryId), getMyAddition(db, id, visitorId)]),
   );
   if (!reactions) notFound();
-  // Include my voice: the personal link's own switch, else the normal link's. Deleting the
+  // Share my story: the personal link's own choice, else the normal link's. Deleting the
   // recording removes it here too.
   const voice = (recipient ? recipient.includeVoice : share.includeVoice) && clips.length > 0;
-  // Carried on the voice and "Start your own Journal" links, so they know it's a personal link.
+  // Carried on the voice and "Start your own sunset Journal" links, so they know it's a personal link.
   const voiceQuery = recipient && token ? `?r=${token}` : "";
   await trackView(share, visitorId, recipient, voice);
   // /photo serves the share size (the display photo scaled to SHARE_PHOTO_EDGE).
@@ -87,7 +88,7 @@ export default async function SharedSunsetPage(props: PageProps<"/s/[id]">) {
           "A sunset shared with you"
         )}
       </p>
-      <PhotoCard src={`/s/${id}/photo`} alt={share.story ?? "A sunset"} width={photo.width} height={photo.height} />
+      <PhotoCard src={`/s/${id}/photo`} alt={share.story ?? "A sunset"} width={photo.width} height={photo.height} short />
       <div className="flex flex-col gap-1">
         {share.title && <h1 className="font-serif text-title-2">{share.title}</h1>}
         {/* Date and place only: the owner's name is in the line above. */}
@@ -100,7 +101,7 @@ export default async function SharedSunsetPage(props: PageProps<"/s/[id]">) {
           subtitle={formatDuration(clips.reduce((total, c) => total + c.durationMs, 0))}
         />
       )}
-      {share.story && <p className="ss-story whitespace-pre-wrap text-ink-story">{share.story}</p>}
+      {share.story && <ReadMore text={share.story} className="ss-story whitespace-pre-wrap text-ink-story" />}
       <hr className="border-divider" />
       <Reactions
         shareId={id}
@@ -114,10 +115,11 @@ export default async function SharedSunsetPage(props: PageProps<"/s/[id]">) {
           <span className="text-caption text-ink-muted">Shared from</span>
           <Logo width={132} />
         </p>
-        <p>A place to keep the sunsets that move you, and the stories behind them.</p>
+        {/* PRD 6.12a: what Sunset Soul is, in one sentence, before the link. */}
+        <p className="font-serif text-title-3">Keep your sunsets and the stories behind them.</p>
         {/* A plain link, not <Link>: prefetching would count as a tap. */}
         <a href={`/s/${id}/join${voiceQuery}`} className="inline-flex min-h-12 items-center text-label underline">
-          Start your own Journal
+          Start your own sunset Journal
         </a>
       </footer>
     </main>

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { magicLinkEmail, sendEmail } from "./email";
+import { existingAccountEmail, magicLinkEmail, sendEmail } from "./email";
 
 const message = magicLinkEmail("sam@example.com", "https://sunsetsoul.app/x?token=a&b=<c>");
 
@@ -35,5 +35,20 @@ describe("email", () => {
     const send = vi.fn().mockResolvedValue({ messageId: "1" });
     await sendEmail({ EMAIL: { send } as never, EMAIL_FROM: "Sunset Soul <hello@sunsetsoul.app>", NEXTJS_ENV: "" }, message);
     expect(send).toHaveBeenCalledWith({ from: "Sunset Soul <hello@sunsetsoul.app>", ...message });
+  });
+
+  it("says sign-in links work for 15 minutes", () => {
+    expect(message.text).toContain("It expires in 15 minutes.");
+  });
+
+  it("S7: welcome back, a sign-in button, a way to choose a password, and nothing changed", () => {
+    const s7 = existingAccountEmail("sam@example.com", "https://sunsetsoul.app/api/auth/magic-link/verify?token=t");
+    expect(s7.subject).toBe("You already have a Sunset Soul account");
+    expect(s7.html).toContain(">Welcome back</td>");
+    expect(s7.html).toContain(">Sign in to your Journal</a>");
+    expect(s7.html).toContain('href="https://sunsetsoul.app/sign-in?mode=forgot"');
+    expect(s7.text).toContain("Choose a new password: https://sunsetsoul.app/sign-in?mode=forgot");
+    expect(s7.text).toContain("Nothing has changed on your account.");
+    expect(s7.text).not.toContain("If you didn't ask for this");
   });
 });

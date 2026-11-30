@@ -2,17 +2,17 @@
 // Journal asks for one (Welcome), then the header and bottom bar take over, and You can change
 // the name. Only against the local Worker: it reads the sign-in email from the server log.
 import { expect, test } from "@playwright/test";
-import { deployed, emailCount, emailedLink, submitAuth } from "./helpers";
+import { deployed, emailCount, emailedLink, gotoSignIn, submitAuth } from "./helpers";
 
 const email = `smoke-welcome-${Date.now()}@example.com`;
 
 test.skip(deployed, "Reads the sign-in email from the server log; local and CI only.");
 
 test("a new account by email link gives its first name once, then can change it on You", async ({ page }) => {
-  await page.goto("/sign-in");
-  await page.getByPlaceholder("Email").fill(email);
+  await gotoSignIn(page);
+  await page.getByLabel("Your email").fill(email);
   const before = emailCount(email);
-  const response = await submitAuth(page, page.getByRole("button", { name: "Email me a sign-in link" }), "/sign-in/magic-link");
+  const response = await submitAuth(page, page.getByRole("button", { name: "Email me a sign-in link instead" }), "/sign-in/magic-link");
   expect(response.status(), "magic-link response").toBe(200);
 
   // The link signs in and lands on the Journal, which sends a nameless account to Welcome.
