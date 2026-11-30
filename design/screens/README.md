@@ -65,6 +65,23 @@ The reaction icon comparison picture (16) was removed on November 22: the sunset
 - The You screen gets a "Sent to you" row that opens screen 36 (not drawn).
 - In pictures 18, 22 and 24–37 the logo is redrawn from the brand mark for the picture; use the real logo file in the app.
 
+**Journey H · Rarity levels (PROPOSAL, November 29, 2026; not agreed yet)** ([Rarity Levels PRD](../../sunset-soul-prd-rarity-levels.md)). Nothing in the MVP PRD changes until it's agreed.
+
+| # | Screen | Dark | Light |
+|---|---|---|---|
+| H1 | The reveal: Once in a Lifetime, lifted by a moment; tappable badge | [dark](dark/h01-reveal-once-in-a-lifetime.jpg) | [light](light/h01-reveal-once-in-a-lifetime.jpg) |
+| H2 | Entry Detail: Extraordinary, no moment found; "Was this a special moment?" | [dark](dark/h02-entry-detail-extraordinary.jpg) | [light](light/h02-entry-detail-extraordinary.jpg) |
+| H3 | Entry Detail: Everyday, no badge | [dark](dark/h03-entry-detail-everyday.jpg) | [light](light/h03-entry-detail-everyday.jpg) |
+| H4 | "What made it special?" sheet, "It was once in a lifetime" unchecked | [dark](dark/h04-what-made-it-special.jpg) | [light](light/h04-what-made-it-special.jpg) |
+| H5 | Same sheet, checked: "This will be your 2nd Once in a Lifetime this year." | [dark](dark/h05-once-in-a-lifetime-checked.jpg) | [light](light/h05-once-in-a-lifetime-checked.jpg) |
+| H6 | Score details: called by the owner, with Undo | [dark](dark/h06-score-details-called.jpg) | [light](light/h06-score-details-called.jpg) |
+| H6b | Score details: the app found the moment, with "It was once in a lifetime" | [dark](dark/h06b-score-details-moment-found.jpg) | [light](light/h06b-score-details-moment-found.jpg) |
+| H6c | Score details: Everyday | [dark](dark/h06c-score-details-everyday.jpg) | [light](light/h06c-score-details-everyday.jpg) |
+| H7 | Journal, Stories: level under the date, "Show my best" | [dark](dark/h07-journal-stories-levels.jpg) | [light](light/h07-journal-stories-levels.jpg) |
+| H8 | Journal, Photos: small mark on Special and up | [dark](dark/h08-journal-photos-levels.jpg) | [light](light/h08-journal-photos-levels.jpg) |
+| H9 | First Special sunset: "How levels work" in the reveal | [dark](dark/h09-first-special-sunset.jpg) | [light](light/h09-first-special-sunset.jpg) |
+| H9b | First 3 sunsets, all Everyday: quiet "How levels work" link | [dark](dark/h09b-how-levels-work-link.jpg) | [light](light/h09b-how-levels-work-link.jpg) |
+| H10 | "How levels work" sheet | [dark](dark/h10-how-levels-work.jpg) | [light](light/h10-how-levels-work.jpg) |
 **Voice update, November 28, 2026:** the **Include my voice switch is replaced by two choice cards** under the heading **"Share my story"**: **With my voice** ("Your voice (0:48) and the written story") and **Just the written story** ("No voice"), in the same style as "Who are you sending this to?". **With my voice is chosen to start.** The switch was at the far right of the screen and people didn't see it, so friends got no way to listen (MVP PRD 6.10f). Picture 23 (Before you share) and picture 20 (Share the set, review) are redrawn. **Shared sets include the voice** (PRD 6.10d): picture 21 shows "Hear Louise tell it" under each sunset that was told out loud.
 
 **Shorter Share Page, November 28, 2026** (MVP PRD 6.9a, 6.10d, 6.10e): the Share Page was about 2½ phone screens long. Now:
