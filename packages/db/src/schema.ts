@@ -25,6 +25,10 @@ export const users = pgTable("users", {
   // Settings (Phase 5). AI story help on or off, and when the first-use AI notice was seen.
   aiStoryHelp: boolean("ai_story_help").notNull().default(true),
   aiNoticeSeenAt: timestamp("ai_notice_seen_at", { withTimezone: true }),
+  // The one-time "Know someone who'd love this?" card on From your friends (PRD 6.12d): when it was
+  // first shown, and when it was dismissed or used. Once closed it never comes back.
+  inviteCardShownAt: timestamp("invite_card_shown_at", { withTimezone: true }),
+  inviteCardClosedAt: timestamp("invite_card_closed_at", { withTimezone: true }),
   ...timestamps,
 });
 

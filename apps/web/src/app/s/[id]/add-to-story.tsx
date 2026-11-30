@@ -1,9 +1,11 @@
 "use client";
 
-// Add to the story (Phase 4f-4, PRD 6.10e, Build Spec 2.8, picture 25): the card on the Share Page
-// where a friend types what they'd like to add, or says it (up to 1 minute). The recording is
-// uploaded as soon as it stops, so its words can come back for the friend to read and change; the
+// Add to the story (Phase 4f-4, PRD 6.10e; one reply box decided November 28, 2026, pictures 24
+// and 25): the card on the Share Page with one box, "Write back to Louise (optional)", and a
+// microphone button inside it to say it instead (up to 1 minute). The recording is uploaded as
+// soon as it stops, so its words come back into the box for the friend to read and change; the
 // Share Page's one Send button sends it. The state lives in the parent (reactions.tsx).
+// On a set page the same box is used without the heading, and without the mic for now.
 import { useEffect, useId, useRef, useState } from "react";
 import { fieldClass, noticeClass } from "@/components/styles";
 import { MAX_ADDITION_LENGTH, MAX_ADDITION_SECONDS } from "@/lib/addition-input";
@@ -20,18 +22,11 @@ export type AdditionDraft = {
   heard: boolean;
 };
 
-function TypeIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden width={20} height={20} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-      <path d="M4 7h16M4 12h16M4 17h10" />
-    </svg>
-  );
-}
-
 export function AddToStory({
   shareId,
   ownerName,
-  personal,
+  heading = true,
+  allowVoice = true,
   draft,
   onChange,
   ensureName,
@@ -40,8 +35,10 @@ export function AddToStory({
 }: {
   shareId: string;
   ownerName: string;
-  /** A personal link: the person was there, so the heading doesn't ask. */
-  personal: boolean;
+  /** "Add to the story" above the box (not on a set page, picture 21). */
+  heading?: boolean;
+  /** The mic button (a single sunset only, for now). */
+  allowVoice?: boolean;
   draft: AdditionDraft;
   /** Takes an update, since the recorder's callbacks run long after the render that started them. */
   onChange: (update: (draft: AdditionDraft) => AdditionDraft) => void;
@@ -62,8 +59,8 @@ export function AddToStory({
       Boolean(navigator.mediaDevices?.getUserMedia) &&
       pickRecorderMime((t) => MediaRecorder.isTypeSupported(t)) !== null;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only check, once.
-    setCanRecord(supported);
-  }, []);
+    setCanRecord(allowVoice && supported);
+  }, [allowVoice]);
 
   // The friend's own recording, played back from the phone (it's never served back to them).
   const playback = useRef<string | null>(null);
@@ -94,80 +91,31 @@ export function AddToStory({
   });
 
   const busy = disabled || voice.state.kind === "uploading" || voice.state.kind === "starting";
-  const heading = personal ? "Add to the story" : "Were you there? Add to the story.";
-  const line = personal
-    ? `What do you remember about this night? Only ${ownerName} will read or hear it.`
-    : `Or share a memory it brings back. Only ${ownerName} will read or hear it.`;
+  const spoken = draft.mode === "say" && draft.clip !== null;
 
   function record() {
     setVoiceNote(null);
     ensureName(() => void voice.start());
   }
 
-  const tab = (selected: boolean) =>
-    `flex min-h-12 flex-1 items-center justify-center gap-2 rounded-ss-pill px-4 text-label font-bold ${
-      selected ? "bg-ink text-surface" : "text-ink"
-    }`;
+  function removeRecording() {
+    onChange((d) => ({ ...d, mode: "type", clip: null, heard: false }));
+  }
 
   return (
-    <section aria-labelledby={`${ids}-heading`} className="flex flex-col gap-4 rounded-ss-lg bg-surface-raised p-5">
-      <div className="flex flex-col gap-2">
+    <section
+      aria-labelledby={heading ? `${ids}-heading` : undefined}
+      aria-label={heading ? undefined : `Write back to ${ownerName}`}
+      className="flex flex-col gap-3 rounded-ss-lg bg-surface-raised p-5"
+    >
+      {heading && (
         <h2 id={`${ids}-heading`} className="font-serif text-title-3">
-          {heading}
+          Add to the story
         </h2>
-        <p>{line}</p>
-      </div>
-
-      {canRecord && (
-        <div role="radiogroup" aria-label="How to add to the story" className="flex gap-1 rounded-ss-pill border-[1.5px] border-border-subtle bg-surface p-1">
-          <button type="button" role="radio" aria-checked={draft.mode === "type"} className={tab(draft.mode === "type")} onClick={() => onChange((d) => ({ ...d, mode: "type" }))}>
-            <TypeIcon />
-            Type it
-          </button>
-          <button type="button" role="radio" aria-checked={draft.mode === "say"} className={tab(draft.mode === "say")} onClick={() => onChange((d) => ({ ...d, mode: "say" }))}>
-            <MicIcon size={20} />
-            Say it
-          </button>
-        </div>
       )}
 
-      {draft.mode === "type" || !canRecord ? (
-        <>
-          <label htmlFor={`${ids}-text`} className="sr-only">
-            What you&apos;d like to add
-          </label>
-          <textarea
-            id={`${ids}-text`}
-            value={draft.text}
-            onChange={(e) => {
-              const text = e.target.value;
-              onChange((d) => ({ ...d, text }));
-            }}
-            maxLength={MAX_ADDITION_LENGTH}
-            rows={4}
-            disabled={disabled}
-            className={`${fieldClass} ss-story min-h-28 resize-y`}
-          />
-          <p className="text-caption text-ink-muted">
-            Saying it works for up to 1 minute. If your phone can&apos;t record here, you can still type.
-          </p>
-        </>
-      ) : !draft.clip ? (
-        <div className="flex flex-col items-center gap-3 py-2 text-center">
-          <button
-            type="button"
-            onClick={record}
-            disabled={busy}
-            aria-label="Start recording"
-            className="flex size-20 items-center justify-center rounded-ss-pill bg-action text-on-action hover:bg-action/90 disabled:opacity-50"
-          >
-            <MicIcon size={32} />
-          </button>
-          <p className="text-label font-bold">Tap to record</p>
-          <p className="text-caption text-ink-muted">Up to 1 minute. Your phone will ask to use the microphone.</p>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-3">
+      {spoken && draft.clip && (
+        <div className="flex flex-col items-start gap-1">
           {draft.clip.url ? (
             <HearYourVoice
               key={draft.clip.url}
@@ -178,26 +126,48 @@ export function AddToStory({
           ) : (
             <p className="text-label font-bold">Your recording · {formatDuration(draft.clip.durationMs)} of 1:00</p>
           )}
-          <button type="button" onClick={record} disabled={busy} className="inline-flex min-h-12 items-center self-start text-label underline">
-            Record again
+          <button type="button" onClick={removeRecording} disabled={busy} className="inline-flex min-h-12 items-center text-label underline">
+            Remove recording
           </button>
-          <label htmlFor={`${ids}-words`} className="text-caption text-ink-muted">
-            {draft.text || draft.heard ? "Here are your words. Change anything you like." : "Add your words if you like, so they're easy to read."}
-          </label>
-          <textarea
-            id={`${ids}-words`}
-            value={draft.text}
-            onChange={(e) => {
-              const text = e.target.value;
-              onChange((d) => ({ ...d, text }));
-            }}
-            maxLength={MAX_ADDITION_LENGTH}
-            rows={4}
-            disabled={disabled}
-            className={`${fieldClass} ss-story min-h-28 resize-y`}
-          />
         </div>
       )}
+
+      <label htmlFor={`${ids}-text`} className={spoken ? "text-caption text-ink-muted" : "sr-only"}>
+        {spoken
+          ? draft.text || draft.heard
+            ? "Here are your words. Change anything you like."
+            : "Add your words if you like, so they're easy to read."
+          : `Write back to ${ownerName}`}
+      </label>
+      <div className="relative">
+        <textarea
+          id={`${ids}-text`}
+          value={draft.text}
+          onChange={(e) => {
+            const text = e.target.value;
+            onChange((d) => ({ ...d, text }));
+          }}
+          maxLength={MAX_ADDITION_LENGTH}
+          rows={3}
+          disabled={disabled}
+          placeholder={spoken ? undefined : `Write back to ${ownerName} (optional)`}
+          className={`${fieldClass} ss-story block min-h-28 w-full resize-y ${canRecord ? "pr-20" : ""}`}
+        />
+        {canRecord && (
+          <button
+            type="button"
+            onClick={record}
+            disabled={busy}
+            aria-label={spoken ? "Record again" : "Say it instead (up to 1 minute)"}
+            className="absolute right-3 bottom-3 flex size-12 items-center justify-center rounded-ss-pill border-[1.5px] border-border-subtle bg-surface text-ink hover:bg-surface-raised disabled:opacity-50"
+          >
+            <MicIcon size={22} />
+          </button>
+        )}
+      </div>
+      <p className="text-caption text-ink-muted">
+        Only {ownerName} will {canRecord ? "read or hear" : "read"} it.
+      </p>
 
       {voice.state.kind === "transcribeFailed" ? (
         <p role="status" className={noticeClass}>

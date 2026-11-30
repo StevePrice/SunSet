@@ -6,7 +6,6 @@ import { ReactionChip } from "@/components/reaction-chip";
 import { fieldClass, noticeClass } from "@/components/styles";
 import type { MyAddition } from "@/lib/addition-input";
 import {
-  MAX_NOTE_LENGTH,
   MAX_VISITOR_NAME_LENGTH,
   REACTION_KINDS,
   reactionLabel,
@@ -38,10 +37,12 @@ function draftFrom(addition: MyAddition | null): AdditionDraft {
   };
 }
 
-// The friend's side of a Share Page (PRD 6.9a and 6.10e): the four reactions (each saved as it's
-// tapped), a short note, and Add to the story, with one Send for the note and what they added.
+// The friend's side of a Share Page (PRD 6.9a and 6.10e, shorter page decided November 28, 2026):
+// the four reactions in one row (each saved as it's tapped) and one reply box, "Write back to
+// Louise", typed or said, with one Send. On a single sunset the box is Add to the story; a note
+// sent before the November 28 change still counts in the thank-you. On a set page (4f-5) it's one
+// reply for the whole set, and the box is saved as the set's note (typed only, for now).
 // The first name is asked for once, the first time it's needed; a personal link already knows it.
-// On a set page (4f-5) it's one reply for the whole set: reactions and a note, no Add to the story.
 export function Reactions({
   shareId,
   initial,
@@ -66,10 +67,11 @@ export function Reactions({
   // The name given on this page, before the server has it (read by callbacks, so also a ref).
   const givenName = useRef<string | null>(null);
   const [shownName, setShownName] = useState<string | null>(null);
-  const [note, setNote] = useState(initial.note ?? "");
-  const [draft, setDraft] = useState<AdditionDraft>(() => draftFrom(initialAddition));
+  const [draft, setDraft] = useState<AdditionDraft>(() =>
+    set ? { mode: "type", text: initial.note ?? "", clip: null, heard: false } : draftFrom(initialAddition),
+  );
   const [addition, setAddition] = useState(initialAddition);
-  // The note and Add to the story fold into one "Sent!" line once sent, with Change to reopen them.
+  // The reply box folds into one "Sent!" line once sent, with Change to reopen it.
   const [sent, setSent] = useState(initial.note !== null || Boolean(initialAddition?.sent));
   const [lastSent, setLastSent] = useState({ reacted: initial.mine.length > 0, noted: initial.note !== null, added: Boolean(initialAddition?.sent) });
   const [busy, setBusy] = useState(false);
@@ -136,24 +138,26 @@ export function Reactions({
 
   const spoken = draft.mode === "say" && draft.clip !== null;
   const additionText = draft.text.trim();
-  const noteChanged = note.trim() !== (state.note ?? "");
+  // On a set page the box is the set's note.
+  const noteChanged = set && additionText !== (state.note ?? "");
   // Something to send: a new or changed addition, or one being cleared.
   const additionChanged =
-    spoken || additionText !== "" ? !addition?.sent || additionText !== (addition.text ?? "") || spoken !== addition.spoken : addition !== null;
+    !set &&
+    (spoken || additionText !== "" ? !addition?.sent || additionText !== (addition.text ?? "") || spoken !== addition.spoken : addition !== null);
 
   async function sendAll() {
     setBusy(true);
     setError(null);
     let noted = state.note !== null;
     if (noteChanged) {
-      const result = await post("reactions", { action: "note", note });
+      const result = await post("reactions", { action: "note", note: draft.text });
       if (!result || !result.ok) {
         setBusy(false);
         return setError(result ? ((result.body.error as string) ?? "That didn't work. Please try again.") : OFFLINE);
       }
       const reactions = result.body as unknown as PublicReactions;
       setState(reactions);
-      setNote(reactions.note ?? "");
+      setDraft((d) => ({ ...d, text: reactions.note ?? "" }));
       noted = reactions.note !== null;
     }
     let added = Boolean(addition?.sent);
@@ -183,7 +187,7 @@ export function Reactions({
         setLastSent({ reacted: state.mine.length > 0, noted: state.note !== null, added: Boolean(addition?.sent) });
         setSent(true);
       } else {
-        setError(set ? "Tap a reaction or write a note first." : "Tap a reaction, write a note, or add to the story first.");
+        setError(`Tap a reaction or write back to ${who} first.`);
       }
       return;
     }
@@ -197,10 +201,10 @@ export function Reactions({
           <h2 id="reactions-heading" className="font-serif text-title-3">
             Let {who} know you saw {set ? "them" : "it"}
           </h2>
-          <p className="text-ink-muted">{set ? "One reply for the whole set. Tap one or more." : "Tap one or more, and add a note if you like."}</p>
+          <p className="text-caption text-ink-muted">{set ? "One reply for the whole set. Tap one or more." : "Tap one or more."}</p>
         </div>
-        {/* Two rows of two (Build Spec 3.12). */}
-        <div className="grid grid-cols-2 gap-3">
+        {/* One row of four (PRD 6.9a, decided November 28, 2026). */}
+        <div className="grid grid-cols-4 gap-2">
           {REACTION_KINDS.map((kind) => (
             <ReactionChip
               key={kind}
@@ -247,41 +251,24 @@ export function Reactions({
           </button>
         </div>
       ) : (
-        <form onSubmit={submit} className="flex flex-col gap-6">
-          <div className="flex flex-col gap-2">
-            <label htmlFor="reaction-note" className="text-caption text-ink-muted">
-              A short note to {who}
-            </label>
-            <input
-              id="reaction-note"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              maxLength={MAX_NOTE_LENGTH}
-              placeholder={`Add a note for ${who} (optional)`}
-              className={`${fieldClass} ss-story`}
-            />
-          </div>
-
-          {!set && (
-            <AddToStory
-              shareId={shareId}
-              ownerName={who}
-              personal={recipientToken !== null}
-              draft={draft}
-              onChange={setDraft}
-              ensureName={ensureName}
-              recordFields={identity}
-              disabled={busy}
-            />
-          )}
+        <form onSubmit={submit} className="flex flex-col gap-4">
+          <AddToStory
+            shareId={shareId}
+            ownerName={who}
+            heading={!set}
+            allowVoice={!set}
+            draft={draft}
+            onChange={setDraft}
+            ensureName={ensureName}
+            recordFields={identity}
+            disabled={busy}
+          />
 
           <div className="flex flex-col gap-2">
             <Button type="submit" variant="action" disabled={busy} className="w-full">
               Send
             </Button>
-            <p className="text-caption text-ink-muted">
-              {knownName ? `Sending as ${knownName}. ` : ""}Only {ownerName ?? "the person who shared this"} sees {set ? "your note" : "your name, note and what you add"}.
-            </p>
+            {knownName && <p className="text-caption text-ink-muted">Sending as {knownName}.</p>}
           </div>
         </form>
       )}

@@ -2,14 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
-import { MicIcon } from "@/app/journal/[id]/story/voice-recorder";
 import { Button } from "@/components/button";
+import { ShareMyStory, type StoryChoice } from "@/components/choice-cards";
 import { LocalDate } from "@/components/local-date";
 import { peopleHref } from "@/components/people";
 import { PhotoCard } from "@/components/photo-card";
 import { ShareIcon } from "@/components/share-icon";
 import { noticeClass } from "@/components/styles";
-import { Switch } from "@/components/switch";
 import { setGreeting } from "@/lib/share-set-input";
 import { shareSetAction } from "../../actions";
 
@@ -19,8 +18,8 @@ type Status = { kind: "idle" } | { kind: "working" } | { kind: "again" } | { kin
 const sunsets = (n: number) => (n === 1 ? "1 sunset" : `${n} sunsets`);
 
 /**
- * The review list (all checked to start), Include my voice (only when a story was spoken, off by
- * default), and Share N sunsets: makes the set's link, then opens the phone's share menu. Without a
+ * The review list (all checked to start), Share my story (only when a story was spoken; With my
+ * voice is chosen to start), and Share N sunsets: makes the set's link, then opens the phone's share menu. Without a
  * share menu (most computers) the link is copied instead.
  */
 export function ShareSetForm({
@@ -39,7 +38,7 @@ export function ShareSetForm({
 }) {
   const router = useRouter();
   const [unchecked, setUnchecked] = useState<Set<string>>(new Set());
-  const [includeVoice, setIncludeVoice] = useState(initialVoice);
+  const [story, setStory] = useState<StoryChoice>(initialVoice ? "voice" : "written");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   // The link made for this exact choice, so "Tap again to share" doesn't make it twice.
   const [made, setMade] = useState<{ key: string; url: string } | null>(null);
@@ -51,7 +50,7 @@ export function ShareSetForm({
 
   const chosen = list.filter((s) => !unchecked.has(s.id));
   const anySpoken = list.some((s) => s.spoken);
-  const voice = anySpoken && includeVoice && chosen.some((s) => s.spoken);
+  const voice = anySpoken && story === "voice" && chosen.some((s) => s.spoken);
   const key = JSON.stringify([chosen.map((s) => s.id), voice]);
   const greeting = setGreeting(personName, ownerName ?? "Someone", chosen.length);
 
@@ -123,18 +122,12 @@ export function ShareSetForm({
       </ul>
 
       {anySpoken && (
-        <div className="flex flex-col gap-2 rounded-ss-lg bg-surface-raised p-5">
-          <div className="flex items-center justify-between gap-4">
-            <span id="set-voice-label" className="flex items-center gap-3 text-label font-bold">
-              <MicIcon />
-              Include my voice
-            </span>
-            <Switch checked={includeVoice} onChange={setIncludeVoice} labelledBy="set-voice-label" describedBy="set-voice-help" />
-          </div>
-          <p id="set-voice-help" className="text-caption text-ink-muted">
-            On sunsets where you told the story out loud. Off unless you turn it on.
-          </p>
-        </div>
+        <ShareMyStory
+          name="set-story"
+          voiceDetail="Your voice on the sunsets you told out loud, and every written story"
+          value={story}
+          onChange={setStory}
+        />
       )}
 
       <p className="text-label font-bold" aria-live="polite">

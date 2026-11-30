@@ -35,7 +35,7 @@ describe("parseReactionRequest", () => {
     expect(parseReactionRequest({ action: "note", note: "x".repeat(MAX_NOTE_LENGTH) }).ok).toBe(true);
     expect(parseReactionRequest({ action: "note", note: "x".repeat(MAX_NOTE_LENGTH + 1) })).toEqual({
       ok: false,
-      error: `Keep your note to ${MAX_NOTE_LENGTH} characters.`,
+      error: `Keep it to ${MAX_NOTE_LENGTH} characters.`,
     });
     expect(parseReactionRequest({ action: "note", note: 42 }).ok).toBe(false);
   });

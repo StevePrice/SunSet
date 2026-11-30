@@ -4,6 +4,7 @@
 // (NEXTJS_ENV=development), which is how the tests read their verification links.
 import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 
 const logPath = process.env.E2E_SERVER_LOG ?? "e2e/server.log";
 // The tests read sign-in emails from this file, so the server's output goes straight to it, written
@@ -12,6 +13,26 @@ const logPath = process.env.E2E_SERVER_LOG ?? "e2e/server.log";
 // timed out. Set E2E_SERVER_ECHO=1 to also see the output in the terminal.
 writeFileSync(logPath, "");
 const echo = Boolean(process.env.E2E_SERVER_ECHO);
+
+// The tests' mailbox (E2E_MAILBOX_URL in wrangler.e2e.jsonc). Even written straight to the file,
+// the Worker's output arrives in bursts: on 2026-11-28 a sign-in email reached server.log only after
+// the test had stopped waiting. The app posts each email here as well, and it's written at once.
+const mailPath = process.env.E2E_EMAIL_LOG ?? "e2e/emails.log";
+writeFileSync(mailPath, "");
+const mailbox = createServer((request, response) => {
+  let body = "";
+  request.on("data", (chunk) => (body += chunk));
+  request.on("end", () => {
+    try {
+      const { to, subject, text } = JSON.parse(body);
+      appendFileSync(mailPath, `[email] to=${to} subject="${subject}"\n${text}\n`);
+      response.writeHead(204).end();
+    } catch {
+      response.writeHead(400).end();
+    }
+  });
+});
+mailbox.listen(8799, "127.0.0.1");
 
 // Never replace a developer's own .dev.vars; only write (and later remove) our own.
 const wroteVars = !existsSync(".dev.vars");
@@ -39,6 +60,7 @@ for (const stream of [child.stdout, child.stderr]) {
   });
 }
 function stop() {
+  mailbox.close();
   child.kill("SIGTERM");
   if (wroteVars) rmSync(".dev.vars", { force: true });
 }

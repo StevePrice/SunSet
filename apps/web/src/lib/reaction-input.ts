@@ -24,7 +24,7 @@ export function reactionLabel(kind: ReactionKind, inThePhoto = false): string {
 /** A personal link's token: 22 base62 characters. */
 export const recipientTokenSchema = z.string().regex(/^[0-9A-Za-z]{22}$/);
 
-export const MAX_NOTE_LENGTH = 100;
+export const MAX_NOTE_LENGTH = 500;
 export const MAX_VISITOR_NAME_LENGTH = 40;
 
 // Control characters (newlines included) become spaces, so names and notes stay one line.
@@ -44,7 +44,7 @@ export const visitorNameSchema = z
 export const noteSchema = z
   .string()
   .transform(oneLine)
-  .pipe(z.string().max(MAX_NOTE_LENGTH, `Keep your note to ${MAX_NOTE_LENGTH} characters.`))
+  .pipe(z.string().max(MAX_NOTE_LENGTH, `Keep it to ${MAX_NOTE_LENGTH} characters.`))
   .transform((s) => s || null);
 
 export const reactionRequestSchema = z.discriminatedUnion("action", [
