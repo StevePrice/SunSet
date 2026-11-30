@@ -67,7 +67,7 @@ export default async function SharedSunsetPage(props: PageProps<"/s/[id]">) {
   // Share my story: the personal link's own choice, else the normal link's. Deleting the
   // recording removes it here too.
   const voice = (recipient ? recipient.includeVoice : share.includeVoice) && clips.length > 0;
-  // Carried on the voice and "Start your own Journal" links, so they know it's a personal link.
+  // Carried on the voice and "Start your own sunset Journal" links, so they know it's a personal link.
   const voiceQuery = recipient && token ? `?r=${token}` : "";
   await trackView(share, visitorId, recipient, voice);
   // /photo serves the share size (the display photo scaled to SHARE_PHOTO_EDGE).
@@ -115,9 +115,11 @@ export default async function SharedSunsetPage(props: PageProps<"/s/[id]">) {
           <span className="text-caption text-ink-muted">Shared from</span>
           <Logo width={132} />
         </p>
+        {/* PRD 6.12a: what Sunset Soul is, in one sentence, before the link. */}
+        <p className="font-serif text-title-3">Keep your sunsets and the stories behind them.</p>
         {/* A plain link, not <Link>: prefetching would count as a tap. */}
         <a href={`/s/${id}/join${voiceQuery}`} className="inline-flex min-h-12 items-center text-label underline">
-          Start your own Journal
+          Start your own sunset Journal
         </a>
       </footer>
     </main>

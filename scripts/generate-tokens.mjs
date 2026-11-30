@@ -6,7 +6,7 @@
 //
 // Writes (all committed; CI fails if they're out of date):
 //   apps/web/src/lib/design-tokens.generated.ts  colours (dark and light), spacing, radius, sizes
-//   apps/web/src/lib/og-assets.generated.ts      brand fonts (base64 TTF) and the logo mark (SVG)
+//   apps/web/src/lib/og-assets.generated.ts      brand fonts (base64 TTF), the logo mark and the horizontal logo (SVG)
 //   apps/web/public/brand/                       copies of the logo files the app serves
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 
@@ -53,6 +53,9 @@ for (const [name, file] of fonts) {
 }
 const mark = (await read("brand/logo/sunset-soul-mark-for-dark-backgrounds.svg")).toString("utf8").trim();
 assets += `\n/** brand/logo/sunset-soul-mark-for-dark-backgrounds.svg (viewBox ${mark.match(/viewBox="([^"]+)"/)[1]}) */\nexport const markForDarkBackgroundsSvg = ${JSON.stringify(mark)};\n`;
+// Share images carry the logo with the "Sunset Soul" name (PRD 6.12c); the name is drawn as paths.
+const horizontal = (await read("brand/logo/sunset-soul-logo-horizontal-transparent-for-dark-backgrounds.svg")).toString("utf8").trim();
+assets += `\n/** brand/logo/sunset-soul-logo-horizontal-transparent-for-dark-backgrounds.svg (viewBox ${horizontal.match(/viewBox="([^"]+)"/)[1]}) */\nexport const logoHorizontalForDarkBackgroundsSvg = ${JSON.stringify(horizontal)};\n`;
 await writeFile(new URL("apps/web/src/lib/og-assets.generated.ts", root), assets);
 
 // The logo files the app and emails serve, copied from the logo kit so they never drift.

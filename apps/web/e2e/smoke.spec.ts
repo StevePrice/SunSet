@@ -160,8 +160,9 @@ test("share in one tap, open the link signed out, then stop sharing from From yo
   await friendPage.getByRole("button", { name: "Send", exact: true }).click();
   await expect(friendPage.getByRole("status")).toContainText("will see your reaction and what you added to the story");
 
-  // "Start your own Journal" goes through /join (counted, Phase 7a) to sign-up.
-  await friendPage.getByRole("link", { name: "Start your own Journal" }).click();
+  // "Start your own sunset Journal" goes through /join (counted, Phase 7a) to sign-up.
+  await expect(friendPage.getByText("Keep your sunsets and the stories behind them.")).toBeVisible();
+  await friendPage.getByRole("link", { name: "Start your own sunset Journal" }).click();
   await expect(friendPage).toHaveURL(/\/sign-in\?mode=sign-up$/);
 
   // From your friends has Share again and the link settings; Stop sharing kills the link.

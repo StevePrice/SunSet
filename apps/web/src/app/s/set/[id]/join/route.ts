@@ -3,7 +3,7 @@ import { cookies, headers } from "next/headers";
 import { anonymous, isBot, REF_COOKIE, track } from "@/lib/analytics";
 import { parseVisitorId, VISITOR_COOKIE } from "@/lib/reaction-input";
 
-// "Start your own Journal" on a set page (4f-5): counted like the single Share Page's, then sign-up.
+// "Start your own sunset Journal" on a set page (4f-5): counted like the single Share Page's, then sign-up.
 export async function GET(request: Request, ctx: RouteContext<"/s/set/[id]/join">) {
   const { id } = await ctx.params;
   if (!isBot((await headers()).get("user-agent"))) {

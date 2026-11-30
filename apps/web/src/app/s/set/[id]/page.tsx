@@ -109,9 +109,11 @@ export default async function SharedSetPage(props: PageProps<"/s/set/[id]">) {
           <span className="text-caption text-ink-muted">Shared from</span>
           <Logo width={132} />
         </p>
+        {/* PRD 6.12a: what Sunset Soul is, in one sentence, before the link. */}
+        <p className="font-serif text-title-3">Keep your sunsets and the stories behind them.</p>
         {/* A plain link, not <Link>: prefetching would count as a tap. */}
         <a href={`/s/set/${id}/join`} className="inline-flex min-h-12 items-center text-label underline">
-          Start your own Journal
+          Start your own sunset Journal
         </a>
       </footer>
     </main>

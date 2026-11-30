@@ -22,7 +22,7 @@ async function SignInOptions({ searchParams }: { searchParams: PageProps<"/sign-
   await connection();
   const providers = await getEnabledSocialProviders();
   const params = await searchParams;
-  // ?mode=sign-up: "Start your own Journal" on a Share Page. ?mode=forgot: the S7 email's
+  // ?mode=sign-up: "Start your own sunset Journal" on a Share Page. ?mode=forgot: the S7 email's
   // "Choose a new password". ?link=expired: an old sign-in or confirmation link. ?reset=done: a
   // new password saved but not signed in (with ?email= from the reset link).
   const mode = one(params.mode);
