@@ -113,6 +113,13 @@
       "when": 1795700027297,
       "tag": "0015_shared_sets",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796017732436,
+      "tag": "0016_invite_card",
+      "breakpoints": true
     }
   ]
 }

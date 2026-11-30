@@ -3,7 +3,7 @@
 // content, so each is only redrawn when something on it changes:
 // - the share card that link previews show (1200×630, the Open Graph size), and
 // - the vertical Stories card (1080×1920) that the share sheet attaches.
-// Colours, fonts and the logo mark come from the design system (generated token and asset
+// Colours, fonts and the logo come from the design system (generated token and asset
 // modules), since Satori can't read CSS variables. The cards are always dark: they sit on photos.
 import { ImageResponse } from "next/og";
 import type { ReactNode } from "react";
@@ -14,7 +14,7 @@ import {
   atkinsonRegularBase64,
   frauncesRegularBase64,
   frauncesSemiBoldBase64,
-  markForDarkBackgroundsSvg,
+  logoHorizontalForDarkBackgroundsSvg,
 } from "@/lib/og-assets.generated";
 import type { PublicShare } from "@/lib/shares";
 
@@ -23,7 +23,7 @@ export const CARD_HEIGHT = 630;
 export const STORIES_WIDTH = 1080;
 export const STORIES_HEIGHT = 1920;
 // Bump when the layout changes, so cached cards are redrawn.
-const LAYOUT_VERSION = "4";
+const LAYOUT_VERSION = "5";
 const MAX_CARD_STORY = 140;
 const MAX_STORIES_STORY = 280;
 
@@ -74,40 +74,44 @@ export async function cardVersion(content: CardContent | StoriesContent, kind: C
 
 // Satori draws in image pixels; the design system's sizes are in points on a phone. Each card has
 // one scale factor (pixels per point), and every size on it is written in points and multiplied by
-// it, so the mark, insets and text keep the design's proportions:
+// it, so the logo, insets and text keep the design's proportions:
 // - link card (1200×630): 2 px/pt, about how much a phone's link preview enlarges it;
 // - Stories card (1080×1920): 2.75 px/pt, since it fills a ~393pt-wide phone screen (1080 / 393).
-// The inset is how far the mark (top-left) and the text (bottom) sit from the edges
+// The inset is how far the logo (top-left) and the text (bottom) sit from the edges
 // (LOGO-USAGE.md: 12pt, 24pt on full-screen Stories cards).
 export type CardLayout = { width: number; height: number; scale: number; inset: number };
 export const CARD_LAYOUT: CardLayout = { width: CARD_WIDTH, height: CARD_HEIGHT, scale: 2, inset: 12 };
 export const STORIES_LAYOUT: CardLayout = { width: STORIES_WIDTH, height: STORIES_HEIGHT, scale: 2.75, inset: 24 };
 
-// The logo mark per LOGO-USAGE.md, in points: 34pt wide, centred on a 48pt photo-scrim square
-// with 10pt corners.
-export const MARK_PT = { width: 34, square: 48, radius: 10 } as const;
+// The horizontal logo with the "Sunset Soul" name (PRD 6.12c, design system README), in points:
+// 26pt tall on a chip of photo scrim with 12pt corners, so people who see a shared sunset can find
+// the app. The SVG's viewBox is 826×221, with a little space of its own around the logo.
+export const LOGO_PT = { height: 26, padX: 10, padY: 8, radius: 12 } as const;
+const LOGO_RATIO = 826 / 221;
 
-/** Where the mark's scrim square sits on a card, in image pixels. */
-export function markBox(layout: CardLayout) {
+/** Where the logo's scrim chip sits on a card, in image pixels. */
+export function logoChipBox(layout: CardLayout) {
   const px = (pt: number) => pt * layout.scale;
+  const logoWidth = LOGO_PT.height * LOGO_RATIO;
   return {
     left: px(layout.inset),
     top: px(layout.inset),
-    size: px(MARK_PT.square),
-    radius: px(MARK_PT.radius),
-    markWidth: px(MARK_PT.width),
+    width: px(logoWidth + 2 * LOGO_PT.padX),
+    height: px(LOGO_PT.height + 2 * LOGO_PT.padY),
+    radius: px(LOGO_PT.radius),
+    logoWidth: px(logoWidth),
+    logoHeight: px(LOGO_PT.height),
   };
 }
 
 const ink = colors.dark.ink;
 const sunken = colors.dark.surfaceSunken;
-// Darkens the top behind the mark and the bottom behind the text, so it reads without shadows.
+// Darkens the top behind the logo and the bottom behind the text, so it reads without shadows.
 const photoGradient = (topEnd: number, bottomStart: number) =>
   `linear-gradient(to bottom, ${colors.dark.photoScrim} 0%, ${sunken}00 ${topEnd}%, ${sunken}00 ${bottomStart}%, ${sunken}E6 100%)`;
 
 const photoSrc = (photo: ArrayBuffer) => `data:image/jpeg;base64,${Buffer.from(photo).toString("base64")}`;
-const markSrc = `data:image/svg+xml;base64,${Buffer.from(markForDarkBackgroundsSvg).toString("base64")}`;
-const MARK_RATIO = 65.5 / 100;
+const logoSrc = `data:image/svg+xml;base64,${Buffer.from(logoHorizontalForDarkBackgroundsSvg).toString("base64")}`;
 
 type Fonts = NonNullable<NonNullable<ConstructorParameters<typeof ImageResponse>[1]>["fonts"]>;
 let fontCache: Fonts | undefined;
@@ -125,9 +129,9 @@ function fonts(): Fonts {
   return fontCache;
 }
 
-/** The logo mark in the card's top-left corner, on its photo-scrim square. */
-function Mark({ layout }: { layout: CardLayout }) {
-  const box = markBox(layout);
+/** The logo with its name in the card's top-left corner, on its photo-scrim chip. */
+function LogoChip({ layout }: { layout: CardLayout }) {
+  const box = logoChipBox(layout);
   return (
     <div
       style={{
@@ -137,13 +141,13 @@ function Mark({ layout }: { layout: CardLayout }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        width: box.size,
-        height: box.size,
+        width: box.width,
+        height: box.height,
         borderRadius: box.radius,
         backgroundColor: colors.dark.photoScrim,
       }}
     >
-      <img src={markSrc} alt="Sunset Soul" width={box.markWidth} height={box.markWidth * MARK_RATIO} />
+      <img src={logoSrc} alt="Sunset Soul" width={box.logoWidth} height={box.logoHeight} />
     </div>
   );
 }
@@ -184,7 +188,7 @@ export function renderCard(content: CardContent, photo: ArrayBuffer): Promise<Ar
       <div style={{ display: "flex", width: "100%", height: "100%", position: "relative", backgroundColor: colors.dark.surfacePage }}>
         <img src={photoSrc(photo)} alt="" width={CARD_WIDTH} height={CARD_HEIGHT} style={{ position: "absolute", objectFit: "cover" }} />
         <div style={{ position: "absolute", inset: 0, display: "flex", backgroundImage: photoGradient(30, 40) }} />
-        <Mark layout={layout} />
+        <LogoChip layout={layout} />
         <BottomText layout={layout} gap={6} byline={content.byline}>
           {content.story && <div style={{ fontFamily: "Fraunces", fontSize: pt(20), lineHeight: 1.3 }}>{content.story}</div>}
         </BottomText>
@@ -209,7 +213,7 @@ export function renderStoriesCard(content: StoriesContent, photo: ArrayBuffer): 
           style={{ position: "absolute", objectFit: "cover" }}
         />
         <div style={{ position: "absolute", inset: 0, display: "flex", backgroundImage: photoGradient(15, 45) }} />
-        <Mark layout={layout} />
+        <LogoChip layout={layout} />
         <BottomText layout={layout} gap={9} byline={content.byline}>
           {content.title && (
             <div style={{ fontFamily: "Fraunces", fontSize: pt(26), lineHeight: 1.15, fontWeight: 600 }}>{content.title}</div>

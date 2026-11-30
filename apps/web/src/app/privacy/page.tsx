@@ -136,7 +136,7 @@ export default function PrivacyPage() {
           <li>Your sign-in session.</li>
           <li>Whether you last viewed your Journal as cards or photos.</li>
           <li>For friends who react: who they are on this device, so they keep their name and reactions.</li>
-          <li>For a day after tapping &ldquo;Start your own Journal&rdquo; on a shared sunset: that you came from one.</li>
+          <li>For a day after tapping &ldquo;Start your own sunset Journal&rdquo; on a shared sunset, or opening an invite from a friend: that you came from one.</li>
         </List>
       </Section>
 

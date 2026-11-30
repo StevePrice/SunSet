@@ -49,11 +49,14 @@ export function createAuth(env: CloudflareEnv, client: Client, runInBackground: 
     databaseHooks: {
       user: {
         create: {
-          // "from_share": they came from a friend's share page ("Start your own Journal").
+          // "from_share": they came from a friend's share page ("Start your own sunset Journal").
+          // "from_invite": they came from an invite a user sent (PRD 6.12d).
           after: async (user, context) => {
-            const cookie = context?.request?.headers.get("cookie") ?? "";
-            const fromShare = cookie.split(/;\s*/).includes(`${REF_COOKIE}=share`);
-            await track("signed_up", user.id, { from_share: fromShare });
+            const cookies = (context?.request?.headers.get("cookie") ?? "").split(/;\s*/);
+            await track("signed_up", user.id, {
+              from_share: cookies.includes(`${REF_COOKIE}=share`),
+              from_invite: cookies.includes(`${REF_COOKIE}=invite`),
+            });
           },
         },
       },

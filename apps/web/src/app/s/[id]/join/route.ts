@@ -3,7 +3,7 @@ import { cookies, headers } from "next/headers";
 import { anonymous, isBot, REF_COOKIE, track } from "@/lib/analytics";
 import { parseVisitorId, VISITOR_COOKIE } from "@/lib/reaction-input";
 
-// "Start your own Journal" on a share page: counts the tap (PRD 3, the growth signal), remembers
+// "Start your own sunset Journal" on a share page: counts the tap (PRD 3, the growth signal), remembers
 // for a day that sign-up came from a share page, then goes to sign-up.
 export async function GET(request: Request, ctx: RouteContext<"/s/[id]/join">) {
   const { id } = await ctx.params;
