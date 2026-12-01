@@ -8,9 +8,11 @@ import { track } from "@/lib/analytics";
 import {
   JOURNAL_SHOW_COOKIE,
   JOURNAL_VIEW_COOKIE,
+  isBest,
   journalHref,
   parseJournalShow,
   parseJournalView,
+  photosCount,
   type JournalShow,
   type JournalView,
 } from "@/lib/journal-view";
@@ -18,8 +20,10 @@ import { hasPeopleIn, nameChips, namesByEntry } from "@/lib/people";
 import { reactionTotals } from "@/lib/reactions";
 import { listSharedEntryIds } from "@/lib/shares";
 import { ButtonLink } from "@/components/button";
+import { LevelBadge } from "@/components/level-mark";
 import { Logo } from "@/components/logo";
 import { LocalDate } from "@/components/local-date";
+import { SunriseMark } from "@/components/sky-moment";
 import { AppHeader, BottomBar } from "@/components/app-nav";
 import { NameLink, WithLine } from "@/components/people";
 import { PhotoCard } from "@/components/photo-card";
@@ -49,8 +53,15 @@ export default async function JournalPage(props: PageProps<"/journal">) {
       nameChips(db, user.id),
     ]),
   );
-  // With people: the people check said yes, or there are names. Pure sunset: neither.
-  const entries = show === "all" ? all : all.filter((e) => hasPeopleIn(e, names.get(e.id)) === (show === "people"));
+  // With people: the people check said yes, or there are names. Pure sky: neither, sunrises and
+  // sunsets alike (PRD 6.11d: no sunrise filter for now).
+  const filtered = show === "all" ? all : all.filter((e) => hasPeopleIn(e, names.get(e.id)) === (show === "people"));
+  // Show my best (rarity levels): Extraordinary and Once in a Lifetime, with the people filter, in
+  // both views. In the URL only; offered once there's at least one.
+  const bestCount = all.filter((e) => isBest(e.level)).length;
+  const best = params.best === "1" && bestCount > 0;
+  const entries = best ? filtered.filter((e) => isBest(e.level)) : filtered;
+  if (params.best === "1") await track("show_best_toggled", user.id, { on: true, view, show });
   // Counts the filter being used (PRD 3: use of the With people filter), not plain visits.
   if (params.show === "people" || params.show === "pure") await track("journal_filtered", user.id, { show, view });
   const alt = (entry: (typeof entries)[number]) => entry.title ?? entry.story ?? "A sunset from your Journal";
@@ -61,17 +72,26 @@ export default async function JournalPage(props: PageProps<"/journal">) {
       <div className="flex flex-col gap-4">
         <div className="flex items-baseline justify-between gap-4">
           <h1 className="font-serif text-title-1">Your Journal</h1>
-          {all.length > 0 && view === "photos" && (
-            <p className="text-caption text-ink-muted">
-              {entries.length} {entries.length === 1 ? "sunset" : "sunsets"}
-            </p>
-          )}
+          {all.length > 0 && view === "photos" && <p className="text-caption text-ink-muted">{photosCount(entries)}</p>}
         </div>
         {all.length > 0 && (
           <>
             <ViewToggle view={view} show={show} />
-            <ShowFilter view={view} show={show} />
+            <ShowFilter view={view} show={show} best={best} />
             <RememberView view={view} show={show} />
+            {bestCount > 0 &&
+              (best ? (
+                <p className="text-caption text-ink-muted">
+                  Showing your best ·{" "}
+                  <Link href={journalHref(view, show)} className="inline-flex min-h-12 items-center text-ink underline">
+                    Show all
+                  </Link>
+                </p>
+              ) : (
+                <Link href={journalHref(view, show, true)} className="inline-flex min-h-12 items-center self-start text-caption underline">
+                  Show my best ({bestCount})
+                </Link>
+              ))}
           </>
         )}
         {show === "people" && chips.length > 0 && (
@@ -90,12 +110,21 @@ export default async function JournalPage(props: PageProps<"/journal">) {
 
       {all.length > 0 && entries.length === 0 ? (
         <section className="flex flex-col items-center gap-3 rounded-ss-lg bg-surface-sunken px-6 py-10 text-center">
-          <h2 className="font-serif text-title-2">{show === "people" ? "No sunsets with people yet" : "No pure sunsets yet"}</h2>
-          <p>
-            {show === "people"
-              ? "When a photo has people in it, add their names on its story screen and it shows here."
-              : "Sunsets with nobody in the photo show here."}
-          </p>
+          {best ? (
+            <>
+              <h2 className="font-serif text-title-2">None of your best here yet</h2>
+              <p>Your Extraordinary and Once in a Lifetime sunsets show here.</p>
+            </>
+          ) : (
+            <>
+              <h2 className="font-serif text-title-2">{show === "people" ? "No sunsets with people yet" : "Nothing in Pure sky yet"}</h2>
+              <p>
+                {show === "people"
+                  ? "When a photo has people in it, add their names on its story screen and it shows here."
+                  : "Sunsets and sunrises with nobody in the photo show here."}
+              </p>
+            </>
+          )}
           <ButtonLink href={journalHref(view, "all")}>See all your sunsets</ButtonLink>
         </section>
       ) : entries.length === 0 ? (
@@ -116,6 +145,7 @@ export default async function JournalPage(props: PageProps<"/journal">) {
             takenAt: entry.takenAt.toISOString(),
             timeZone: entry.timeZone,
             alt: alt(entry),
+            level: entry.level,
           }))}
         />
       ) : (
@@ -139,8 +169,11 @@ export default async function JournalPage(props: PageProps<"/journal">) {
                   />
                   <span className="mt-1 text-caption text-ink-muted">
                     <LocalDate iso={entry.takenAt.toISOString()} timeZone={entry.timeZone} />
+                    <SunriseMark moment={entry.skyMoment} />
                     {place && ` · ${place}`}
                   </span>
+                  {/* Rarity levels: Special and up, on its own line under the date and place. */}
+                  {entry.level != null && entry.level >= 1 && <LevelBadge level={entry.level} size="sm" className="self-start" />}
                   {entry.title && <span className="font-serif text-title-3">{entry.title}</span>}
                   <WithLine names={names.get(entry.id) ?? []} />
                   {entry.story && <span className="ss-story line-clamp-3 whitespace-pre-line text-ink-story">{entry.story}</span>}
@@ -210,17 +243,17 @@ function ViewToggle({ view, show }: { view: JournalView; show: JournalShow }) {
 }
 
 // Build Spec 1.3: column widths 0.8fr · 1.2fr · 1.2fr.
-function ShowFilter({ view, show }: { view: JournalView; show: JournalShow }) {
+function ShowFilter({ view, show, best }: { view: JournalView; show: JournalShow; best: boolean }) {
   return (
     <Segments<JournalShow>
       label="Show"
       segments={[
         { value: "all", label: "All" },
         { value: "people", label: "With people" },
-        { value: "pure", label: "Pure sunset" },
+        { value: "pure", label: "Pure sky" },
       ]}
       current={show}
-      href={(s) => journalHref(view, s)}
+      href={(s) => journalHref(view, s, best)}
       columns="grid-cols-[0.8fr_1.2fr_1.2fr]"
     />
   );

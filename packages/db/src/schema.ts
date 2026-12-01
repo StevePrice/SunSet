@@ -29,6 +29,10 @@ export const users = pgTable("users", {
   // first shown, and when it was dismissed or used. Once closed it never comes back.
   inviteCardShownAt: timestamp("invite_card_shown_at", { withTimezone: true }),
   inviteCardClosedAt: timestamp("invite_card_closed_at", { withTimezone: true }),
+  // Rarity levels: the sunset whose reveal said "Your first Special sunset" (shown once, ever), and
+  // when the quiet "How levels work" link was tapped (it then stops showing).
+  firstLevelEntryId: text("first_level_entry_id"),
+  howLevelsTappedAt: timestamp("how_levels_tapped_at", { withTimezone: true }),
   ...timestamps,
 });
 
@@ -116,6 +120,33 @@ export const entries = pgTable(
     // how many. Never who. Hidden from the user; null until scored by scorer v2.1 or later.
     hasPeople: boolean("has_people"),
     peopleCount: smallint("people_count"),
+    // Sunrise or Sunset (MVP PRD 6.11a), worked out from the photo's time and place, never from the
+    // picture. Source: "time" (worked out), "person" (they chose it, and it's never changed back) or
+    // "default" (no time on the photo). The source shows how often the automatic rule is right.
+    skyMoment: text("sky_moment").notNull().default("sunset"),
+    skyMomentSource: text("sky_moment_source").notNull().default("default"),
+    // Rarity levels (Rarity Levels PRD 8). The scorer sets the sky level once, from the four scores'
+    // average, and it never changes. The moment check (when the owner saves their story or names)
+    // or the owner ("Was this a special moment?") can add a moment: one level up. The owner can call
+    // it Once in a Lifetime (level_source "person"). `level` is worked out from these (levels.ts in
+    // @sunset/db) and is null until the photo is scored. Levels: 0 Everyday … 3 Once in a Lifetime.
+    photoClues: text("photo_clues"),
+    skyAverage: numeric("sky_average", { precision: 4, scale: 2, mode: "number" }),
+    skyLevel: smallint("sky_level"),
+    moment: boolean("moment").notNull().default(false),
+    // About 15 words, for the Moment line; the label is a few words for the reveal ("Extraordinary
+    // sky + your 40th anniversary").
+    momentReason: text("moment_reason"),
+    momentLabel: text("moment_label"),
+    // "ai" or "person".
+    momentSource: text("moment_source"),
+    momentCheckedAt: timestamp("moment_checked_at", { withTimezone: true }),
+    level: smallint("level"),
+    // "worked_out" or "person" (called Once in a Lifetime).
+    levelSource: text("level_source").notNull().default("worked_out"),
+    onceCalledAt: timestamp("once_called_at", { withTimezone: true }),
+    // The level the owner has last seen revealed, so each level change plays its reveal once.
+    levelSeen: smallint("level_seen"),
     photoWidth: integer("photo_width").notNull(),
     photoHeight: integer("photo_height").notNull(),
     ...timestamps,

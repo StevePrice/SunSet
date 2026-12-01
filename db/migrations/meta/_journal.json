@@ -120,6 +120,20 @@
       "when": 1796017732436,
       "tag": "0016_invite_card",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796049870296,
+      "tag": "0017_sky_moment",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796120876313,
+      "tag": "0018_rarity_levels",
+      "breakpoints": true
     }
   ]
 }

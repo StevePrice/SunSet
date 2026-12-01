@@ -1,10 +1,11 @@
 // The only module that reads or writes Journal entries. Every function takes the signed-in
 // user's ID and scopes its query to it, so one user can never see or change another's entries.
-import { SCORER_VERSION } from "@sunset/scoring";
+import { isLevel, SCORER_VERSION, type Level } from "@sunset/scoring";
 import { and, desc, eq } from "drizzle-orm";
 import { entries, entryScores } from "@/db/schema";
 import type { Db } from "@/lib/db";
 import type { EntryInput, Location } from "@/lib/entry-input";
+import type { SkyMoment, SkyMomentSource } from "@/lib/sky-moment";
 
 export type Entry = {
   id: string;
@@ -19,6 +20,9 @@ export type Entry = {
   timeZone: string | null;
   /** The scorer's people check (never who); null until scored by v2.1+. */
   hasPeople: boolean | null;
+  /** Sunrise or Sunset (PRD 6.11a) and where the label came from. */
+  skyMoment: SkyMoment;
+  skyMomentSource: SkyMomentSource;
   photoWidth: number;
   photoHeight: number;
   createdAt: Date;
@@ -34,6 +38,8 @@ const columns = {
   placeName: entries.placeName,
   timeZone: entries.timeZone,
   hasPeople: entries.hasPeople,
+  skyMoment: entries.skyMoment,
+  skyMomentSource: entries.skyMomentSource,
   photoWidth: entries.photoWidth,
   photoHeight: entries.photoHeight,
   createdAt: entries.createdAt,
@@ -49,17 +55,29 @@ function toEntry(row: {
   placeName: string | null;
   timeZone: string | null;
   hasPeople: boolean | null;
+  skyMoment: string;
+  skyMomentSource: string;
   photoWidth: number;
   photoHeight: number;
   createdAt: Date;
 }): Entry {
-  const { location, ...rest } = row;
-  return { ...rest, location: location && { latitude: location.y, longitude: location.x } };
+  const { location, skyMoment, skyMomentSource, ...rest } = row;
+  return {
+    ...rest,
+    location: location && { latitude: location.y, longitude: location.x },
+    skyMoment: skyMoment === "sunrise" ? "sunrise" : "sunset",
+    skyMomentSource: skyMomentSource === "time" || skyMomentSource === "person" ? skyMomentSource : "default",
+  };
 }
 
 export { entryPhotoKeys, photoKey } from "@sunset/db/photos";
 
-export async function createEntry(db: Db, userId: string, id: string, input: EntryInput): Promise<Entry> {
+export async function createEntry(
+  db: Db,
+  userId: string,
+  id: string,
+  input: EntryInput & { skyMoment?: SkyMoment; skyMomentSource?: SkyMomentSource },
+): Promise<Entry> {
   const [row] = await db
     .insert(entries)
     .values({
@@ -70,6 +88,8 @@ export async function createEntry(db: Db, userId: string, id: string, input: Ent
       location: input.location && { x: input.location.longitude, y: input.location.latitude },
       placeName: input.placeName ?? null,
       timeZone: input.timeZone ?? null,
+      skyMoment: input.skyMoment ?? "sunset",
+      skyMomentSource: input.skyMomentSource ?? "default",
       photoWidth: input.photoWidth,
       photoHeight: input.photoHeight,
     })
@@ -77,9 +97,9 @@ export async function createEntry(db: Db, userId: string, id: string, input: Ent
   return toEntry(row);
 }
 
-export async function listEntries(db: Db, userId: string): Promise<(Entry & { displayScore: number | null })[]> {
+export async function listEntries(db: Db, userId: string): Promise<(Entry & { displayScore: number | null; level: Level | null })[]> {
   const rows = await db
-    .select({ ...columns, displayScore: entryScores.displayScore })
+    .select({ ...columns, displayScore: entryScores.displayScore, level: entries.level })
     .from(entries)
     .leftJoin(
       entryScores,
@@ -87,7 +107,7 @@ export async function listEntries(db: Db, userId: string): Promise<(Entry & { di
     )
     .where(eq(entries.userId, userId))
     .orderBy(desc(entries.takenAt), desc(entries.createdAt));
-  return rows.map(({ displayScore, ...row }) => ({ ...toEntry(row), displayScore }));
+  return rows.map(({ displayScore, level, ...row }) => ({ ...toEntry(row), displayScore, level: isLevel(level) ? level : null }));
 }
 
 export async function getEntry(db: Db, userId: string, id: string): Promise<Entry | null> {
@@ -127,4 +147,18 @@ export async function deleteEntry(db: Db, userId: string, id: string): Promise<b
     .where(and(eq(entries.id, id), eq(entries.userId, userId)))
     .returning({ id: entries.id });
   return rows.length > 0;
+}
+
+/** The person chose Sunrise or Sunset in Edit (PRD 6.11b). Their choice wins from now on. */
+export async function setSkyMoment(db: Db, userId: string, id: string, moment: SkyMoment): Promise<{ changed: boolean } | null> {
+  const [before] = await db
+    .select({ skyMoment: entries.skyMoment })
+    .from(entries)
+    .where(and(eq(entries.id, id), eq(entries.userId, userId)));
+  if (!before) return null;
+  await db
+    .update(entries)
+    .set({ skyMoment: moment, skyMomentSource: "person" })
+    .where(and(eq(entries.id, id), eq(entries.userId, userId)));
+  return { changed: before.skyMoment !== moment };
 }

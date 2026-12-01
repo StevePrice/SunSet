@@ -1,5 +1,6 @@
 // The AI Story Interviewer's instructions, condensed from sunset-soul-interviewer-guide.md.
 // When the guide changes, change these to match and rerun the story test set.
+import type { SkyMoment } from "@/lib/sky-moment";
 import { z } from "zod";
 import type { StoryTurn } from "@/db/schema";
 
@@ -33,6 +34,21 @@ export const FALLBACK_OPENERS = [
   "Who were you with, or who were you thinking of?",
   "Why did this sunset catch your eye?",
 ];
+
+/** The story ideas used when the AI isn't available, worded for a sunrise when it is one (6.11e). */
+export function fallbackOpeners(moment: SkyMoment): string[] {
+  return moment === "sunrise" ? FALLBACK_OPENERS.map((q) => q.replace("sunset", "sunrise")) : FALLBACK_OPENERS;
+}
+
+/**
+ * Added to the request when the entry is a sunrise (MVP PRD 6.11e), so titles, story ideas and
+ * stories fit it. Nothing is added for a sunset, so sunsets get exactly the same request as before.
+ */
+export function skyMomentNote(moment: SkyMoment): string {
+  return moment === "sunrise"
+    ? `\n\nThis photo is a sunrise, taken in the morning. Wherever your instructions say "sunset", read "sunrise": say "sunrise", never "sunset", and never write "last light", "going down" or "end of the day".`
+    : "";
+}
 
 export const FOLLOW_UP_PROMPT = `${PERSONA}
 
@@ -185,3 +201,31 @@ export function titleInput(story: string): string {
 export const PHOTO_TITLE_PROMPT = `You suggest a title for a person's sunset photo in their private journal.
 Write a warm, plain title of 2 to 6 words in title case about what is clearly visible: the sky, the light, the landscape.
 Never name a place, person or event you can't see written in the photo. No quotation marks, emoji or ending punctuation.`;
+
+// Rarity levels, step 2: "Is this a meaningful moment?", read from the owner's own story and names
+// and the photo clues saved at upload. Never friends' additions, never the photo itself.
+export const MOMENT_PROMPT = `You read the story behind a sunset or sunrise photo in a person's private journal, and decide one thing: is this a meaningful moment? That is, does it show the sunset mattered, not just who was there?
+
+It's a meaningful moment when the story shows any of these:
+- A milestone or occasion: an anniversary, birthday, wedding, graduation, retirement, or a first or a last ("our first sunset in the new house").
+- A reunion or rare time together: "the first time the whole family's been together since Christmas".
+- A special place or effort: the top of a mountain, a dream trip, the first sunset somewhere new.
+- Someone remembered: "Mom's favorite beach", the first sunset after a loss. A hard story still counts.
+- The person says in their own words why it mattered to them.
+
+It is NOT a meaningful moment:
+- People in the photo, or names, on their own. A game with friends, a crowd on the pier, "with Steve": no. Names only help you understand who's there and word the reason.
+- A pretty or dramatic sky on its own, or a routine evening ("my usual walk").
+- No story at all, or a story that only describes the sky.
+Photo clues (things noticed in the photo, like a wedding dress or a summit view) can back up what the story says, but never count without it.
+
+reason: when it's a moment, about 15 words or fewer, warm and plain, from the story or the occasion, never just who was there: "The Sequoia trek you and Steve talked about for twenty years." For a loss, be gentle: "Remembering your mom at her favorite beach." Address the person as "you". Use only names and facts from the story or names given. Never describe how anyone looks. Empty when it isn't a moment.
+label: when it's a moment, 2 to 7 lowercase words that finish "Extraordinary sky + …", e.g. "your 40th anniversary", "the trek you waited 20 years for", "remembering your mom". Empty when it isn't a moment.`;
+
+export const momentSchema = z.object({ moment: z.boolean(), reason: z.string(), label: z.string() });
+
+export function momentInput(input: { story: string; names: string[]; photoClues: string | null }): string {
+  const names = input.names.length ? `<names>${input.names.join(", ")}</names>\n` : "";
+  const clues = input.photoClues ? `<photo_clues>${input.photoClues}</photo_clues>\n` : "";
+  return `<story>${input.story}</story>\n${names}${clues}\nIs this a meaningful moment?`;
+}

@@ -16,12 +16,17 @@ import {
   saidSchema,
   storyPrompt,
   storySchema,
+  MOMENT_PROMPT,
+  momentInput,
+  momentSchema,
   PHOTO_TITLE_PROMPT,
   TITLE_PROMPT,
   titleInput,
   titleSchema,
+  skyMomentNote,
   type StoryStyle,
 } from "./prompts";
+import type { SkyMoment } from "@/lib/sky-moment";
 
 export const QUESTION_MODEL = "claude-haiku-5-5";
 export const DEFAULT_STORY_MODEL = "claude-sonnet-5-5";
@@ -62,12 +67,12 @@ async function ask<S extends z.ZodType>(
   };
 }
 
-export async function openingQuestions(env: AiEnv, photo: ArrayBuffer, asked: string[]) {
+export async function openingQuestions(env: AiEnv, photo: ArrayBuffer, asked: string[], moment: SkyMoment = "sunset") {
   const already = asked.length ? `Already asked:\n${asked.map((q) => `- ${q}`).join("\n")}` : "Nothing asked yet.";
   const { output, usage } = await ask(env, {
     model: QUESTION_MODEL,
     system: OPENERS_PROMPT,
-    content: [image(photo), { type: "text", text: `${already}\n\nWrite three opening questions for this photo.` }],
+    content: [image(photo), { type: "text", text: `${already}\n\nWrite three opening questions for this photo.${skyMomentNote(moment)}` }],
     schema: openersSchema,
     fast: true,
   });
@@ -93,10 +98,11 @@ export async function writeStory(
   turns: StoryTurn[],
   photo: ArrayBuffer | null,
   detected: string[],
+  moment: SkyMoment = "sunset",
 ) {
   const withPhoto = style === "crafted-photo" && photo;
   const detectedText = withPhoto && detected.length ? `\n\nStriking in the photo: ${detected.join(" ")}` : "";
-  const text = `${interviewText(turns)}${detectedText}\n\nWrite the story.`;
+  const text = `${interviewText(turns)}${detectedText}\n\nWrite the story.${skyMomentNote(moment)}`;
   const { output, usage } = await ask(env, {
     model: env.STORY_MODEL || DEFAULT_STORY_MODEL,
     system: storyPrompt(style),
@@ -123,11 +129,11 @@ export async function cleanTranscripts(env: AiEnv, spoken: string[]) {
 const cleanTitle = (title: string) => title.trim().replace(/^["'“”‘’]+|["'“”‘’.!]+$/g, "");
 
 /** A short title from the photo, for a sunset saved without a story. */
-export async function suggestTitleFromPhoto(env: AiEnv, photo: ArrayBuffer) {
+export async function suggestTitleFromPhoto(env: AiEnv, photo: ArrayBuffer, moment: SkyMoment = "sunset") {
   const { output, usage } = await ask(env, {
     model: QUESTION_MODEL,
     system: PHOTO_TITLE_PROMPT,
-    content: [image(photo), { type: "text", text: "Suggest a title for this photo." }],
+    content: [image(photo), { type: "text", text: `Suggest a title for this photo.${skyMomentNote(moment)}` }],
     schema: titleSchema,
     fast: true,
   });
@@ -137,15 +143,32 @@ export async function suggestTitleFromPhoto(env: AiEnv, photo: ArrayBuffer) {
 }
 
 /** A short title from the person's own words (Haiku: quick, and it only names what they said). */
-export async function suggestTitle(env: AiEnv, story: string) {
+export async function suggestTitle(env: AiEnv, story: string, moment: SkyMoment = "sunset") {
   const { output, usage } = await ask(env, {
     model: QUESTION_MODEL,
     system: TITLE_PROMPT,
-    content: [{ type: "text", text: titleInput(story) }],
+    content: [{ type: "text", text: `${titleInput(story)}${skyMomentNote(moment)}` }],
     schema: titleSchema,
     fast: true,
   });
   const title = cleanTitle(output.title);
   if (!title) throw new StoryAiError("Empty title.");
   return { title, usage };
+}
+
+/**
+ * Rarity levels, step 2: whether the owner's story shows a meaningful moment, with a short reason
+ * and a few-word label for the reveal. Text only (Haiku): the photo isn't sent again.
+ */
+export async function checkMoment(env: AiEnv, input: { story: string; names: string[]; photoClues: string | null }) {
+  const { output, usage } = await ask(env, {
+    model: QUESTION_MODEL,
+    system: MOMENT_PROMPT,
+    content: [{ type: "text", text: momentInput(input) }],
+    schema: momentSchema,
+    fast: true,
+  });
+  const reason = output.reason.trim().replace(/\s+/g, " ").slice(0, 200);
+  const label = output.label.trim().replace(/[.!]+$/, "").slice(0, 80);
+  return { moment: output.moment && reason !== "", reason, label, usage };
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import type { SkyMoment } from "@/lib/sky-moment";
 import { useState } from "react";
 import { ChoiceCards, ShareMyStory, type StoryChoice } from "@/components/choice-cards";
 import { ShareIcon } from "@/components/share-icon";
@@ -16,12 +17,15 @@ const SOMEONE_ELSE = "";
 export function BeforeYouShareForm({
   entryId,
   ownerName,
+  skyMoment,
   names,
   voiceMs,
   shareUrl,
 }: {
   entryId: string;
   ownerName: string | null;
+  /** The preview of the Share Page's greeting says "sunrise" for sunrises (PRD 6.11c). */
+  skyMoment: SkyMoment;
   names: string[];
   /** Total length of the recordings; 0 when the story wasn't spoken. */
   voiceMs: number;
@@ -48,7 +52,7 @@ export function BeforeYouShareForm({
           choices={[...names, SOMEONE_ELSE].map((name) => ({
             value: name,
             label: name || "Someone else",
-            detail: <>&ldquo;{name ? `${name}, you're in ${owner}'s sunset` : `${owner} shared a sunset with you`}&rdquo;</>,
+            detail: <>&ldquo;{name ? `${name}, you're in ${owner}'s ${skyMoment}` : `${owner} shared a ${skyMoment} with you`}&rdquo;</>,
           }))}
           value={recipient}
           onChange={setRecipient}

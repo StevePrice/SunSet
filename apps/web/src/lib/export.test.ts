@@ -12,6 +12,8 @@ const entry: Entry = {
   placeName: "Carlsbad, California",
   timeZone: "America/Los_Angeles",
   hasPeople: true,
+  skyMoment: "sunset",
+  skyMomentSource: "time",
   photoWidth: 100,
   photoHeight: 100,
   createdAt: new Date("2026-08-23T04:00:00Z"),

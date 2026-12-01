@@ -17,7 +17,7 @@ export function parseJournalView(value: string | string[] | undefined, remembere
   return isView(remembered) ? remembered : "stories";
 }
 
-// The filter under the view switch (Phase 4f-2, Build Spec 1.3): All · With people · Pure sunset,
+// The filter under the view switch (Phase 4f-2, Build Spec 1.3): All · With people · Pure sky (renamed from Pure sunset, PRD 6.11d),
 // in the URL as ?show=people or ?show=pure, and remembered like the view.
 export type JournalShow = "all" | "people" | "pure";
 
@@ -33,10 +33,13 @@ export function parseJournalShow(value: string | string[] | undefined, remembere
   return isShow(remembered) ? remembered : "all";
 }
 
-/** A Journal link that keeps both choices in the URL. */
-export function journalHref(view: JournalView, show: JournalShow): string {
-  return `/journal?view=${view}&show=${show}`;
+/** A Journal link that keeps both choices in the URL, and Show my best (rarity levels) when on. */
+export function journalHref(view: JournalView, show: JournalShow, best = false): string {
+  return `/journal?view=${view}&show=${show}${best ? "&best=1" : ""}`;
 }
+
+/** Show my best: Extraordinary and Once in a Lifetime (rarity levels). */
+export const isBest = (level: number | null) => (level ?? 0) >= 2;
 
 export type MonthGroup<T> = { key: string; label: string; items: T[] };
 
@@ -76,4 +79,17 @@ export function groupByMonth<T extends { takenAt: string; timeZone?: string | nu
     }
   }
   return groups;
+}
+
+/**
+ * The Photos count (PRD 6.11c): "15 sunsets", or "15 sunsets · 2 sunrises" for people who have
+ * saved sunrises among what's shown. People with no sunrises never see the word.
+ */
+export function photosCount(entries: { skyMoment: "sunset" | "sunrise" }[]): string {
+  const sunrises = entries.filter((e) => e.skyMoment === "sunrise").length;
+  const sunsets = entries.length - sunrises;
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  if (!sunrises) return plural(sunsets, "sunset");
+  if (!sunsets) return plural(sunrises, "sunrise");
+  return `${plural(sunsets, "sunset")} · ${plural(sunrises, "sunrise")}`;
 }

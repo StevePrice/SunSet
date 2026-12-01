@@ -6,6 +6,7 @@ import { createEntry, photoKey } from "@/lib/entries";
 import { DAILY_ENTRY_LIMIT, ENTRY_LIMIT_MESSAGE, entriesToday } from "@/lib/limits";
 import { nearestPlace } from "@/lib/places";
 import { requestScore } from "@/lib/scores";
+import { chooseSkyMoment } from "@/lib/sky-moment";
 import { isJpeg, MAX_PHOTO_BYTES, MAX_THUMB_BYTES, parseEntryForm } from "@/lib/entry-input";
 
 function badRequest(error: string) {
@@ -41,10 +42,21 @@ export async function POST(request: Request) {
       // The place in words and the date's time zone (Phase 4e): a typed name wins over the nearest
       // town; the place's time zone wins over the phone's, since the photo may be from a trip.
       const place = input.value.location ? await nearestPlace(db, input.value.location) : null;
+      const timeZone = place?.timeZone ?? input.value.timeZone ?? null;
+      // Sunrise or Sunset (PRD 6.11a): the person's choice on New sunset, else from the photo's time
+      // and place, worked out the same way New sunset showed it.
+      const sky = chooseSkyMoment(
+        input.value.skyMomentChoice ?? null,
+        input.value.takenAtHasTime ? input.value.takenAt : null,
+        input.value.location,
+        timeZone,
+      );
       return createEntry(db, user.id, id, {
         ...input.value,
         placeName: input.value.placeName ?? place?.name ?? null,
-        timeZone: place?.timeZone ?? input.value.timeZone ?? null,
+        timeZone,
+        skyMoment: sky.moment,
+        skyMomentSource: sky.source,
       });
     });
     // Scoring is best-effort: a queue hiccup must not lose the user's entry. The entry page
@@ -55,6 +67,7 @@ export async function POST(request: Request) {
       ),
     );
     await track("entry_saved", user.id, { entry_id: entry.id, has_location: Boolean(input.value.location) });
+    await track("sky_moment_set", user.id, { entry_id: entry.id, sky_moment: entry.skyMoment, source: entry.skyMomentSource });
     return Response.json({ id: entry.id }, { status: 201 });
   } catch (error) {
     await env.PHOTOS.delete(keys);

@@ -6,6 +6,7 @@ import { queueRescoreAll, requireAdmin } from "@/lib/admin";
 import { logAdminAction } from "@/lib/admin-log";
 import { isParam, nextPair, recordVote, type Choice, type Pair } from "@/lib/calibration";
 import { withDrizzle } from "@/lib/db";
+import { entriesNeedingMomentCheck, markMomentChecked, runMomentCheck, setLevelSeen } from "@/lib/levels";
 import { fillMissingTitle, untitledEntries } from "@/lib/titles";
 import {
   deleteAccount,
@@ -48,6 +49,34 @@ export async function fillTitlesAction(): Promise<{ filled: number; tried: numbe
     const left = (await untitledEntries(db, 1000)).length;
     await logAdminAction(db, { adminId: admin.id, action: "fill_titles", details: { filled, tried: batch.length } });
     return { filled, tried: batch.length, left };
+  });
+  revalidatePath("/admin");
+  return result;
+}
+
+/** How many sunsets one click checks for a moment (each is an AI call). */
+const MOMENTS_PER_CLICK = 25;
+
+/**
+ * Rarity levels (PRD 8): runs the moment check once on sunsets saved before levels that have a
+ * story, a batch per click. Each owner's AI setting and daily limit apply; a sunset is marked
+ * checked either way, so the batches move on. No reveal for these: the new level counts as seen.
+ */
+export async function checkMomentsAction(): Promise<{ lifted: number; tried: number; left: number }> {
+  const admin = await requireAdmin();
+  const { env } = await getCloudflareContext({ async: true });
+  const aiEnv = { ANTHROPIC_API_KEY: env.ANTHROPIC_API_KEY, STORY_MODEL: env.STORY_MODEL };
+  const result = await withDrizzle(async (db) => {
+    const batch = await entriesNeedingMomentCheck(db, MOMENTS_PER_CLICK);
+    let lifted = 0;
+    for (const entry of batch) {
+      if (await runMomentCheck(db, aiEnv, entry.userId, entry.id).catch(() => false)) lifted++;
+      await markMomentChecked(db, entry.id);
+      await setLevelSeen(db, entry.userId, entry.id);
+    }
+    const left = (await entriesNeedingMomentCheck(db, 1000)).length;
+    await logAdminAction(db, { adminId: admin.id, action: "check_moments", details: { lifted, tried: batch.length } });
+    return { lifted, tried: batch.length, left };
   });
   revalidatePath("/admin");
   return result;

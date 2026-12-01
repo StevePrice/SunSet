@@ -1,5 +1,5 @@
 // Scores one photo: pixel metrics for Palette and Reach, the vision model for Setting and Wow.
-import { measurePixels, scoreEntry, type PixelMetrics, type SceneReport, type Scores } from "@sunset/scoring";
+import { measurePixels, scoreEntry, type PixelMetrics, type SceneReport, type Scores, type SkyMoment } from "@sunset/scoring";
 import { decodeForAnalysis } from "./decode";
 import { detectScene, type ProviderName } from "./providers";
 
@@ -24,10 +24,12 @@ export async function scorePhoto(
   provider: ProviderName,
   display: ArrayBuffer,
   thumb?: () => Promise<ArrayBuffer>,
+  /** Sunrise or Sunset (PRD 6.11e): told to the AI so the reason line fits. */
+  moment: SkyMoment = "sunset",
 ): Promise<PhotoScore> {
   const visionImage = display.byteLength > MAX_VISION_BYTES && thumb ? await thumb() : display;
   const visionStarted = Date.now();
-  const visionPromise = detectScene(env, provider, visionImage).then((result) => ({
+  const visionPromise = detectScene(env, provider, visionImage, moment).then((result) => ({
     ...result,
     ms: Date.now() - visionStarted,
   }));

@@ -29,7 +29,10 @@
   "ai": { "binding": "AI" },
   "vars": {
     // "anthropic" (Claude Haiku 5.5), "gemma" (Workers AI Gemma 4) or "gemma-fast" (no reasoning).
-    "VISION_PROVIDER": "anthropic"
+    "VISION_PROVIDER": "anthropic",
+    // Rarity levels: where Special, Extraordinary and Once in a Lifetime start, as averages of the
+    // four scores. Saved sunsets keep their level when these change.
+    "LEVEL_CUTOFFS": "6.0,7.5,9.0"
   },
   "observability": { "enabled": true }
 }

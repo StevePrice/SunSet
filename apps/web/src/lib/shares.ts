@@ -1,6 +1,7 @@
 // Public share links. Creating, changing and stopping a share is scoped to the entry's owner,
 // like entries.ts. getPublicShare is the one deliberately public read: it returns only what
 // the share page shows, never the exact location, the score or the owner's email.
+import type { SkyMoment } from "@/lib/sky-moment";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { entries, shareRecipients, shares, users } from "@/db/schema";
 import { parseName } from "@/lib/people-input";
@@ -25,6 +26,8 @@ export type PublicShare = {
   timeZone: string;
   /** Include my voice, for the normal link. */
   includeVoice: boolean;
+  /** Sunrise or Sunset (PRD 6.11c): the Share Page says "a sunrise" for sunrises. */
+  skyMoment: SkyMoment;
 };
 
 const shareColumns = { id: shares.id, entryId: shares.entryId, place: shares.place, timeZone: shares.timeZone };
@@ -119,6 +122,7 @@ export async function getPublicShare(db: Db, id: string): Promise<PublicShare | 
       photoHeight: entries.photoHeight,
       place: shares.place,
       includeVoice: shares.includeVoice,
+      skyMoment: entries.skyMoment,
       // One date rule: the entry's time zone, else the one saved when the link was made.
       timeZone: sql<string>`coalesce(${entries.timeZone}, ${shares.timeZone})`,
     })
@@ -127,7 +131,7 @@ export async function getPublicShare(db: Db, id: string): Promise<PublicShare | 
     .innerJoin(users, eq(users.id, entries.userId))
     .where(eq(shares.id, id));
   if (!row) return null;
-  return { ...row, ownerName: row.ownerName.trim() || null };
+  return { ...row, ownerName: row.ownerName.trim() || null, skyMoment: row.skyMoment === "sunrise" ? "sunrise" : "sunset" };
 }
 
 /** R2 prefix for a share's generated card images. */

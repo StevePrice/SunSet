@@ -42,7 +42,7 @@ jobs:
       - name: Generated design tokens and logo copies are up to date
         run: |
           npm run tokens --workspace=@sunset/web
-          git diff --exit-code -- apps/web/src/lib apps/web/public/brand || {
+          git diff --exit-code -- apps/web/src/lib apps/web/src/app/theme-scopes.generated.css apps/web/public/brand || {
             echo "::error::Run 'npm run tokens --workspace=@sunset/web' and commit the result (design-system or brand/logo changed)."
             exit 1
           }

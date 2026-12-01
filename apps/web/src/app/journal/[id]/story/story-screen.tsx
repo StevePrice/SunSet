@@ -11,7 +11,9 @@ import { useEffect, useRef, useState, useTransition, type ReactNode } from "reac
 import { AiPrivacyText } from "@/components/ai-privacy";
 import { BackLink } from "@/components/app-nav";
 import { buttonClass } from "@/components/button";
+import { SkyMomentSwitch } from "@/components/sky-moment";
 import { fieldClass, noticeClass } from "@/components/styles";
+import type { SkyMoment } from "@/lib/sky-moment";
 import type { StoryStyle } from "@/lib/story/prompts";
 import { formatDuration } from "@/lib/story/voice";
 import { deleteRecordingAction } from "../../actions";
@@ -27,7 +29,8 @@ import {
   suggestTitleAction,
   tidyAction,
 } from "./actions";
-import { BottomSheet, MicIcon, MicNote, RecordingScreen, useVoiceRecorder, VoiceStatus } from "./voice-recorder";
+import { BottomSheet } from "@/components/bottom-sheet";
+import { MicIcon, MicNote, RecordingScreen, useVoiceRecorder, VoiceStatus } from "./voice-recorder";
 import { WhosIn } from "./whos-in";
 
 type Clip = { id: string; durationMs: number };
@@ -65,6 +68,7 @@ export function StoryScreen({
   hasPeople,
   initialNames,
   knownNames,
+  initialSkyMoment,
 }: {
   entryId: string;
   /** "new" from Add your story; "edit" from Edit on Entry Detail. */
@@ -85,7 +89,10 @@ export function StoryScreen({
   initialNames: string[];
   /** Names this person has used before, most recent first. */
   knownNames: string[];
+  /** Sunrise or Sunset; the switch is on Edit only (PRD 6.11b). */
+  initialSkyMoment: SkyMoment;
 }) {
+  const [skyMoment, setSkyMoment] = useState<SkyMoment>(initialSkyMoment);
   const [story, setStory] = useState(initialStory);
   const [title, setTitle] = useState(initialTitle);
   const [titleSuggested, setTitleSuggested] = useState(false);
@@ -204,7 +211,13 @@ export function StoryScreen({
   function save() {
     setMessage(null);
     startSaving(async () => {
-      const result = await saveStoryTextAction(entryId, { story, title, removeLocation, ...(showWho && { names }) });
+      const result = await saveStoryTextAction(entryId, {
+        story,
+        title,
+        removeLocation,
+        ...(showWho && { names }),
+        ...(mode === "edit" && skyMoment !== initialSkyMoment && { skyMoment }),
+      });
       if (result?.error) setMessage(result.error);
     });
   }
@@ -361,6 +374,8 @@ export function StoryScreen({
           {titleSuggested && <p className="text-caption text-ink-muted">Suggested from your photo and story. Change it if you like.</p>}
         </div>
       )}
+
+      {mode === "edit" && <SkyMomentSwitch value={skyMoment} onChange={setSkyMoment} disabled={saving} />}
 
       {mode === "edit" && hasLocation && (
         <label className="flex min-h-12 items-center gap-3 text-label">

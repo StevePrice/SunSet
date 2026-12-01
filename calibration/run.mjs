@@ -43,7 +43,9 @@ async function score(provider, photo) {
   const body = await photoBytes(photo);
   for (let attempt = 1; ; attempt++) {
     const started = Date.now();
-    const response = await fetch(`${scorerUrl}/dev/score?provider=${provider}`, { method: "POST", body });
+    // Sunrises in the set carry "moment": "sunrise" (PRD 6.11f), so the scorer is told, as in the app.
+    const moment = photo.moment === "sunrise" ? "&moment=sunrise" : "";
+    const response = await fetch(`${scorerUrl}/dev/score?provider=${provider}${moment}`, { method: "POST", body });
     const text = await response.text();
     let result;
     try {

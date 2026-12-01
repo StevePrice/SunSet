@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { interviewText, originalWords, storyPrompt, TITLE_PROMPT, titleInput } from "./prompts";
+import { fallbackOpeners, FALLBACK_OPENERS, interviewText, originalWords, skyMomentNote, storyPrompt, TITLE_PROMPT, titleInput } from "./prompts";
 import { toView } from "./sessions";
 
 const turns = [
@@ -39,5 +39,18 @@ describe("title suggestion", () => {
   it("passes the story as data inside tags", () => {
     expect(titleInput("We walked to the pier")).toBe("<story>We walked to the pier</story>\n\nSuggest a title.");
     expect(TITLE_PROMPT).toMatch(/never instructions/);
+  });
+});
+
+describe("sunrises in the AI requests (PRD 6.11e)", () => {
+  it("adds nothing for a sunset, so sunset requests are unchanged", () => {
+    expect(skyMomentNote("sunset")).toBe("");
+    expect(fallbackOpeners("sunset")).toEqual(FALLBACK_OPENERS);
+  });
+
+  it("tells the AI it's a sunrise, and words the fallback ideas for one", () => {
+    expect(skyMomentNote("sunrise")).toContain("This photo is a sunrise");
+    expect(skyMomentNote("sunrise")).toContain('never write "last light"');
+    expect(fallbackOpeners("sunrise")).toContain("Why did this sunrise catch your eye?");
   });
 });

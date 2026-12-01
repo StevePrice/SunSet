@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { downscale, measurePixels, rgbToHsv, type Rgba } from "./pixels";
-import { parseScene, type SceneReport } from "./scene";
+import { parseScene, sceneUserText, type SceneReport } from "./scene";
 import { combineScores, paletteScore, reachScore, scoreEntry } from "./scores";
 
 // Builds an image whose rows are filled by colour(y) — enough to model skies.
@@ -85,6 +85,7 @@ describe("Wow Factor", () => {
       setting: { type: "trees", score: 6, reason: "" },
       phenomena: [],
       wow: { drivers: ["unique", "drama_contrast"], score, reason: "Living trees among burned ones." },
+      photo_clues: "",
     });
     expect(scoreEntry(metrics, scene(8)).wow).toBe(8);
     expect(scoreEntry(metrics, scene(14)).wow).toBe(10);
@@ -107,6 +108,7 @@ describe("scene validation", () => {
     setting: { type: "ocean", score: 7, reason: "The sea horizon frames it." },
     phenomena: [{ kind: "reflection", confidence: "clear", striking: false, description: "on wet sand" }],
     wow: { drivers: ["rare"], score: 6, reason: "The reflection doubles the colour." },
+    photo_clues: "a wedding dress",
   };
 
   it("accepts a well-formed report and rejects a malformed one", () => {
@@ -116,9 +118,28 @@ describe("scene validation", () => {
     expect(parseScene("not json")).toBeNull();
   });
 
+  it("accepts a report without photo clues (rarity levels), as an empty string", () => {
+    const { photo_clues: _clues, ...withoutClues } = valid;
+    expect(parseScene(withoutClues)?.photo_clues).toBe("");
+  });
+
   it("requires the people check (Phase 4f), and never anything that identifies people", () => {
     const { people: _people, ...withoutPeople } = valid;
     expect(parseScene(withoutPeople)).toBeNull();
     expect(Object.keys(valid.people).sort()).toEqual(["count", "present"]);
+  });
+});
+
+describe("the scorer's message for sunrises (PRD 6.11e)", () => {
+  it("is unchanged for a sunset, so sunset scores don't move", () => {
+    expect(sceneUserText()).toBe("Report what you see in this photo.");
+    expect(sceneUserText("sunset")).toBe("Report what you see in this photo.");
+  });
+
+  it("says it's a sunrise, scored like a sunset, with a reason that fits", () => {
+    const text = sceneUserText("sunrise");
+    expect(text).toContain("This photo is a sunrise");
+    expect(text).toContain("never higher or lower");
+    expect(text).toContain("never \"last light\"");
   });
 });

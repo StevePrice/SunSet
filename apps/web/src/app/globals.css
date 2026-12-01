@@ -2,6 +2,9 @@
 /* The Sunset Soul design tokens: the --ss-* variables for dark (the default) and light mode, and
    the .ss-* type styles. Change colours there (or in design-tokens.json and regenerate), not here. */
 @import "../../../../design-system/web/tokens.css";
+/* .ss-theme-dark and .ss-theme-light: one part of a page in one theme whatever the phone's setting
+   (the homepage). Generated from the same design-tokens.json. */
+@import "./theme-scopes.generated.css";
 
 /* Only role-based colours exist: Tailwind's default palette (zinc, orange, white, ...) is removed,
    so a default palette class does nothing. `npm run lint` also rejects raw colours. */
@@ -94,6 +97,15 @@ body:has([data-bottom-bar]) {
   padding-bottom: calc(4rem + 1px + env(safe-area-inset-bottom));
 }
 
+/* The homepage (app/page.tsx) is always dark and has its own footer: the page behind it stays
+   navy in light mode, and the usual copyright line is left out. */
+body:has([data-homepage]) {
+  background: var(--ss-brand-twilight-navy);
+}
+body:has([data-homepage]) > [data-copyright-footer] {
+  display: none;
+}
+
 /* Reaction icon animations (components/reaction-icons.tsx), played once on the reaction just
    tapped: rays spread, horizon glows, heart beats, arms open wide. None under reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
@@ -156,4 +168,43 @@ body:has([data-bottom-bar]) {
 }
 @keyframes ss-listening {
   to { stroke-dashoffset: -36; }
+}
+
+/* The rarity level reveal (Rarity Levels PRD 4.1), played once per level change: the badge fades
+   in; for Extraordinary and up its rays draw in one by one; for Once in a Lifetime a soft apricot
+   glow passes once across the card. Under reduced motion the badge simply appears. */
+@media (prefers-reduced-motion: no-preference) {
+  .ss-level-fade {
+    animation: ss-level-fade 0.6s ease-out both;
+  }
+  .ss-ray-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: ss-ray-draw 0.35s ease-out forwards;
+  }
+  .ss-level-glow {
+    position: relative;
+    overflow: hidden;
+  }
+  .ss-level-glow::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--ss-score) 35%, transparent), transparent);
+    opacity: 0;
+    animation: ss-level-glow 1.8s ease-in-out 1.1s 1 both;
+  }
+}
+@keyframes ss-level-fade {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ss-ray-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes ss-level-glow {
+  0% { opacity: 0; transform: translateX(-60%); }
+  50% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(60%); }
 }

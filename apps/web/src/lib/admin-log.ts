@@ -17,7 +17,8 @@ export type AdminAction =
   | "delete_account"
   | "delete_own_account"
   | "rescore_all"
-  | "fill_titles";
+  | "fill_titles"
+  | "check_moments";
 
 /** Adds a row to the activity log. `adminId` is null when the system acted (ADMIN_EMAILS). */
 export async function logAdminAction(
