@@ -60,6 +60,18 @@ script.
 | `invite_card_shown` | user | none. The first time the one-time invite card shows on From your friends (6.12d) |
 | `invite_card_dismissed` | user | none |
 | `invite_shared` | user | `where` (`you_screen` or `card`). After the share menu sends it, or the invite is copied |
+| `level_revealed` | user | `entry_id`, `level` (0 Everyday … 3 Once in a Lifetime), `lifted_by_moment`. Once per level rise, when Entry Detail shows it (rarity levels) |
+| `first_level_line_shown` | user | `entry_id`, `level`. "Your first Special sunset" (once per person) |
+| `special_moment_link_tapped` | user | `entry_id`. "Was this a special moment?" |
+| `special_moment_added` | user | `entry_id`, `via` (`typed` or `spoken`), `words` (a range). Add to my story in "What made it special?" |
+| `special_moment_removed` | user | `entry_id`. Remove this moment, in Score details |
+| `once_checked` | user | `entry_id`, `where` (`sheet`: the checkbox; `score_details`: the link) |
+| `once_called` | user | `entry_id`, `where`. The person called it Once in a Lifetime |
+| `once_undone` | user | `entry_id`. "Undo, go back to …" |
+| `how_levels_link_shown` | user | `entry_id`. The quiet link on a person's first 3 sunsets |
+| `how_levels_tapped` | user | `entry_id`, `where` (`first_level`, `quiet_link` or `score_details`). Opens the sheet, so this is also "opened" |
+| `score_details_opened` | user | `entry_id`. The Score details row opened (by the row or the badge) |
+| `show_best_toggled` | user | `on`, `view`, `show`. Show my best turned on |
 | `data_exported` | user | `sunsets` |
 | `account_deleted` | user | none |
 
@@ -89,6 +101,10 @@ Unique visitors: `home_viewed` counted by unique users.
 | "Start your own Journal" for people named in a photo vs. other friends | `share_signup_tapped` and `share_page_viewed` broken down by `personal` |
 | Photos with people where names are added | `names_added` unique `entry_id` ÷ entries with `has_people = true` (or `story_saved` with `has_people = true` and `names_count > 0`) |
 | Use of the With people filter | `journal_filtered` with `show = people`, unique users |
+| Rarity levels: Score details opened, before and after | `score_details_opened` per active user per week |
+| Rarity levels: share of sunsets at each level, and moments by AI vs. person | `level_revealed` broken down by `level` and `lifted_by_moment`; `special_moment_added` count. (The levels themselves are in the database: `entries.level`, `moment_source`) |
+| Rarity levels: "Was this a special moment?" tapped, and words added | `special_moment_link_tapped` ÷ entries; `special_moment_added` ÷ `special_moment_link_tapped` |
+| Rarity levels: Once in a Lifetime calls and undos | `once_called`, `once_undone`, per user |
 
 Every entry fact set also carries `names_count`.
 

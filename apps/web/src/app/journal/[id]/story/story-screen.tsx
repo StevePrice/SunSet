@@ -29,7 +29,8 @@ import {
   suggestTitleAction,
   tidyAction,
 } from "./actions";
-import { BottomSheet, MicIcon, MicNote, RecordingScreen, useVoiceRecorder, VoiceStatus } from "./voice-recorder";
+import { BottomSheet } from "@/components/bottom-sheet";
+import { MicIcon, MicNote, RecordingScreen, useVoiceRecorder, VoiceStatus } from "./voice-recorder";
 import { WhosIn } from "./whos-in";
 
 type Clip = { id: string; durationMs: number };

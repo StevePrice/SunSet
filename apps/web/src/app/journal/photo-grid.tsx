@@ -2,16 +2,19 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
+import { LevelDot } from "@/components/level-mark";
 import { PhotoCard } from "@/components/photo-card";
 import { groupByMonth } from "@/lib/journal-view";
+import type { Level } from "@sunset/scoring";
 
-export type GridPhoto = { id: string; takenAt: string; timeZone: string | null; alt: string };
+export type GridPhoto = { id: string; takenAt: string; timeZone: string | null; alt: string; level?: Level | null };
 
 const noSubscribe = () => () => {};
 const browserTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 // The Photos view: square photos two to a row (never three), 8pt apart with 10pt corners,
-// under month headings, and nothing drawn on them. Months are worked out in the
+// under month headings, and nothing drawn on them except the small round level mark in the
+// bottom-left corner of Special-and-up photos (the one exception, rarity levels). Months are worked out in the
 // viewer's time zone, like the dates shown elsewhere (LocalDate). The server and hydration render
 // use UTC, then the browser's time zone takes over, so there's no hydration mismatch.
 export function PhotoGrid({ photos }: { photos: GridPhoto[] }) {
@@ -26,7 +29,7 @@ export function PhotoGrid({ photos }: { photos: GridPhoto[] }) {
           <ul className="grid grid-cols-2 gap-2">
             {month.items.map((photo) => (
               <li key={photo.id}>
-                <Link href={`/journal/${photo.id}`} className="block hover:opacity-90">
+                <Link href={`/journal/${photo.id}`} className="relative block hover:opacity-90">
                   <PhotoCard
                     src={`/api/photos/${photo.id}/thumb`}
                     alt={photo.alt}
@@ -34,6 +37,7 @@ export function PhotoGrid({ photos }: { photos: GridPhoto[] }) {
                     corners="sm"
                     loading="lazy"
                   />
+                  {photo.level != null && <LevelDot level={photo.level} />}
                 </Link>
               </li>
             ))}

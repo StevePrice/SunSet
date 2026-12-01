@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupByMonth, journalHref, parseJournalShow, parseJournalView, photosCount } from "./journal-view";
+import { groupByMonth, isBest, journalHref, parseJournalShow, parseJournalView, photosCount } from "./journal-view";
 
 describe("parseJournalView", () => {
   it("defaults to Stories and only accepts photos as the other view", () => {
@@ -90,5 +90,16 @@ describe("the Photos count (PRD 6.11c)", () => {
     expect(photosCount(of(15, 2))).toBe("15 sunsets · 2 sunrises");
     expect(photosCount(of(1, 1))).toBe("1 sunset · 1 sunrise");
     expect(photosCount(of(0, 3))).toBe("3 sunrises");
+  });
+});
+
+describe("Show my best", () => {
+  it("adds best=1 to the Journal link when on", () => {
+    expect(journalHref("photos", "people", true)).toBe("/journal?view=photos&show=people&best=1");
+    expect(journalHref("photos", "people", false)).toBe("/journal?view=photos&show=people");
+  });
+
+  it("is Extraordinary and Once in a Lifetime", () => {
+    expect([null, 0, 1, 2, 3].map(isBest)).toEqual([false, false, false, true, true]);
   });
 });

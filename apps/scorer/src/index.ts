@@ -3,9 +3,10 @@
 // attempt the score is marked failed so the app can offer "Try again".
 import { entries, entryScores } from "@sunset/db/schema";
 import * as schema from "@sunset/db/schema";
+import { refreshLevel } from "@sunset/db/levels";
 import { photoKey } from "@sunset/db/photos";
-import { SCORER_VERSION } from "@sunset/scoring";
-import { and, eq } from "drizzle-orm";
+import { parseCutoffs, SCORER_VERSION, skyLevel } from "@sunset/scoring";
+import { and, eq, sql } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Client } from "pg";
 import { SceneRefusedError, type ProviderName } from "./providers";
@@ -75,8 +76,19 @@ async function handle(env: Env, db: Db, message: Message<ScoringMessage>): Promi
       const people = result.details.scene.people;
       await db
         .update(entries)
-        .set({ hasPeople: people.present, peopleCount: Math.max(0, Math.min(10, people.count)) })
+        .set({
+          hasPeople: people.present,
+          peopleCount: Math.max(0, Math.min(10, people.count)),
+          photoClues: result.details.scene.photo_clues.trim().slice(0, 200) || null,
+          // Rarity levels: the sky level is set once, at the first score, and never changes
+          // (a re-score keeps it), so a sunset's level never drops.
+          ...(result.status === "done" && {
+            skyAverage: sql`COALESCE(${entries.skyAverage}, ${result.scores.composite})`,
+            skyLevel: sql`COALESCE(${entries.skyLevel}, ${skyLevel(result.scores.composite, parseCutoffs(env.LEVEL_CUTOFFS))})`,
+          }),
+        })
         .where(eq(entries.id, entryId));
+      if (result.status === "done") await refreshLevel(db, entryId);
     }
     message.ack();
   } catch (error) {

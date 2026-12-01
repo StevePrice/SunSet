@@ -45,8 +45,10 @@ export default function PrivacyPage() {
           decide who they are.
         </p>
         <p>
-          <strong>Scores:</strong> each photo&apos;s Sunset Score and what the scorer noticed about it, including whether
-          people appear in it and roughly how many. We don&apos;t recognise who anyone is.
+          <strong>Scores and levels:</strong> each photo&apos;s scores and its level (Everyday, Special, Extraordinary or
+          Once in a Lifetime), what the scorer noticed about it, including whether people appear in it and roughly how
+          many, and any sign of an occasion or special place (such as a wedding dress or a mountaintop). If your story
+          shows the sunset was a special moment, we keep a short line saying why. We don&apos;t recognise who anyone is.
         </p>
         <p>
           <strong>Friends who react:</strong> when someone reacts to a sunset you shared, we keep the first name they type,
@@ -72,7 +74,7 @@ export default function PrivacyPage() {
       <Section title="How we use it">
         <List>
           <li>To keep your Journal and show it to you.</li>
-          <li>To score your photos, and, when you ask, to help write your story.</li>
+          <li>To score your photos and give them a level, and, when you ask, to help write your story.</li>
           <li>To show a sunset to the people you send its link to.</li>
           <li>To sign you in and send account emails (sign-in links, verification, password reset).</li>
           <li>To keep the service safe, fix problems and decide what to improve.</li>
@@ -81,10 +83,13 @@ export default function PrivacyPage() {
 
       <Section title="AI">
         <p>
-          Every photo you save is sent to an AI model to give it a Sunset Score. When you use story help (questions,
-          transcripts, tidying or writing your story), your photo, recordings and words are sent to AI models too. We use
-          Anthropic&apos;s Claude and Cloudflare Workers AI. Under their terms for businesses, they don&apos;t use what we
-          send to train their models. You can turn story help off in You; typing your own story never needs it.
+          Every photo you save is sent to an AI model to score it and set its level. When you save your story or the
+          names in a photo, your story and those names are sent to an AI model to see whether the sunset was a special
+          moment, which can move it up a level. When you use story help (questions, transcripts, tidying or writing your
+          story), your photo, recordings and words are sent to AI models too. We use Anthropic&apos;s Claude and
+          Cloudflare Workers AI. Under their terms for businesses, they don&apos;t use what we send to train their models.
+          You can turn AI story help off in You; then your story isn&apos;t sent for the special-moment check either, and
+          typing your own story never needs it.
         </p>
       </Section>
 
@@ -99,7 +104,7 @@ export default function PrivacyPage() {
             <strong>DigitalOcean</strong>: hosts the database server.
           </li>
           <li>
-            <strong>Anthropic</strong>: the Claude AI models, for scores and story help.
+            <strong>Anthropic</strong>: the Claude AI models, for scores, levels and story help.
           </li>
           <li>
             <strong>PostHog</strong>: the usage events described above.

@@ -41,6 +41,18 @@ export type AnalyticsEvent =
   | "invite_shared"
   | "home_viewed"
   | "home_signup_tapped"
+  | "level_revealed"
+  | "first_level_line_shown"
+  | "special_moment_link_tapped"
+  | "special_moment_added"
+  | "special_moment_removed"
+  | "once_checked"
+  | "once_called"
+  | "once_undone"
+  | "how_levels_link_shown"
+  | "how_levels_tapped"
+  | "score_details_opened"
+  | "show_best_toggled"
   | "account_deleted"
   | "data_exported";
 

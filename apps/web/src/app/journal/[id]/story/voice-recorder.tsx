@@ -10,6 +10,7 @@
 // - VoiceStatus: "Turning your words into text…", or what went wrong with Retry and Type instead;
 // - MicNote (B3b): the bottom sheet before the browser's microphone prompt, once per person.
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { BottomSheet } from "@/components/bottom-sheet";
 import { buttonClass } from "@/components/button";
 import { noticeClass } from "@/components/styles";
 import { formatDuration, MAX_RECORDING_SECONDS, pickRecorderMime } from "@/lib/story/voice";
@@ -309,17 +310,6 @@ export function VoiceStatus({
         <button type="button" className={buttonClass("secondary")} onClick={onTypeInstead}>
           Type instead
         </button>
-      </div>
-    </div>
-  );
-}
-
-/** A bottom sheet over a dimmed screen (the microphone note and the first-use AI notice). */
-export function BottomSheet({ labelledBy, children }: { labelledBy: string; children: ReactNode }) {
-  return (
-    <div className="fixed inset-0 z-30 flex items-end bg-photo-scrim" role="dialog" aria-modal="true" aria-labelledby={labelledBy}>
-      <div className="mx-auto flex max-h-full w-full max-w-2xl flex-col gap-4 overflow-y-auto rounded-t-ss-lg bg-surface-raised px-5 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-        {children}
       </div>
     </div>
   );

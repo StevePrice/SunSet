@@ -16,6 +16,9 @@ import {
   saidSchema,
   storyPrompt,
   storySchema,
+  MOMENT_PROMPT,
+  momentInput,
+  momentSchema,
   PHOTO_TITLE_PROMPT,
   TITLE_PROMPT,
   titleInput,
@@ -151,4 +154,21 @@ export async function suggestTitle(env: AiEnv, story: string, moment: SkyMoment 
   const title = cleanTitle(output.title);
   if (!title) throw new StoryAiError("Empty title.");
   return { title, usage };
+}
+
+/**
+ * Rarity levels, step 2: whether the owner's story shows a meaningful moment, with a short reason
+ * and a few-word label for the reveal. Text only (Haiku): the photo isn't sent again.
+ */
+export async function checkMoment(env: AiEnv, input: { story: string; names: string[]; photoClues: string | null }) {
+  const { output, usage } = await ask(env, {
+    model: QUESTION_MODEL,
+    system: MOMENT_PROMPT,
+    content: [{ type: "text", text: momentInput(input) }],
+    schema: momentSchema,
+    fast: true,
+  });
+  const reason = output.reason.trim().replace(/\s+/g, " ").slice(0, 200);
+  const label = output.label.trim().replace(/[.!]+$/, "").slice(0, 80);
+  return { moment: output.moment && reason !== "", reason, label, usage };
 }

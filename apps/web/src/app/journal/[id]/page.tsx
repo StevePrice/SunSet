@@ -6,6 +6,8 @@ import { friendsStatus } from "@/lib/friends-status";
 import { getCurrentUser } from "@/lib/auth";
 import { withDrizzle } from "@/lib/db";
 import { getEntry } from "@/lib/entries";
+import { getLevel, nextOnceNumber, onceLine, showQuietLevelsLink } from "@/lib/levels";
+import { getStorySettings, storyHelpAllowed } from "@/lib/settings";
 import { namesForEntry } from "@/lib/people";
 import { reactionTotals } from "@/lib/reactions";
 import { getScore } from "@/lib/scores";
@@ -18,17 +20,18 @@ import { LocalDate } from "@/components/local-date";
 import { SunriseIcon, SunriseMark } from "@/components/sky-moment";
 import { NameLink } from "@/components/people";
 import { PhotoCard } from "@/components/photo-card";
-import { ScoreDetails, ScoreProvider, WowLine } from "@/components/score-card";
+import { ScoreProvider } from "@/components/score-card";
 import { AddedToStory } from "./added-to-story";
 import { DeleteEntryButton } from "./entry-controls";
 import { FillTitle } from "./fill-title";
+import { LevelCard, ScoreDetails } from "./level-card";
 import { HearYourVoice } from "./recording";
 import { ShareButton } from "./share-button";
 
 export const metadata = { title: "Sunset · Sunset Soul" };
 
 // Entry Detail (Phase 4e, Build Spec 3.6), top to bottom: photo, title, date ("· Sunrise" for
-// sunrises, PRD 6.11c) and place, Wow line,
+// sunrises, PRD 6.11c) and place, the level card (rarity levels),
 // story (or Add your story), "Hear it in your own voice", Edit, Share, the Afterglow row, Score
 // details, Delete. Editing the story, recordings and "What you said" are on the Edit page; the
 // link settings are in Afterglow.
@@ -39,8 +42,12 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
   const found = await withDrizzle(async (db) => {
     const entry = await getEntry(db, user.id, id);
     if (!entry) return null;
-    const [score, share, totals, clips, names, additions] = await Promise.all([
+    const [score, levels, onceNumber, quietLink, settings, share, totals, clips, names, additions] = await Promise.all([
       getScore(db, user.id, id),
+      getLevel(db, user.id, id),
+      nextOnceNumber(db, user.id, id),
+      showQuietLevelsLink(db, user.id),
+      getStorySettings(db, user.id),
       getShareForEntry(db, user.id, id),
       reactionTotals(db, user.id),
       listClips(db, user.id, id),
@@ -50,6 +57,10 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
     return {
       entry,
       score,
+      levels,
+      onceText: onceLine(onceNumber),
+      quietLink,
+      voice: storyHelpAllowed(settings),
       share,
       reactionCount: totals.get(id) ?? 0,
       clips: clips.map((c) => ({ id: c.id, durationMs: c.durationMs })),
@@ -58,7 +69,7 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
     };
   });
   if (!found) notFound();
-  const { entry, score, share, reactionCount, clips, names, additions } = found;
+  const { entry, score, levels, onceText, quietLink, voice, share, reactionCount, clips, names, additions } = found;
   const { env } = await getCloudflareContext({ async: true });
   const place = entry.placeName;
   // The "See what friends sent" row's second line (4f Build Spec 1.2). Reactions stay after Stop
@@ -78,9 +89,14 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
         height={entry.photoHeight}
         bleed
       />
-      {/* The photo and story lead; the score is a quiet detail: the Wow line under the date and the
-          Score details row near the bottom. */}
-      <ScoreProvider entryId={entry.id} initial={score ?? { status: "none" }}>
+      {/* The photo and story lead; the rarity level card sits under the date (Special and up get a
+          badge) and the numbers stay in Score details near the bottom. Keyed on the level, so a
+          change (a moment added, Undo) starts fresh and plays its reveal. */}
+      <ScoreProvider
+        key={`${levels?.level}-${levels?.moment}-${levels?.called}`}
+        entryId={entry.id}
+        initial={{ ...(score ?? { status: "none" }), levels }}
+      >
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 pt-5">
           <div className="flex flex-col gap-1">
             {entry.title ? (
@@ -122,7 +138,7 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
                 ))}
               </div>
             )}
-            <WowLine />
+            <LevelCard onceLine={onceText} voice={voice} quietLink={quietLink} />
           </div>
 
           {entry.story ? (
@@ -173,7 +189,7 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
             </span>
           </Link>
 
-          <ScoreDetails />
+          <ScoreDetails onceLine={onceText} />
           <DeleteEntryButton id={entry.id} />
         </div>
       </ScoreProvider>

@@ -33,10 +33,13 @@ export function parseJournalShow(value: string | string[] | undefined, remembere
   return isShow(remembered) ? remembered : "all";
 }
 
-/** A Journal link that keeps both choices in the URL. */
-export function journalHref(view: JournalView, show: JournalShow): string {
-  return `/journal?view=${view}&show=${show}`;
+/** A Journal link that keeps both choices in the URL, and Show my best (rarity levels) when on. */
+export function journalHref(view: JournalView, show: JournalShow, best = false): string {
+  return `/journal?view=${view}&show=${show}${best ? "&best=1" : ""}`;
 }
+
+/** Show my best: Extraordinary and Once in a Lifetime (rarity levels). */
+export const isBest = (level: number | null) => (level ?? 0) >= 2;
 
 export type MonthGroup<T> = { key: string; label: string; items: T[] };
 
