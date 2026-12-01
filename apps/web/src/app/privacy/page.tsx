@@ -63,7 +63,9 @@ export default function PrivacyPage() {
           <strong>How the app is used:</strong> events such as &ldquo;a sunset was saved&rdquo; or &ldquo;a shared sunset was
           opened&rdquo;, with yes/no facts like whether it has a story. These are linked to a random account number, not
           your name or email, and never include your photos, words, recordings or places. We use them to see which parts
-          of Sunset Soul help people, and to compare how sunsets with and without people are shared.
+          of Sunset Soul help people, and to compare how sunsets with and without people are shared. On our homepage we
+          also note the campaign name if you came from one of our links, and the website that linked to us (its name
+          only, never the page).
         </p>
       </Section>
 
@@ -131,12 +133,16 @@ export default function PrivacyPage() {
       </Section>
 
       <Section title="Cookies">
-        <p>We use a few cookies, all needed for the app to work. None are used for advertising or tracking across sites:</p>
+        <p>We use a few cookies. None are used for advertising or tracking across sites:</p>
         <List>
           <li>Your sign-in session.</li>
           <li>Whether you last viewed your Journal as cards or photos.</li>
           <li>For friends who react: who they are on this device, so they keep their name and reactions.</li>
-          <li>For a day after tapping &ldquo;Start your own sunset Journal&rdquo; on a shared sunset, or opening an invite from a friend: that you came from one.</li>
+          <li>For a day after tapping &ldquo;Start your own sunset Journal&rdquo; on a shared sunset, opening an invite from a friend, or tapping &ldquo;Start your own Journal&rdquo; on our homepage: that you came from one.</li>
+          <li>
+            On our homepage: a random number, so we can count how many different people visit (and, if you sign up,
+            that you came from the homepage); and for a day, the name of the campaign if you came from one of our links.
+          </li>
         </List>
       </Section>
 

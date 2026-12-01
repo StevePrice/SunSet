@@ -10,7 +10,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 
 const srcDir = new URL("../apps/web/src/", import.meta.url).pathname;
-const exempt = (file) => /\.generated\.ts$/.test(file);
+const exempt = (file) => /\.generated\.(ts|css)$/.test(file);
 
 const palette =
   "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black|white";

@@ -36,7 +36,9 @@ script.
 
 | Event | Id | Properties |
 |---|---|---|
-| `signed_up` | user | `from_share` (came from "Start your own Journal" in the last day) |
+| `signed_up` | user | `from_share` (came from "Start your own sunset Journal" on a share page in the last day), `from_invite` (opened an invite link), `from_home` (tapped Start your own Journal on the homepage), `utm_source`, `utm_medium`, `utm_campaign` (from a homepage campaign link in the last day, or null). If they visited the homepage, the visit is linked to the account first (`$identify`), so funnels from `home_viewed` work |
+| `home_viewed` | homepage visitor id (`home-…`, a random id in a cookie) | `utm_source`, `utm_medium`, `utm_campaign` (from the link, or null), `referrer_host` (the linking site's host only). Sent by the page once it has loaded; not for signed-in people (they go to their Journal) or bots |
+| `home_signup_tapped` | as above | `from` (`hero` or `closing`), the UTM values from the campaign cookie |
 | `entry_saved` | user | `entry_id`, `has_location` |
 | `story_saved` | user | `entry_id`, `has_people`, `people_count`, `has_story`, `has_voice`, `first_story`, `words` (a range) |
 | `story_polished` | user | `entry_id`, `style` |
@@ -53,11 +55,24 @@ script.
 | `set_reaction_received` | friend's visitor id | `set_id`, `kind` (`wish` is shown as "I was there!": a set is always for the named person) |
 | `set_note_received` | friend's visitor id | `set_id` |
 | `share_signup_tapped` from a set | friend's visitor id, or anonymous | `set_id`, `set: true`, `personal: true` |
+| `sky_moment_set` | user | `entry_id`, `sky_moment` (`sunset` or `sunrise`), `source` (`time`, `person` or `default`). On every save (6.11) |
+| `sky_moment_changed` | user | `entry_id`, `sky_moment`. When the switch is changed on Edit |
+| `invite_card_shown` | user | none. The first time the one-time invite card shows on From your friends (6.12d) |
+| `invite_card_dismissed` | user | none |
+| `invite_shared` | user | `where` (`you_screen` or `card`). After the share menu sends it, or the invite is copied |
 | `data_exported` | user | `sunsets` |
 | `account_deleted` | user | none |
 
 `has_people` is null until the scorer (v2.1+) has looked at the photo; it normally has by the time a
 story is saved or a sunset shared.
+
+## Homepage funnel (Homepage Build Spec 5)
+
+Campaign links look like `https://www.sunsetsoul.app/?utm_source=text&utm_campaign=beta-wave-1`.
+The homepage keeps the UTM values in a cookie for a day (`ss_utm`), so they go with
+`home_signup_tapped` and `signed_up` too. In PostHog: a funnel `home_viewed` →
+`home_signup_tapped` → `signed_up` (where `from_home = true`), broken down by `utm_campaign`.
+Unique visitors: `home_viewed` counted by unique users.
 
 ## The PRD's metrics, as PostHog insights
 
