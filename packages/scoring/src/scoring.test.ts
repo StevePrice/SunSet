@@ -85,6 +85,7 @@ describe("Wow Factor", () => {
       setting: { type: "trees", score: 6, reason: "" },
       phenomena: [],
       wow: { drivers: ["unique", "drama_contrast"], score, reason: "Living trees among burned ones." },
+      photo_clues: "",
     });
     expect(scoreEntry(metrics, scene(8)).wow).toBe(8);
     expect(scoreEntry(metrics, scene(14)).wow).toBe(10);
@@ -107,6 +108,7 @@ describe("scene validation", () => {
     setting: { type: "ocean", score: 7, reason: "The sea horizon frames it." },
     phenomena: [{ kind: "reflection", confidence: "clear", striking: false, description: "on wet sand" }],
     wow: { drivers: ["rare"], score: 6, reason: "The reflection doubles the colour." },
+    photo_clues: "a wedding dress",
   };
 
   it("accepts a well-formed report and rejects a malformed one", () => {
@@ -114,6 +116,11 @@ describe("scene validation", () => {
     expect(parseScene({ ...valid, setting: { ...valid.setting, type: "desert" } })).toBeNull();
     expect(parseScene({ ...valid, wow: { ...valid.wow, drivers: ["colour"] } })).toBeNull();
     expect(parseScene("not json")).toBeNull();
+  });
+
+  it("accepts a report without photo clues (rarity levels), as an empty string", () => {
+    const { photo_clues: _clues, ...withoutClues } = valid;
+    expect(parseScene(withoutClues)?.photo_clues).toBe("");
   });
 
   it("requires the people check (Phase 4f), and never anything that identifies people", () => {

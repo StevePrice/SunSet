@@ -4,7 +4,8 @@
   "type": "module",
   "exports": {
     "./schema": "./src/schema.ts",
-    "./photos": "./src/photos.ts"
+    "./photos": "./src/photos.ts",
+    "./levels": "./src/levels.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -40,6 +40,11 @@ export const sceneSchema = z.object({
     score: z.number().int().describe("1 to 10, the reaction a typical person would have, using the Wow anchors."),
     reason: z.string().describe("About 15 words or fewer: what makes the photo striking, or what it is."),
   }),
+  // Rarity levels (PRD step 1): signs of an occasion or a special place, saved with the entry for
+  // the moment check when the story is saved. Never used in the four scores.
+  photo_clues: z
+    .string()
+    .describe("A few words naming any visible sign of an occasion or special place, or an empty string."),
 });
 
 export type SceneReport = z.infer<typeof sceneSchema>;
@@ -89,6 +94,8 @@ wow — the gut reaction a typical person would have on first seeing this photo.
 - People in the photo: never judge anyone's appearance, and a dark or backlit face never lowers a score. A silhouetted figure can add drama (drama_contrast, or unique for a lone figure), but having people in the photo doesn't raise the score by itself. A plain selfie with an ordinary sky scores like an ordinary sky.
 - reason: about 15 words or fewer, describing only what's visible, e.g. "Living trees standing among burned ones, glowing against the last light." Never identify people. Name a landmark only when it's clearly recognisable.
 
+photo_clues — a few words naming any visible sign of an occasion or a special place: a wedding dress, birthday hats or a cake, a graduation gown, balloons, a summit marker or a view from a mountaintop. An empty string when there's none, which is most photos. People alone are not a clue. Never identify anyone or describe how they look. This never changes any score.
+
 Keep the setting reason to one friendly sentence addressed to the photographer.`;
 
 /** Sunrise or Sunset (MVP PRD 6.11a), worked out by the app from the photo's time and place. */
@@ -106,6 +113,8 @@ export function sceneUserText(moment: SkyMoment = "sunset"): string {
 
 /** Validates a provider's raw JSON. Returns null if it doesn't match. */
 export function parseScene(raw: unknown): SceneReport | null {
-  const result = sceneSchema.safeParse(raw);
+  // A report without photo_clues (a model that left it out) is still a valid score.
+  const withClues = raw && typeof raw === "object" && !("photo_clues" in raw) ? { ...raw, photo_clues: "" } : raw;
+  const result = sceneSchema.safeParse(withClues);
   return result.success ? result.data : null;
 }

@@ -1,6 +1,6 @@
 // The only module that reads or writes Journal entries. Every function takes the signed-in
 // user's ID and scopes its query to it, so one user can never see or change another's entries.
-import { SCORER_VERSION } from "@sunset/scoring";
+import { isLevel, SCORER_VERSION, type Level } from "@sunset/scoring";
 import { and, desc, eq } from "drizzle-orm";
 import { entries, entryScores } from "@/db/schema";
 import type { Db } from "@/lib/db";
@@ -97,9 +97,9 @@ export async function createEntry(
   return toEntry(row);
 }
 
-export async function listEntries(db: Db, userId: string): Promise<(Entry & { displayScore: number | null })[]> {
+export async function listEntries(db: Db, userId: string): Promise<(Entry & { displayScore: number | null; level: Level | null })[]> {
   const rows = await db
-    .select({ ...columns, displayScore: entryScores.displayScore })
+    .select({ ...columns, displayScore: entryScores.displayScore, level: entries.level })
     .from(entries)
     .leftJoin(
       entryScores,
@@ -107,7 +107,7 @@ export async function listEntries(db: Db, userId: string): Promise<(Entry & { di
     )
     .where(eq(entries.userId, userId))
     .orderBy(desc(entries.takenAt), desc(entries.createdAt));
-  return rows.map(({ displayScore, ...row }) => ({ ...toEntry(row), displayScore }));
+  return rows.map(({ displayScore, level, ...row }) => ({ ...toEntry(row), displayScore, level: isLevel(level) ? level : null }));
 }
 
 export async function getEntry(db: Db, userId: string, id: string): Promise<Entry | null> {

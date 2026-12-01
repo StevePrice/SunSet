@@ -11,7 +11,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { withDrizzle } from "@/lib/db";
 import { getEntry, photoKey, setSkyMoment, updateEntry } from "@/lib/entries";
 import { isSkyMoment } from "@/lib/sky-moment";
-import { parseNames, setEntryNames } from "@/lib/people";
+import { runMomentCheck } from "@/lib/levels";
+import { namesForEntry, parseNames, setEntryNames } from "@/lib/people";
 import { parseStory } from "@/lib/entry-input";
 import { getScore } from "@/lib/scores";
 import { AI_OFF_MESSAGE, getStorySettings, markAiNoticeSeen, setAiStoryHelp } from "@/lib/settings";
@@ -233,7 +234,14 @@ export async function saveStoryTextAction(
     });
     // Names only when "Who's in this one?" was on screen; otherwise they're left as they are.
     const names = input.names === undefined ? null : parseNames(input.names);
+    const namesBefore = names ? await namesForEntry(db, user.id, entryId) : null;
     if (updated && names) await setEntryNames(db, user.id, entryId, names);
+    // Rarity levels, step 2: the moment check, when the owner's own story or names changed.
+    const key = (list: string[]) => list.map((n) => n.toLowerCase()).sort().join("\n");
+    const namesChanged = names !== null && namesBefore !== null && key(names) !== key(namesBefore);
+    if (updated && story.value && (story.value !== entry.story || namesChanged)) {
+      await runMomentCheck(db, await aiEnv(), user.id, entryId);
+    }
     if (updated && names?.length) await track("names_added", user.id, { entry_id: entryId, names: names.length });
     // The Sunset | Sunrise switch in Edit (PRD 6.11b): the person's choice wins from now on.
     if (updated && isSkyMoment(input.skyMoment) && input.skyMoment !== entry.skyMoment) {

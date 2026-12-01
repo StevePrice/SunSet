@@ -3,7 +3,7 @@ import { listUsers, requireAdmin } from "@/lib/admin";
 import { listActivity, type ActivityRow } from "@/lib/admin-log";
 import { withDrizzle } from "@/lib/db";
 import { LocalDate } from "@/components/local-date";
-import { FillTitlesButton } from "./fill-titles-button";
+import { CheckMomentsButton, FillTitlesButton } from "./fill-titles-button";
 import { RescoreButton } from "./rescore-button";
 import { UserActions } from "./user-actions";
 
@@ -34,6 +34,8 @@ function describe(row: ActivityRow): string {
       return `queued ${Number(d.queued ?? 0)} sunsets for scoring`;
     case "fill_titles":
       return `suggested titles for ${Number(d.filled ?? 0)} of ${Number(d.tried ?? 0)} untitled sunsets`;
+    case "check_moments":
+      return `checked ${Number(d.tried ?? 0)} old stories for a moment (${Number(d.lifted ?? 0)} moved up)`;
     default:
       return row.action;
   }
@@ -55,6 +57,7 @@ export default async function AdminUsersPage() {
         </h1>
         <div className="flex flex-wrap gap-3">
           <FillTitlesButton />
+          <CheckMomentsButton />
           <RescoreButton />
         </div>
       </header>

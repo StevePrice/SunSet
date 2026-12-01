@@ -4,6 +4,7 @@ import type { Addition } from "@/lib/additions";
 import type { Entry } from "@/lib/entries";
 import type { Afterglow } from "@/lib/reactions";
 import type { EntryScore } from "@/lib/scores";
+import { LEVEL_NAMES, type Level } from "@sunset/scoring";
 import { REACTION_KINDS, REACTION_LABELS, reactionLabel, type ReactionKind } from "@/lib/reaction-input";
 import type { listSetsForExport } from "@/lib/share-sets";
 
@@ -12,7 +13,7 @@ const isReactionKind = (k: string): k is ReactionKind => (REACTION_KINDS as read
 export type ExportClip = { id: string; r2Key: string; contentType: string; durationMs: number; transcript: string | null };
 
 export type ExportSunset = {
-  entry: Entry;
+  entry: Entry & { level?: Level | null };
   score: EntryScore | null;
   afterglow: Afterglow | null;
   clips: ExportClip[];
@@ -65,6 +66,8 @@ export function exportSunset(sunset: ExportSunset) {
     originalWords,
     photo,
     recordings: recordings.map(({ clip, path }) => ({ file: path, seconds: Math.round(clip.durationMs / 1000), transcript: clip.transcript })),
+    // Rarity levels: "Special", "Extraordinary", "Once in a Lifetime", or "Everyday".
+    level: entry.level == null ? null : LEVEL_NAMES[entry.level],
     score:
       score?.status === "done"
         ? { outOf100: score.displayScore, palette: score.palette, reach: score.reach, setting: score.setting, wowFactor: score.wow, wowReason: score.wowReason }
@@ -96,7 +99,7 @@ export const EXPORT_README = `Your sunsets from Sunset Soul
 
 photos/      every photo, named by the date it was taken and its title
 recordings/  your voice recordings, where you told a story out loud
-journal.json every sunset's title, date, place, who was there, story, your original words, its score and what
+journal.json every sunset's title, date, place, who was there, story, your original words, its level and score, and what
              friends sent (reactions, notes and what they added to the story), linked to its photo and recordings by file name,
              and the sunsets you sent someone together as one link, with their replies
 
