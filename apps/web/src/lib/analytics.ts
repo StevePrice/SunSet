@@ -1,16 +1,18 @@
 // Product analytics (Phase 7a): the PRD's success metrics, sent to PostHog from the server.
 //
-// What goes out: an event name, an opaque id (the user's id, a reacting friend's visitor id, or a
-// random id for an anonymous view) and yes/no facts or counts. Never a name, email, story, title,
-// place, location or photo. No script runs in the browser and no cookie is set for analytics.
-// Without POSTHOG_KEY nothing is sent (local development, CI, tests).
+// What goes out: an event name, an opaque id (the user's id, a reacting friend's visitor id, a
+// homepage visitor's random id, or a random id for an anonymous view) and yes/no facts or counts,
+// plus, from the homepage, the campaign a link came from (utm_*) and the linking site's host. Never a
+// name, email, story, title, place, location or photo. No script runs in the browser. The only
+// cookies set for analytics are on the homepage (lib/home-tracking.ts): a random visitor id and,
+// for a day, the campaign. Without POSTHOG_KEY nothing is sent (local development, CI, tests).
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { count, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { entries, entryPeople, shares, storyClips } from "@/db/schema";
 import type { Db } from "@/lib/db";
 
-/** Set by /s/[id]/join ("share") and /invite ("invite") so sign-up can tell where it came from. Holds only that word. */
+/** Set by /s/[id]/join ("share"), /invite ("invite") and /join ("home") so sign-up can tell where it came from. Holds only that word. */
 export const REF_COOKIE = "ss_ref";
 
 export const DEFAULT_POSTHOG_HOST = "https://us.i.posthog.com";
@@ -37,6 +39,8 @@ export type AnalyticsEvent =
   | "invite_card_shown"
   | "invite_card_dismissed"
   | "invite_shared"
+  | "home_viewed"
+  | "home_signup_tapped"
   | "account_deleted"
   | "data_exported";
 
@@ -47,7 +51,7 @@ type PostHogEnv = { POSTHOG_KEY?: string; POSTHOG_HOST?: string };
 /** The request PostHog's capture endpoint expects, or null when analytics are off. */
 export function captureRequest(
   env: PostHogEnv,
-  event: AnalyticsEvent,
+  event: AnalyticsEvent | "$identify",
   distinctId: string,
   properties: Properties = {},
   now = new Date(),
@@ -82,6 +86,10 @@ export function anonymous(properties: Properties = {}): { distinctId: string; pr
  * logged and dropped.
  */
 export async function track(event: AnalyticsEvent, distinctId: string, properties: Properties = {}): Promise<void> {
+  await send(event, distinctId, properties);
+}
+
+async function send(event: AnalyticsEvent | "$identify", distinctId: string, properties: Properties): Promise<void> {
   try {
     // The smoke tests run in headless Chrome against staging; they aren't people.
     if (/HeadlessChrome/.test((await headers()).get("user-agent") ?? "")) return;
@@ -98,6 +106,14 @@ export async function track(event: AnalyticsEvent, distinctId: string, propertie
   } catch (error) {
     console.error(`Analytics ${event} failed:`, error);
   }
+}
+
+/**
+ * Links a homepage visitor's earlier events to their new account, so PostHog's funnel can follow
+ * home_viewed → home_signup_tapped → signed_up (PostHog's $identify with $anon_distinct_id).
+ */
+export async function linkVisitor(userId: string, anonDistinctId: string): Promise<void> {
+  await send("$identify", userId, { $anon_distinct_id: anonDistinctId });
 }
 
 /** Facts about an entry that metrics are split by (PRD 3: photos with people vs. without). */

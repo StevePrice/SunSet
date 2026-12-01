@@ -2,6 +2,9 @@
 /* The Sunset Soul design tokens: the --ss-* variables for dark (the default) and light mode, and
    the .ss-* type styles. Change colours there (or in design-tokens.json and regenerate), not here. */
 @import "../../../../design-system/web/tokens.css";
+/* .ss-theme-dark and .ss-theme-light: one part of a page in one theme whatever the phone's setting
+   (the homepage). Generated from the same design-tokens.json. */
+@import "./theme-scopes.generated.css";
 
 /* Only role-based colours exist: Tailwind's default palette (zinc, orange, white, ...) is removed,
    so a default palette class does nothing. `npm run lint` also rejects raw colours. */
@@ -92,6 +95,15 @@ h3 {
    line, so the fixed bar never covers them. 4rem tabs plus the phone's safe area. */
 body:has([data-bottom-bar]) {
   padding-bottom: calc(4rem + 1px + env(safe-area-inset-bottom));
+}
+
+/* The homepage (app/page.tsx) is always dark and has its own footer: the page behind it stays
+   navy in light mode, and the usual copyright line is left out. */
+body:has([data-homepage]) {
+  background: var(--ss-brand-twilight-navy);
+}
+body:has([data-homepage]) > [data-copyright-footer] {
+  display: none;
 }
 
 /* Reaction icon animations (components/reaction-icons.tsx), played once on the reaction just

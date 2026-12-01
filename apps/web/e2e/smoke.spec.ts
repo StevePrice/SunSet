@@ -290,6 +290,22 @@ test("send someone all your sunsets together as one link, and they reply once fo
   await friend.close();
 });
 
+test("the homepage shows what Sunset Soul is, Start your own Journal opens sign-up, and signed-in people go to their Journal", core, async ({ page, context }) => {
+  await page.goto("/?utm_source=smoke&utm_campaign=smoke-test");
+  await expect(page.getByRole("heading", { level: 1, name: "Keep your sunsets and the stories behind them." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Three simple steps. A memory to keep." })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Feedback" })).toBeVisible();
+  // The visit sets the campaign cookie for a day (sent with home_signup_tapped and signed_up).
+  await expect.poll(async () => (await context.cookies()).some((c) => c.name === "ss_utm")).toBe(true);
+  await page.getByRole("link", { name: "Start your own Journal" }).first().click();
+  await expect(page).toHaveURL(/\/sign-in\?mode=sign-up$/);
+  expect((await context.cookies()).find((c) => c.name === "ss_ref")?.value).toBe("home");
+
+  await context.addCookies(session);
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/journal$/);
+});
+
 test("the web app manifest is public, so phones can install it (Phase 7a)", core, async ({ request }) => {
   const response = await request.get("/manifest.webmanifest");
   expect(response.status()).toBe(200);

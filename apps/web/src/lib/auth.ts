@@ -10,8 +10,17 @@ import { headers } from "next/headers";
 import { connection } from "next/server";
 import { Client } from "pg";
 import * as schema from "@/db/schema";
-import { REF_COOKIE, track } from "@/lib/analytics";
+import { linkVisitor, REF_COOKIE, track } from "@/lib/analytics";
 import { existingAccountEmail, MAGIC_LINK_MINUTES, magicLinkEmail, resetPasswordEmail, sendEmail, verifyEmailEmail } from "@/lib/email";
+import {
+  cookieFromHeader,
+  HOME_VISITOR_COOKIE,
+  homeDistinctIdFor,
+  parseHomeVisitorId,
+  parseUtmCookie,
+  UTM_COOKIE,
+  utmProperties,
+} from "@/lib/home-tracking";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { onSessionStart, parseAdminEmails } from "@/lib/user-admin";
 
@@ -51,11 +60,18 @@ export function createAuth(env: CloudflareEnv, client: Client, runInBackground: 
         create: {
           // "from_share": they came from a friend's share page ("Start your own sunset Journal").
           // "from_invite": they came from an invite a user sent (PRD 6.12d).
+          // "from_home": they tapped Start your own Journal on the homepage (Homepage Build Spec 5),
+          // with the campaign their link came from; their homepage visit is linked to the account.
           after: async (user, context) => {
-            const cookies = (context?.request?.headers.get("cookie") ?? "").split(/;\s*/);
+            const cookie = context?.request?.headers.get("cookie");
+            const ref = cookieFromHeader(cookie, REF_COOKIE);
+            const homeVisitor = parseHomeVisitorId(cookieFromHeader(cookie, HOME_VISITOR_COOKIE));
+            if (homeVisitor) await linkVisitor(user.id, homeDistinctIdFor(homeVisitor));
             await track("signed_up", user.id, {
-              from_share: cookies.includes(`${REF_COOKIE}=share`),
-              from_invite: cookies.includes(`${REF_COOKIE}=invite`),
+              from_share: ref === "share",
+              from_invite: ref === "invite",
+              from_home: ref === "home",
+              ...utmProperties(parseUtmCookie(cookieFromHeader(cookie, UTM_COOKIE))),
             });
           },
         },
