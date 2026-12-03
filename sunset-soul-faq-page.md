@@ -1,9 +1,9 @@
 # Sunset Soul: FAQ Page (copy draft)
-**Status:** Final, ready for Steve (one item marked [Steve] to confirm) · **Date:** December 2, 2026 · **Written by:** Claude, with Louise
+**Status:** Final (AI training confirmed by Steve, December 2) · **Date:** December 2, 2026 · **Written by:** Claude, with Louise
 **Page address:** `sunsetsoulstories.com/faq` (served at `www.sunsetsoulstories.com/faq`) (About Sunset Soul at `#about`, the questions at `#questions`)
 **How it gets built:** see `sunset-soul-build-spec-seo-aeo.md`, section 6. **Designs:** https://claude.ai/artifact/C31m53SBzi3KuF7RWCQ9CW (pictures in `design/screens/faq/`)
 
-**Before publishing:** Steve confirms the item marked [Steve] (AI training, under "Does Sunset Soul use AI?"). Everything else comes from decisions already in the PRD and the homepage spec, plus Louise's answers on November 30 and December 1 (price after beta not decided yet, so the line stays as it is; web address sunsetsoulstories.com and contact address hello@sunsetsoulstories.com, December 2; the About section and its photo from Louise, December 1). If anything here no longer matches the app, the app wins and this page gets updated.
+**Before publishing:** nothing left to confirm. The wording comes from decisions already in the PRD and the homepage spec, plus Louise's answers on November 30 and December 1 (price after beta not decided yet, so the line stays as it is; web address sunsetsoulstories.com and contact address hello@sunsetsoulstories.com, December 2; the About section and its photo from Louise, December 1). If anything here no longer matches the app, the app wins and this page gets updated.
 
 **One page, two parts (decided November 30, updated December 1):** this is the only new public page. It **starts with About Sunset Soul** (Louise and Steve's story and photo), then the questions. There's no separate How it works page (the homepage's three steps and the FAQ already cover it). The About section can become its own page later if there's more to say.
 
@@ -111,7 +111,7 @@ Yes. You can tell your story out loud, and Sunset Soul writes it down for you. I
 #### Does Sunset Soul use AI?
 Yes, Sunset Soul uses AI in a few helpful ways. It suggests a title for each sunset (which you can change), writes down the story you tell out loud, offers story ideas when you ask, and can help polish your words if you want it to. The AI services Sunset Soul uses, Anthropic's Claude and Cloudflare, don't use your photos, stories or recordings to train their AI models. Sunset Soul never recognizes faces or identifies the people in your photos.
 
-*[Steve: before this goes live, confirm (1) the AI services are still Anthropic's Claude (scoring, titles, story help) and Cloudflare Workers AI (Whisper transcription), and (2) no opt-in program that shares data for training is turned on in either account. Both companies' business terms say they don't train on customer content (Anthropic Commercial Terms, section B; Cloudflare Workers AI privacy page). If the services change, update this sentence.]*
+*(Confirmed by Steve, December 2: the AI services don't train on people's photos, stories or recordings. If the AI services change, check this sentence again.)*
 
 ### Sharing with family and friends
 

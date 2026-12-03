@@ -1,5 +1,5 @@
 # Sunset Soul: Build Spec, Search and AI Answer Readiness (SEO and AEO)
-**Status:** Part 1 merged (pull request #59) · **Part 2 ready for Steve** (confirm the one FAQ item marked [Steve] in review) · **Date:** December 2, 2026 · **Decided by:** Louise (product), written with Claude
+**Status:** Part 1 merged (pull request #59) · **Part 2 ready for Steve** (FAQ copy final; AI training confirmed December 2) · **Date:** December 2, 2026 · **Decided by:** Louise (product), written with Claude
 **For:** Steve, or Claude Code working in this repo
 **Phase number:** Part 1 is a small release with or right after the homepage. Part 2 gets its own number in `app-strategy-phases.md` when it's ready.
 **Companion docs:** Part 1 build spec (`sunset-soul-build-spec-private-pages-out-of-search.md`) · Homepage build spec (`sunset-soul-build-spec-homepage.md`) · FAQ page copy (`sunset-soul-faq-page.md`) · PRD 6.13 Public pages (`sunset-soul-prd.md`)
@@ -93,7 +93,7 @@ Check both pages with Google's **Rich Results Test** and the **Schema Markup Val
 
 ## 6. The FAQ page (`/faq`)
 - **Look:** follow the designs (link at the top of this spec). The homepage's style: always dark, the same header (logo, Sign in) and footer, design system tokens, Fraunces headings, Atkinson Hyperlegible text at 18px or larger, nothing under 15px, everything tappable at least 48px tall. Server-rendered, signed-in or not (don't redirect signed-in people away from it, unlike `/`). Set `robots: { index: true, follow: true }` (section 1). If a picture and this spec disagree, follow this spec and ask Louise.
-- **Copy:** `sunset-soul-faq-page.md`, word for word. Before it goes live, Steve confirms the [Steve] item (AI training). Notes in *italics* in that doc are for the team and don't go on the page.
+- **Copy:** `sunset-soul-faq-page.md`, word for word. Notes in *italics* in that doc are for the team and don't go on the page.
 - **Order:** the **About Sunset Soul** section first (anchor `#about`), then **Questions about Sunset Soul** (anchor `#questions`) with its intro line and a short **Jump to** list, then the questions, one **Start your own Journal** button (`/join?from=faq`), then the footer.
 - **Jump to:** a short list of links to the five groups (The basics · Getting started · Telling your story · Sharing with family and friends · Privacy and safety), under the questions' intro line. It saves scrolling on phones, where the page is long. Plain text links with anchors (`#basics`, `#getting-started`, `#your-story`, `#sharing`, `#privacy`), at least 48px tall each.
 - **Headings:** one H1, **About Sunset Soul**; an H2 **Questions about Sunset Soul**; an H2 for each group of questions; an H3 for each question. Keep the order.
@@ -165,7 +165,7 @@ Free tools that show which searches find the site and flag any problems. **Steve
 
 ## Before Part 2 ships
 1. **Steve:** finish the address switch to www.sunsetsoulstories.com first. The contact email is hello@sunsetsoulstories.com, forwarded to Louise's inbox with Cloudflare Email Routing on sunsetsoulstories.com. Keep hello@sunsetsoul.app forwarding there too, so older messages and links still reach her.
-2. **Steve:** confirm the AI training sentence in the FAQ (the [Steve] item in `sunset-soul-faq-page.md`).
+2. ~~**Steve:** confirm the AI training sentence in the FAQ.~~ Done, December 2.
 3. **Louise (optional):** any social accounts to list in the `Organization` markup (none is fine).
 
 Settled: price after beta isn't decided, so the FAQ says only "free during beta"; the address is www.sunsetsoulstories.com and the contact address hello@sunsetsoulstories.com (December 2); one new page (the FAQ, starting with an About section) instead of three; the About section and photo from Louise, first names only (December 1); FAQ links on the homepage, Sign in and You screens, not the Share Page (December 1).
