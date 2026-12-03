@@ -49,7 +49,7 @@ if (wroteVars) {
   );
 }
 
-// wrangler.e2e.jsonc has no staging route (wrangler dev would present staging.sunsetsoul.app to the
+// wrangler.e2e.jsonc has no staging route (wrangler dev would present a production host to the
 // app, which Better Auth rejects as an origin) and no Workers AI binding (it needs a Cloudflare login).
 const args = ["opennextjs-cloudflare", "preview", "-c", "wrangler.e2e.jsonc", "--", "--port", "8787"];
 const child = spawn("npx", args, { stdio: ["ignore", "pipe", "pipe"] });
