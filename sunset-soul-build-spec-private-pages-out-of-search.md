@@ -4,6 +4,8 @@
 **Phase number:** a small release. Please give it a number in `app-strategy-phases.md`. Ship it **with the homepage release, or right after it.**
 **Part of:** Louise's search and AI answer (SEO and AEO) plan. This is Part 1. Part 2 (FAQ, How it works and About pages, sitemap, structured data and the rest) will come as its own spec later.
 
+> **Address update, December 2, 2026:** the site moved from sunsetsoul.app to **www.sunsetsoulstories.com** (old addresses redirect). Wherever this spec says `sunsetsoul.app`, read `www.sunsetsoulstories.com`.
+
 ## Deadline
 **Before beta testers start sharing sunsets.** Once a Share Page link is posted anywhere public (a Facebook post, a forum, a group chat that's indexed), search engines can find it. It's much easier to keep a page out of Google than to get it removed later.
 
