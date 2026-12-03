@@ -3,6 +3,7 @@
 **For:** Steve, or Claude Code working in this repo
 **Phase number:** Part 1 is a small release with or right after the homepage. Part 2 gets its own number in `app-strategy-phases.md` when it's ready.
 **Companion docs:** Part 1 build spec (`sunset-soul-build-spec-private-pages-out-of-search.md`) · Homepage build spec (`sunset-soul-build-spec-homepage.md`) · FAQ page copy (`sunset-soul-faq-page.md`) · PRD 6.13 Public pages (`sunset-soul-prd.md`)
+**Address:** the site moved to **www.sunsetsoulstories.com** on December 2, 2026 (from sunsetsoul.app). Do the address switch (Louise's checklist email, December 2) **before** building Part 2, so the sitemap, page addresses and structured data start on the final address.
 **Designs:** FAQ page, phone and desktop, plus the new FAQ links: https://claude.ai/artifact/C31m53SBzi3KuF7RWCQ9CW
 **Pictures in this repo:** [`design/screens/faq/`](design/screens/faq/). If a picture and this spec disagree, follow this spec and ask Louise.
 
@@ -15,7 +16,7 @@ Two kinds of tools send people to websites now:
 - **Search engines** (Google, Bing) list pages in their results. This is **SEO**, search engine optimization.
 - **AI answer tools** (ChatGPT, Perplexity, Google's AI answers, Claude) read pages and quote them in their answers. This is **AEO**, answer engine optimization. ChatGPT's web search draws on Bing, so Bing matters as much as Google.
 
-Both can only use pages they're allowed to read, that load as plain text, and that answer a question clearly. Today `sunsetsoul.app` has one public page with very little text on it. This spec does three things:
+Both can only use pages they're allowed to read, that load as plain text, and that answer a question clearly. Today `sunsetsoulstories.com` has one public page with very little text on it. This spec does three things:
 1. **Keeps private things out of search** (Share Pages, Journal, sign-in).
 2. **Adds the technical basics** so search engines and AI tools can read the public pages correctly.
 3. **Adds one public page with real text to find: the FAQ, which starts with an About Sunset Soul section,** and links to it from the homepage, the Sign in screen and the You screen.
@@ -56,7 +57,7 @@ The full table is in the Part 1 spec. Part 2 adds one page to the "Yes" list:
 
 ## 2. robots.txt: add the sitemap line
 Part 1 creates `apps/web/src/app/robots.ts` with all the crawler rules (section 3 of the Part 1 spec). Part 2 changes only one thing:
-- Add the line `Sitemap: https://sunsetsoul.app/sitemap.xml`.
+- Add the line `Sitemap: https://www.sunsetsoulstories.com/sitemap.xml`.
 
 Keep everything else as Part 1 set it, including `Disallow: /s/` for AI crawlers.
 
@@ -64,9 +65,9 @@ Keep everything else as Part 1 set it, including `Disallow: /s/` for AI crawlers
 Create `apps/web/src/app/sitemap.ts`. List only the "Yes" pages from section 1: `/`, `/faq`, `/privacy`, `/terms`. Set `lastModified` to when each page's text last changed (not today's date on every build). Never list Share Pages.
 
 ## 4. Titles, descriptions and addresses for each public page
-- Set `metadataBase: new URL("https://sunsetsoul.app")` in the root layout.
-- Each public page gets its own title, description and **canonical address** (`alternates: { canonical: "/faq" }`), so Google treats `sunsetsoul.app/?utm_source=text` and `sunsetsoul.app/` as the same page. This matters because Louise's beta links carry UTM tags.
-- Use `https://sunsetsoul.app` (no `www`) everywhere. If `www.sunsetsoul.app` loads, make it redirect there permanently (301) in one hop.
+- Set `metadataBase: new URL("https://www.sunsetsoulstories.com")` in the root layout.
+- Each public page gets its own title, description and **canonical address** (`alternates: { canonical: "/faq" }`), so Google treats `www.sunsetsoulstories.com/?utm_source=text` and `www.sunsetsoulstories.com/` as the same page. This matters because Louise's beta links carry UTM tags.
+- Use `https://www.sunsetsoulstories.com` (with `www`) as the one main address in everything machines read: canonical addresses, the sitemap, structured data, Open Graph. `sunsetsoulstories.com` and every old `sunsetsoul.app` address redirect to it permanently (301) in one hop (part of the address switch). In words people read (the FAQ, emails, posts), write just `sunsetsoulstories.com`.
 - The FAQ also gets Open Graph and Twitter card tags (copy the homepage pattern; the homepage image can be reused).
 
 | Page | Title | Description |
@@ -79,7 +80,7 @@ Hidden JSON-LD blocks (`<script type="application/ld+json">`) that tell search e
 
 | Page | Types | What goes in it |
 |---|---|---|
-| `/` | `Organization` | name "Sunset Soul", url, logo (`/logo.png`, square, at least 512 × 512), `email: "hello@sunsetsoul.app"`, `founder`: two `Person` entries, "Louise" (product management) and "Steve" (data science), first names only, matching the About section; `sameAs` for any social accounts Louise sets up (leave empty for now) |
+| `/` | `Organization` | name "Sunset Soul", url, logo (`/logo.png`, square, at least 512 × 512), `email: "hello@sunsetsoulstories.com"`, `founder`: two `Person` entries, "Louise" (product management) and "Steve" (data science), first names only, matching the About section; `sameAs` for any social accounts Louise sets up (leave empty for now) |
 | `/` | `WebSite` | name, url |
 | `/` | `WebApplication` | name, url, description (homepage description), `applicationCategory: "LifestyleApplication"`, `operatingSystem: "Any web browser"`, `offers: { price: "0", priceCurrency: "USD" }` |
 | `/faq` | `FAQPage` | every question and answer from the FAQ, word for word as shown on the page (not the italic team notes, and not the About section, which isn't a question) |
@@ -129,7 +130,7 @@ Footers are easy to miss, so the FAQ is also linked where people's questions com
 
 ## 9. Search Console and Bing Webmaster Tools (one-time setup)
 Free tools that show which searches find the site and flag any problems. **Steve adds a DNS record; Louise owns the accounts.** If the Part 1 check finds a Share Page already listed in Google, do steps 1 and 2 early and use Search Console's **Removals** tool.
-1. **Louise** signs in to **Google Search Console** (search.google.com/search-console) with the Google account she wants to own it, chooses **Domain**, and types `sunsetsoul.app`. Google shows a TXT record.
+1. **Louise** signs in to **Google Search Console** (search.google.com/search-console) with the Google account she wants to own it, chooses **Domain**, and types `sunsetsoulstories.com` (a Domain property covers both the www and plain addresses). Google shows a TXT record.
 2. **Steve** adds that TXT record at the domain's DNS provider. Louise clicks **Verify**.
 3. In Search Console: **Sitemaps** → enter `sitemap.xml` → **Submit**.
 4. **Louise** signs in to **Bing Webmaster Tools** (bing.com/webmasters) and chooses **Import from Google Search Console**. This copies the site and sitemap in one step, with no second DNS record.
@@ -152,7 +153,7 @@ Free tools that show which searches find the site and flag any problems. **Steve
 **Part 1:** see "Done when" in `sunset-soul-build-spec-private-pages-out-of-search.md`.
 
 **Part 2**
-- `sunsetsoul.app/robots.txt` has the sitemap line, and `sunsetsoul.app/sitemap.xml` loads and matches section 3.
+- `www.sunsetsoulstories.com/robots.txt` has the sitemap line, and `www.sunsetsoulstories.com/sitemap.xml` loads and matches section 3.
 - `/faq` is live, listed (no `noindex`), matches the designs on phones and desktop, readable with JavaScript off, with its title, description and canonical address.
 - The Jump to links, the footer's **FAQ** and **About** links and the "Who created Sunset Soul?" answer all go to the right place on the page.
 - The About Sunset Soul section is at the top of `/faq`, in the cream style, with the photo, and the questions follow it.
@@ -163,7 +164,8 @@ Free tools that show which searches find the site and flag any problems. **Steve
 - PostHog shows `page_viewed` events for `/faq` with `referrer_host`, and Louise's saved view separates search engines and AI tools.
 
 ## Before Part 2 ships
-1. **Steve:** confirm the AI training sentence in the FAQ (the [Steve] item in `sunset-soul-faq-page.md`).
-2. **Louise (optional):** any social accounts to list in the `Organization` markup (none is fine).
+1. **Steve:** finish the address switch to www.sunsetsoulstories.com first. If the email stays hello@sunsetsoul.app for now, use that in the FAQ's contact answer and the `Organization` email instead.
+2. **Steve:** confirm the AI training sentence in the FAQ (the [Steve] item in `sunset-soul-faq-page.md`).
+3. **Louise (optional):** any social accounts to list in the `Organization` markup (none is fine).
 
-Settled: price after beta isn't decided, so the FAQ says only "free during beta"; the contact address is hello@sunsetsoul.app; one new page (the FAQ, starting with an About section) instead of three; the About section and photo from Louise, first names only (December 1); FAQ links on the homepage, Sign in and You screens, not the Share Page (December 1).
+Settled: price after beta isn't decided, so the FAQ says only "free during beta"; the address is www.sunsetsoulstories.com and the contact address hello@sunsetsoulstories.com (December 2); one new page (the FAQ, starting with an About section) instead of three; the About section and photo from Louise, first names only (December 1); FAQ links on the homepage, Sign in and You screens, not the Share Page (December 1).
