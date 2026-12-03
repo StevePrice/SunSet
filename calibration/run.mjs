@@ -32,7 +32,7 @@ async function photoBytes(photo) {
   try {
     await access(path);
   } catch {
-    const response = await fetch(photo.image, { headers: { "User-Agent": "SunsetSoulCalibration/0.1 (https://sunsetsoul.app)" } });
+    const response = await fetch(photo.image, { headers: { "User-Agent": "SunsetSoulCalibration/0.1 (https://www.sunsetsoulstories.com)" } });
     if (!response.ok) throw new Error(`Download failed for ${photo.id}: ${response.status}`);
     await writeFile(path, Buffer.from(await response.arrayBuffer()));
   }

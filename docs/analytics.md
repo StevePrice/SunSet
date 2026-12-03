@@ -80,7 +80,7 @@ story is saved or a sunset shared.
 
 ## Homepage funnel (Homepage Build Spec 5)
 
-Campaign links look like `https://www.sunsetsoul.app/?utm_source=text&utm_campaign=beta-wave-1`.
+Campaign links look like `https://www.sunsetsoulstories.com/?utm_source=text&utm_campaign=beta-wave-1`.
 The homepage keeps the UTM values in a cookie for a day (`ss_utm`), so they go with
 `home_signup_tapped` and `signed_up` too. In PostHog: a funnel `home_viewed` →
 `home_signup_tapped` → `signed_up` (where `from_home = true`), broken down by `utm_campaign`.

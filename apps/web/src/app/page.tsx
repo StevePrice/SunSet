@@ -9,6 +9,7 @@ import { LiveSunsetLine } from "@/components/live-sunset-line";
 import { Logo } from "@/components/logo";
 import { colors } from "@/lib/design-tokens.generated";
 import { getCurrentUser } from "@/lib/auth";
+import { CONTACT_EMAIL } from "@/lib/site";
 import { sunsetPlace } from "@/lib/sunset-places";
 
 // The homepage (Homepage Build Spec): what Sunset Soul is, how it works, and Start your own
@@ -18,7 +19,7 @@ import { sunsetPlace } from "@/lib/sunset-places";
 const TITLE = "Sunset Soul · Keep your sunsets and the stories behind them";
 const DESCRIPTION =
   "Save a sunset you love, tell the story in your own words or voice, and share it with the people who matter.";
-const FEEDBACK = "mailto:hello@sunsetsoul.app?subject=Sunset%20Soul%20feedback";
+const FEEDBACK = `mailto:${CONTACT_EMAIL}?subject=Sunset%20Soul%20feedback`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { env } = await getCloudflareContext({ async: true });

@@ -61,8 +61,8 @@ describe("visitor ids", () => {
 
 describe("referrerHost", () => {
   it("keeps only another site's host", () => {
-    expect(referrerHost("https://mail.google.com/mail/u/0/#inbox/abc", "www.sunsetsoul.app")).toBe("mail.google.com");
-    expect(referrerHost("https://www.sunsetsoul.app/privacy", "www.sunsetsoul.app")).toBeNull();
+    expect(referrerHost("https://mail.google.com/mail/u/0/#inbox/abc", "www.sunsetsoulstories.com")).toBe("mail.google.com");
+    expect(referrerHost("https://www.sunsetsoulstories.com/privacy", "www.sunsetsoulstories.com")).toBeNull();
     expect(referrerHost("not a url", null)).toBeNull();
     expect(referrerHost(null, null)).toBeNull();
   });
