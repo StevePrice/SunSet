@@ -80,7 +80,7 @@ Hidden JSON-LD blocks (`<script type="application/ld+json">`) that tell search e
 
 | Page | Types | What goes in it |
 |---|---|---|
-| `/` | `Organization` | name "Sunset Soul", url, logo (`/logo.png`, square, at least 512 × 512), `email: "hello@sunsetsoulstories.com"`, `founder`: two `Person` entries, "Louise" (product management) and "Steve" (data science), first names only, matching the About section; `sameAs` for any social accounts Louise sets up (leave empty for now) |
+| `/` | `Organization` | name "Sunset Soul", url, logo (`/logo.png`, square, at least 512 × 512), `email: "hello@sunsetsoul.app"`, `founder`: two `Person` entries, "Louise" (product management) and "Steve" (data science), first names only, matching the About section; `sameAs` for any social accounts Louise sets up (leave empty for now) |
 | `/` | `WebSite` | name, url |
 | `/` | `WebApplication` | name, url, description (homepage description), `applicationCategory: "LifestyleApplication"`, `operatingSystem: "Any web browser"`, `offers: { price: "0", priceCurrency: "USD" }` |
 | `/faq` | `FAQPage` | every question and answer from the FAQ, word for word as shown on the page (not the italic team notes, and not the About section, which isn't a question) |
@@ -164,8 +164,8 @@ Free tools that show which searches find the site and flag any problems. **Steve
 - PostHog shows `page_viewed` events for `/faq` with `referrer_host`, and Louise's saved view separates search engines and AI tools.
 
 ## Before Part 2 ships
-1. **Steve:** finish the address switch to www.sunsetsoulstories.com first. If the email stays hello@sunsetsoul.app for now, use that in the FAQ's contact answer and the `Organization` email instead.
+1. **Steve:** finish the address switch to www.sunsetsoulstories.com first. The email stays hello@sunsetsoul.app (forwarding to Louise's inbox), so keep the sunsetsoul.app domain and its email setup in place.
 2. **Steve:** confirm the AI training sentence in the FAQ (the [Steve] item in `sunset-soul-faq-page.md`).
 3. **Louise (optional):** any social accounts to list in the `Organization` markup (none is fine).
 
-Settled: price after beta isn't decided, so the FAQ says only "free during beta"; the address is www.sunsetsoulstories.com and the contact address hello@sunsetsoulstories.com (December 2); one new page (the FAQ, starting with an About section) instead of three; the About section and photo from Louise, first names only (December 1); FAQ links on the homepage, Sign in and You screens, not the Share Page (December 1).
+Settled: price after beta isn't decided, so the FAQ says only "free during beta"; the address is www.sunsetsoulstories.com and the contact address stays hello@sunsetsoul.app for now (December 2); one new page (the FAQ, starting with an About section) instead of three; the About section and photo from Louise, first names only (December 1); FAQ links on the homepage, Sign in and You screens, not the Share Page (December 1).

@@ -3,7 +3,7 @@
 **Page address:** `sunsetsoulstories.com/faq` (served at `www.sunsetsoulstories.com/faq`) (About Sunset Soul at `#about`, the questions at `#questions`)
 **How it gets built:** see `sunset-soul-build-spec-seo-aeo.md`, section 6. **Designs:** https://claude.ai/artifact/C31m53SBzi3KuF7RWCQ9CW (pictures in `design/screens/faq/`)
 
-**Before publishing:** Steve confirms the item marked [Steve] (AI training, under "Does Sunset Soul use AI?"). Everything else comes from decisions already in the PRD and the homepage spec, plus Louise's answers on November 30 and December 1 (price after beta not decided yet, so the line stays as it is; web address sunsetsoulstories.com and contact address hello@sunsetsoulstories.com, December 2; the About section and its photo from Louise, December 1). If anything here no longer matches the app, the app wins and this page gets updated.
+**Before publishing:** Steve confirms the item marked [Steve] (AI training, under "Does Sunset Soul use AI?"). Everything else comes from decisions already in the PRD and the homepage spec, plus Louise's answers on November 30 and December 1 (price after beta not decided yet, so the line stays as it is; web address sunsetsoulstories.com and contact address hello@sunsetsoul.app, kept for now, December 2; the About section and its photo from Louise, December 1). If anything here no longer matches the app, the app wins and this page gets updated.
 
 **One page, two parts (decided November 30, updated December 1):** this is the only new public page. It **starts with About Sunset Soul** (Louise and Steve's story and photo), then the questions. There's no separate How it works page (the homepage's three steps and the FAQ already cover it). The About section can become its own page later if there's more to say.
 
@@ -146,9 +146,7 @@ Yes. Go to **You**, then **Delete my account**. Your account and all your sunset
 *(Update this answer when Friends Become Users ships: friends who saved copies of sunsets you shared with them keep their copies, as decided in the Later List. Add a sentence such as "Copies that friends saved to their own Journals stay with them.")*
 
 #### How do I contact Sunset Soul?
-Use the **Feedback** link at the bottom of every page, or email **hello@sunsetsoulstories.com**. We read every message, especially during beta.
-
-*(Steve: if the email stays hello@sunsetsoul.app for now, use that address here until the new inbox works.)*
+Use the **Feedback** link at the bottom of every page, or email **hello@sunsetsoul.app**. We read every message, especially during beta.
 
 ## Have a sunset photo you love?
 *(Closing section, the same wording as the homepage's closing section.)*
