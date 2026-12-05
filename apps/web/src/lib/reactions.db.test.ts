@@ -10,9 +10,11 @@ import {
   deleteReactionNote,
   getAfterglow,
   getPublicReactions,
+  getVisitorName,
   isShareLive,
   MAX_VISITOR_CHANGES_PER_ENTRY,
   reactionTotals,
+  resolveVisitor,
   setReactionNote,
   toggleReaction,
 } from "./reactions";
@@ -185,5 +187,71 @@ describe.skipIf(!url)("reactions data access", () => {
     // Another visitor isn't affected, and the limit resets the next day.
     expect((await toggleReaction(db, shareId, await visitor("Friend"), "wow", now)).status).toBe("ok");
     expect((await toggleReaction(db, shareId, spammer, "wow", now + 25 * 60 * 60 * 1000)).status).toBe("ok");
+  });
+  // PRD 6.9a (December 5, 2026): the name is given at Send. Only a recording may come first.
+  describe("resolveVisitor", () => {
+    const resolved = async (shareId: string, input: Parameters<typeof resolveVisitor>[2]) => {
+      const result = await resolveVisitor(db, shareId, input);
+      if (result.status === "ok" && result.isNew) visitors.push(result.visitorId);
+      return result;
+    };
+
+    it("needs a name for a new friend, except for a recording", async () => {
+      const { shareId } = await sharedEntry();
+      expect(await resolved(shareId, { cookieId: null })).toEqual({ status: "need_name" });
+      const nameless = await resolved(shareId, { cookieId: null, allowNameless: true });
+      expect(nameless).toMatchObject({ status: "ok", isNew: true });
+      if (nameless.status !== "ok") throw new Error("expected a visitor");
+      expect(await getVisitorName(db, nameless.visitorId)).toBeNull();
+    });
+
+    it("keeps a recording's visitor, and gives them the name at Send", async () => {
+      const { shareId } = await sharedEntry();
+      const recorded = await resolved(shareId, { cookieId: null, allowNameless: true });
+      if (recorded.status !== "ok") throw new Error("expected a visitor");
+      // Reactions and Send still need the name, so nothing reaches the owner without one.
+      expect(await resolved(shareId, { cookieId: recorded.visitorId })).toEqual({ status: "need_name" });
+      expect(await resolved(shareId, { cookieId: recorded.visitorId, name: "Maria" })).toEqual({
+        status: "ok",
+        visitorId: recorded.visitorId,
+        isNew: false,
+      });
+      expect(await getVisitorName(db, recorded.visitorId)).toBe("Maria");
+    });
+
+    it("remembers a named friend on this device and ignores a different name", async () => {
+      const { shareId } = await sharedEntry();
+      const maria = await visitor("Maria");
+      expect(await resolved(shareId, { cookieId: maria, name: "Someone" })).toEqual({ status: "ok", visitorId: maria, isNew: false });
+      expect(await getVisitorName(db, maria)).toBe("Maria");
+    });
+
+    it("starts someone new after Not you?, leaving the first friend's name on what they sent", async () => {
+      const { shareId } = await sharedEntry();
+      const maria = await visitor("Maria");
+      await toggleReaction(db, shareId, maria, "wow");
+      const sam = await resolved(shareId, { cookieId: maria, name: "Sam", fresh: true });
+      expect(sam).toMatchObject({ status: "ok", isNew: true });
+      if (sam.status !== "ok") throw new Error("expected a visitor");
+      expect(sam.visitorId).not.toBe(maria);
+      expect(await getVisitorName(db, sam.visitorId)).toBe("Sam");
+      expect(await getVisitorName(db, maria)).toBe("Maria");
+      // Not you? then a recording: a new visitor without a name, named at Send.
+      const recorded = await resolved(shareId, { cookieId: maria, fresh: true, allowNameless: true });
+      if (recorded.status !== "ok") throw new Error("expected a visitor");
+      expect(recorded.visitorId).not.toBe(maria);
+      // Send still carries "fresh" if it's the first request since Not you?: the nameless visitor is kept.
+      expect(await resolved(shareId, { cookieId: recorded.visitorId, name: "Jo", fresh: true })).toMatchObject({
+        visitorId: recorded.visitorId,
+        isNew: false,
+      });
+    });
+
+    it("never makes a visitor for a stopped link", async () => {
+      const { entryId, shareId } = await sharedEntry();
+      await deleteShare(db, alice, entryId);
+      expect(await resolved(shareId, { cookieId: null, name: "Maria" })).toEqual({ status: "not_found" });
+      expect(await resolved(shareId, { cookieId: null, allowNameless: true })).toEqual({ status: "not_found" });
+    });
   });
 });

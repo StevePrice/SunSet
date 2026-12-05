@@ -148,18 +148,32 @@ test("share in one tap, open the link signed out, then stop sharing from From yo
   expect(response?.status()).toBe(200);
   await expect(friendPage.getByRole("main")).toBeVisible();
 
-  // The friend taps Sending hugs (asked for a first name once), sees the checkmark state, and
-  // writes back in the one reply box; the owner sees both on From your friends.
+  // The friend reacts and writes first, and gives their name just above Send (PRD 6.9a, December 5,
+  // 2026): nothing is locked, and there's no Continue button. The owner sees both on From your friends.
+  await expect(friendPage.getByLabel("Your first name")).toBeVisible();
+  await expect(friendPage.getByRole("button", { name: "Continue" })).toHaveCount(0);
   await friendPage.getByRole("button", { name: /Sending hugs/ }).click();
-  await friendPage.getByLabel(/first name/).fill("Maria");
-  await friendPage.getByRole("button", { name: "Continue" }).click();
   await expect(friendPage.getByRole("button", { name: /Sending hugs/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(friendPage.getByText("Sending as Maria.", { exact: false })).toBeVisible();
   // Add to the story (4f-4, one reply box since November 28): typed, sent by the one Send button.
   await expect(friendPage.getByRole("heading", { name: "Add to the story" })).toBeVisible();
-  await friendPage.getByRole("textbox", { name: /^Write back to/ }).fill("You sent me a photo from that same trip.");
+  const reply = friendPage.getByRole("textbox", { name: /^Write back to/ });
+  await reply.fill("You sent me a photo from that same trip.");
+  // Send with no name: a gentle note, and the hug and the words stay as they were.
+  await friendPage.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(friendPage.getByText(/^Add your first name so .+ it's from you\.$/)).toBeVisible();
+  await expect(friendPage.getByRole("button", { name: /Sending hugs/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(reply).toHaveValue("You sent me a photo from that same trip.");
+  await friendPage.getByLabel("Your first name").fill("Maria");
   await friendPage.getByRole("button", { name: "Send", exact: true }).click();
   await expect(friendPage.getByRole("status")).toContainText("will see your reaction and what you added to the story");
+  // The name is remembered on this device: next time, "Sending as Maria · Not you?" instead of the box.
+  await friendPage.reload();
+  await expect(friendPage.getByRole("button", { name: /Sending hugs/ })).toHaveAttribute("aria-pressed", "true");
+  await friendPage.getByRole("button", { name: "Change" }).click();
+  await expect(friendPage.getByText(/^Sending as Maria/)).toBeVisible();
+  await expect(friendPage.getByLabel("Your first name")).toHaveCount(0);
+  await friendPage.getByRole("button", { name: "Not you?" }).click();
+  await expect(friendPage.getByLabel("Your first name")).toBeVisible();
 
   // "Start your own sunset Journal" goes through /join (counted, Phase 7a) to sign-up.
   await expect(friendPage.getByText("Keep your sunsets and the stories behind them.")).toBeVisible();
