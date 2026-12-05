@@ -248,10 +248,12 @@ export const shareRecipients = pgTable(
 );
 
 // A friend who reacted to a shared sunset (Phase 4b). No account: the id lives in a long-lived
-// cookie on their device, and the first name they typed on their first tap is kept with it.
+// cookie on their device, and the first name they typed is kept with it. The name is given at Send
+// (PRD 6.9a, December 5, 2026), so a friend who records before then is a visitor without a name
+// until they send; only their unsent recording is kept for them, and the owner sees nothing of it.
 export const reactionVisitors = pgTable("reaction_visitors", {
   id: text("id").primaryKey(),
-  name: text("name").notNull(),
+  name: text("name"),
   ...timestamps,
 });
 

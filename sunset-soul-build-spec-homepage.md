@@ -3,6 +3,8 @@
 **For:** Steve, or Claude Code working in this repo
 **Phase number:** a small release before beta recruiting. Please give it a number in `app-strategy-phases.md`.
 
+> **Address update, December 2, 2026:** the site moved from sunsetsoul.app to **www.sunsetsoulstories.com** (old addresses redirect). Wherever this spec says `sunsetsoul.app`, read `www.sunsetsoulstories.com`.
+
 ## This needs to be the home screen
 **This page replaces the "Coming soon" page at `sunsetsoul.app/`** (`apps/web/src/app/page.tsx`). It is the first thing beta testers see when Louise texts or emails them the link, so it needs to be live, with tracking working, **before beta recruiting starts.**
 

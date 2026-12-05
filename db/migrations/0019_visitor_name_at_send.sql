@@ -1,0 +1,1 @@
+ALTER TABLE "reaction_visitors" ALTER COLUMN "name" DROP NOT NULL;

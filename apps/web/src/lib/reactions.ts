@@ -35,38 +35,60 @@ export function tally(rows: { kind: string; n: number }[]): ReactionCounts {
 
 // ---- Visitors -------------------------------------------------------------------------------
 
-/** A new anonymous visitor, remembered by the returned id (stored in their cookie). */
-export async function createVisitor(db: Db, name: string): Promise<string> {
+/**
+ * A new anonymous visitor, remembered by the returned id (stored in their cookie). Null name: a
+ * friend who recorded before giving it (it's filled in at Send).
+ */
+export async function createVisitor(db: Db, name: string | null): Promise<string> {
   const id = newShareId();
   await db.insert(reactionVisitors).values({ id, name });
   return id;
 }
 
+/** The visitor's first name; null if there's no such visitor or they haven't given one yet. */
 export async function getVisitorName(db: Db, visitorId: string): Promise<string | null> {
+  return (await getVisitor(db, visitorId))?.name ?? null;
+}
+
+async function getVisitor(db: Db, visitorId: string): Promise<{ name: string | null } | null> {
   const [row] = await db.select({ name: reactionVisitors.name }).from(reactionVisitors).where(eq(reactionVisitors.id, visitorId));
-  return row?.name ?? null;
+  return row ?? null;
 }
 
 export type VisitorResult = { status: "ok"; visitorId: string; isNew: boolean } | { status: "need_name" } | { status: "not_found" };
 
 /**
  * Who is reacting or adding to the story on this link: the visitor in their cookie, or a new one.
- * The name is asked for once per device; a personal link (4f-3) already knows it. A cookie whose
- * visitor is gone counts as new. No visitor is made for a stopped link. Shared by reactions and
- * Add to the story, so a friend gives their name once for both.
+ * The name is given once per device, at Send (PRD 6.9a); a personal link (4f-3) already knows it.
+ * A cookie whose visitor is gone counts as new. No visitor is made for a stopped link. Shared by
+ * reactions and Add to the story, so a friend gives their name once for both.
+ *
+ * - `allowNameless`: a recording can be made before the name is given (only the clip upload sets
+ *   it), so the visitor may have no name yet. Reactions, notes and Send always need one, so the
+ *   owner never sees anything from a friend without a name.
+ * - `fresh`: "Not you?" on the Share Page, someone else on this device. A visitor who already has
+ *   a name is left as they are, so what they sent keeps their name, and a new visitor is made.
  */
 export async function resolveVisitor(
   db: Db,
   shareId: string,
-  input: { cookieId: string | null; name?: string; recipientToken?: string | null },
+  input: { cookieId: string | null; name?: string; recipientToken?: string | null; fresh?: boolean; allowNameless?: boolean },
 ): Promise<VisitorResult> {
-  let visitorId = input.cookieId && (await getVisitorName(db, input.cookieId)) !== null ? input.cookieId : null;
-  let isNew = false;
   const recipient = await getRecipient(db, shareId, input.recipientToken ?? null);
-  if (!visitorId) {
+  const name = input.name ?? recipient?.name ?? null;
+  let current = input.cookieId ? await getVisitor(db, input.cookieId) : null;
+  if (current?.name && input.fresh) current = null;
+  let visitorId: string;
+  let isNew = false;
+  if (current && input.cookieId) {
+    if (current.name === null) {
+      if (name) await db.update(reactionVisitors).set({ name }).where(eq(reactionVisitors.id, input.cookieId));
+      else if (!input.allowNameless) return { status: "need_name" };
+    }
+    visitorId = input.cookieId;
+  } else {
     if (!(await isShareLive(db, shareId))) return { status: "not_found" };
-    const name = input.name ?? recipient?.name;
-    if (!name) return { status: "need_name" };
+    if (!name && !input.allowNameless) return { status: "need_name" };
     visitorId = await createVisitor(db, name);
     isNew = true;
   }
@@ -181,6 +203,12 @@ export async function setReactionNote(
 
 // ---- Owner only, by user id -----------------------------------------------------------------
 
+/**
+ * A friend's name in what the owner sees. Reactions, notes and sent replies all need a name (see
+ * resolveVisitor), so the fallback is only a guard for a visitor whose name was never given.
+ */
+export const friendName = sql<string>`coalesce(${reactionVisitors.name}, 'A friend')`;
+
 const ownedEntries = (db: Db, userId: string) =>
   db.select({ id: entries.id }).from(entries).where(eq(entries.userId, userId));
 
@@ -203,13 +231,13 @@ export async function getAfterglow(db: Db, userId: string, entryId: string): Pro
 
   const [reactionRows, noteRows] = await Promise.all([
     db
-      .select({ id: reactions.id, kind: reactions.kind, visitorId: reactions.visitorId, name: reactionVisitors.name, at: reactions.createdAt })
+      .select({ id: reactions.id, kind: reactions.kind, visitorId: reactions.visitorId, name: friendName, at: reactions.createdAt })
       .from(reactions)
       .innerJoin(reactionVisitors, eq(reactionVisitors.id, reactions.visitorId))
       .where(eq(reactions.entryId, entryId))
       .orderBy(asc(reactions.createdAt)),
     db
-      .select({ id: reactionNotes.id, body: reactionNotes.body, visitorId: reactionNotes.visitorId, name: reactionVisitors.name, at: reactionNotes.createdAt })
+      .select({ id: reactionNotes.id, body: reactionNotes.body, visitorId: reactionNotes.visitorId, name: friendName, at: reactionNotes.createdAt })
       .from(reactionNotes)
       .innerJoin(reactionVisitors, eq(reactionVisitors.id, reactionNotes.visitorId))
       .where(eq(reactionNotes.entryId, entryId))

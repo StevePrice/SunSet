@@ -7,7 +7,7 @@ import { resolveVisitor, setReactionNote, toggleReaction } from "@/lib/reactions
 import { setVisitorCookie } from "@/lib/visitor-cookie";
 
 // A friend reacting to a shared sunset: no account, just an anonymous id in a cookie and the
-// first name they gave on their first tap. Positive reactions only; counts are public, names
+// first name they gave at Send (the Share Page holds a new friend's taps until then). Positive reactions only; counts are public, names
 // and notes go only to the owner (Afterglow).
 const IP_LIMIT = 60;
 const IP_WINDOW_MS = 10 * 60 * 1000;
@@ -29,7 +29,7 @@ export async function POST(request: Request, ctx: RouteContext<"/s/[id]/reaction
     if (!(await hitRateLimit(db, `reactions:ip:${clientIp(request.headers)}`, IP_LIMIT, IP_WINDOW_MS))) {
       return { status: "limited" as const };
     }
-    const visitor = await resolveVisitor(db, id, { cookieId, name: input.name, recipientToken: input.recipient });
+    const visitor = await resolveVisitor(db, id, { cookieId, name: input.name, recipientToken: input.recipient, fresh: input.fresh });
     if (visitor.status !== "ok") return visitor;
     const outcome =
       input.action === "toggle"
