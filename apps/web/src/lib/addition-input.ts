@@ -1,7 +1,7 @@
 // Add to the story (Phase 4f-4, PRD 6.10e): the rules for what a friend adds on the Share Page.
 // Kept free of database code so the client and the tests can import it.
 import { z } from "zod";
-import { recipientTokenSchema, visitorNameSchema } from "@/lib/reaction-input";
+import { freshVisitorSchema, recipientTokenSchema, visitorNameSchema } from "@/lib/reaction-input";
 
 /** Longer than a note (100), short enough to read at a glance. PRD open question: "about 500". */
 export const MAX_ADDITION_LENGTH = 500;
@@ -32,6 +32,7 @@ export const additionRequestSchema = z.object({
   spoken: z.boolean(),
   name: visitorNameSchema.optional(),
   recipient: recipientTokenSchema.optional(),
+  fresh: freshVisitorSchema,
 });
 
 export type AdditionRequest = z.infer<typeof additionRequestSchema>;

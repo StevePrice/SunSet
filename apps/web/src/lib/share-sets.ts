@@ -11,7 +11,7 @@ import type { Db } from "@/lib/db";
 import { parseName } from "@/lib/people-input";
 import { hitRateLimit } from "@/lib/rate-limit";
 import { REACTION_KINDS, type PublicReactions, type ReactionKind } from "@/lib/reaction-input";
-import { createVisitor, getVisitorName, groupByFriend, MAX_VISITOR_CHANGES_PER_ENTRY, tally, type Afterglow } from "@/lib/reactions";
+import { createVisitor, friendName, getVisitorName, groupByFriend, MAX_VISITOR_CHANGES_PER_ENTRY, tally, type Afterglow } from "@/lib/reactions";
 import { MAX_SET_SIZE } from "@/lib/share-set-input";
 import { newShareId } from "@/lib/shares";
 
@@ -110,13 +110,13 @@ export async function getSetReplies(db: Db, userId: string, personName: string):
   const ids = sets.map((s) => s.id);
   const [reactionRows, noteRows] = await Promise.all([
     db
-      .select({ id: setReactions.id, kind: setReactions.kind, visitorId: setReactions.visitorId, name: reactionVisitors.name, at: setReactions.createdAt })
+      .select({ id: setReactions.id, kind: setReactions.kind, visitorId: setReactions.visitorId, name: friendName, at: setReactions.createdAt })
       .from(setReactions)
       .innerJoin(reactionVisitors, eq(reactionVisitors.id, setReactions.visitorId))
       .where(inArray(setReactions.setId, ids))
       .orderBy(asc(setReactions.createdAt)),
     db
-      .select({ id: setNotes.id, body: setNotes.body, visitorId: setNotes.visitorId, name: reactionVisitors.name, at: setNotes.updatedAt })
+      .select({ id: setNotes.id, body: setNotes.body, visitorId: setNotes.visitorId, name: friendName, at: setNotes.updatedAt })
       .from(setNotes)
       .innerJoin(reactionVisitors, eq(reactionVisitors.id, setNotes.visitorId))
       .where(inArray(setNotes.setId, ids))
@@ -159,12 +159,12 @@ export async function listSetsForExport(db: Db, userId: string) {
       .where(inArray(shareSetEntries.setId, ids))
       .orderBy(asc(shareSetEntries.position)),
     db
-      .select({ setId: setReactions.setId, kind: setReactions.kind, name: reactionVisitors.name, at: setReactions.createdAt })
+      .select({ setId: setReactions.setId, kind: setReactions.kind, name: friendName, at: setReactions.createdAt })
       .from(setReactions)
       .innerJoin(reactionVisitors, eq(reactionVisitors.id, setReactions.visitorId))
       .where(inArray(setReactions.setId, ids)),
     db
-      .select({ setId: setNotes.setId, body: setNotes.body, name: reactionVisitors.name, at: setNotes.updatedAt })
+      .select({ setId: setNotes.setId, body: setNotes.body, name: friendName, at: setNotes.updatedAt })
       .from(setNotes)
       .innerJoin(reactionVisitors, eq(reactionVisitors.id, setNotes.visitorId))
       .where(inArray(setNotes.setId, ids)),
