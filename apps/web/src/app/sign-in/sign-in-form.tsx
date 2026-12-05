@@ -10,6 +10,7 @@ import { EnvelopeIcon, PasswordField } from "@/components/password-field";
 import { fieldClass, noticeClass } from "@/components/styles";
 import { authClient } from "@/lib/auth-client";
 import { LINK_EXPIRED, signInMessage, type AuthError } from "@/lib/sign-in-messages";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 // Sign in (Sign In Build Spec, Part 2, pictures 38–44). One screen with steps:
 // S1 Sign in (email and password, the email link as a small second choice), S2 Create an account,
@@ -223,7 +224,7 @@ export function SignInForm({
         <Card title={step.kind === "confirm" ? "Already have an account?" : `The link works for ${reset ? "1 hour" : "15 minutes"}`}>
           {step.kind === "confirm"
             ? "Then the email will help you sign in instead. Not in your inbox? Look in Junk or Spam."
-            : "Open it on this phone if you can. Not in your inbox? Look in Junk or Spam. It comes from hello@sunsetsoul.app."}
+            : `Open it on this phone if you can. Not in your inbox? Look in Junk or Spam. It comes from ${CONTACT_EMAIL}.`}
         </Card>
         {messages}
         <div className="mt-auto flex flex-col items-center gap-2 pt-6">

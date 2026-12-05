@@ -65,7 +65,7 @@ that the PostGIS extension or `spatial_ref_sys` already exist; that's expected.
 2. Download the dump you want (as in the drill above).
 3. Restore into a fresh `sunset` database as the `sunset` superuser, then re-run the role grants in
    `docs/ci-credentials.md` section 3 (ownership to `sunset_migrator`, data rights to `sunset_app`).
-4. Check `https://www.sunsetsoul.app/api/health` and open a Journal.
+4. Check `https://www.sunsetsoulstories.com/api/health` and open a Journal.
 
 Anything saved after the backup (at most a day) is lost from the database; photos and recordings
 saved since are still in R2 but won't appear until their rows are recreated.

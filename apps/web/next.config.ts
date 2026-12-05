@@ -1,19 +1,16 @@
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+import { siteRedirects } from "./src/lib/site";
 
 const nextConfig: NextConfig = {
-  // The site lives at www.sunsetsoul.app. The other two addresses are attached to the same Worker
-  // (wrangler.jsonc routes) only to send people on to www with the same path and query string, so
-  // links already sent from staging.sunsetsoul.app keep working. Done here rather than with a
-  // Cloudflare redirect rule so it's in the repo, deployed with the app, and tested.
+  // The site lives at www.sunsetsoulstories.com. The other addresses (the bare domain and every
+  // sunsetsoul.app address) are attached to the same Worker (wrangler.jsonc routes) only to send
+  // people on to www with the same path and query string, so links already sent keep working. Done
+  // here rather than with a Cloudflare redirect rule so it's in the repo, deployed with the app,
+  // and tested (src/lib/site.test.ts).
   async redirects() {
-    return ["staging.sunsetsoul.app", "sunsetsoul.app"].map((host) => ({
-      source: "/:path*",
-      has: [{ type: "host" as const, value: host }],
-      destination: "https://www.sunsetsoul.app/:path*",
-      permanent: true,
-    }));
+    return siteRedirects();
   },
   // Workspace packages ship TypeScript source.
   transpilePackages: ["@sunset/db", "@sunset/scoring"],

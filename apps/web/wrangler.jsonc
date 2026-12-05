@@ -24,8 +24,9 @@
     }
   ],
   "vars": {
-    "BETTER_AUTH_URL": "https://www.sunsetsoul.app",
-    "EMAIL_FROM": "Sunset Soul <hello@sunsetsoul.app>"
+    // Keep in step with SITE_HOST and CONTACT_EMAIL in src/lib/site.ts.
+    "BETTER_AUTH_URL": "https://www.sunsetsoulstories.com",
+    "EMAIL_FROM": "Sunset Soul <hello@sunsetsoulstories.com>"
   },
   // Journal photos and voice recordings. Private: served only to their owner through /api/photos and /api/clips.
   "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "sunset-photos" }],
@@ -36,11 +37,15 @@
   "queues": { "producers": [{ "binding": "SCORING", "queue": "sunset-scoring-staging" }] },
   // Cloudflare Email Service (magic links, verification, password reset).
   "send_email": [{ "name": "EMAIL" }],
-  // The site lives at www.sunsetsoul.app (moved from staging.sunsetsoul.app on 2026-11-28), still
-  // deployed from the Steve branch. staging.sunsetsoul.app (old links) and sunsetsoul.app (people
-  // typing the bare name) are attached too, and the app redirects both to www (next.config.ts).
-  // Deploying creates their DNS records and certificates. Drop staging once old links no longer matter.
+  // The site lives at www.sunsetsoulstories.com (moved from www.sunsetsoul.app, docs/domain-move.md), still
+  // deployed from the Steve branch. The bare sunsetsoulstories.com and every sunsetsoul.app address
+  // (kept for good, so links already sent keep working) are attached too, and the app redirects them
+  // to www (next.config.ts, src/lib/site.ts). Deploying creates their DNS records and certificates;
+  // the CI token can't, so a deploy that adds a domain runs from the laptop. Drop staging.sunsetsoul.app
+  // once old links no longer matter.
   "routes": [
+    { "pattern": "www.sunsetsoulstories.com", "custom_domain": true },
+    { "pattern": "sunsetsoulstories.com", "custom_domain": true },
     { "pattern": "www.sunsetsoul.app", "custom_domain": true },
     { "pattern": "staging.sunsetsoul.app", "custom_domain": true },
     { "pattern": "sunsetsoul.app", "custom_domain": true }

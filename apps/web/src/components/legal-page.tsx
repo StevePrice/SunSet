@@ -8,7 +8,7 @@ export const LEGAL_DRAFT = true;
 export const LEGAL_UPDATED = "23 November 2026";
 // Owner decisions, shown in brackets until filled in.
 export const OPERATOR = "[the company or person running Sunset Soul]";
-export const CONTACT_EMAIL = "hello@sunsetsoul.app";
+export { CONTACT_EMAIL } from "@/lib/site";
 export const GOVERNING_LAW = "[country or state]";
 
 export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
