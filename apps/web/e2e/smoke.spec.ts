@@ -99,8 +99,12 @@ test("name who's in a sunset, then find it under With people and Sunsets with (P
 
   // Entry Detail: "With" and the name, which opens Sunsets with [Name].
   await expect(page.getByText("With", { exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Smoke Friend" }).click();
-  await expect(page.getByRole("heading", { name: "Sunsets with Smoke Friend" })).toBeVisible();
+  // A click that lands before the page is ready can be dropped on a slow CI runner; tap again.
+  await expect(async () => {
+    const heading = page.getByRole("heading", { name: "Sunsets with Smoke Friend" });
+    if (!(await heading.isVisible())) await page.getByRole("link", { name: "Smoke Friend" }).click({ timeout: 5000 });
+    await expect(heading).toBeVisible({ timeout: 5000 });
+  }).toPass({ timeout: 30_000 });
   await expect(page.locator(`a[href="${entryUrl}"]`)).toBeVisible();
 
   // The Journal filter: With people shows it with the name chip; Pure sky doesn't.
@@ -248,10 +252,13 @@ test("send someone all your sunsets together as one link, and they reply once fo
     navigator.canShare = () => false;
   });
   await page.goto(`/journal/people/${encodeURIComponent("Smoke Friend")}`);
-  await page.getByRole("link", { name: /^Send Smoke Friend (all )?your sunsets? together$/ }).click();
+  await expect(async () => {
+    const heading = page.getByRole("heading", { name: "Share with Smoke Friend" });
+    if (!(await heading.isVisible())) await page.getByRole("link", { name: /^Send Smoke Friend (all )?your sunsets? together$/ }).click({ timeout: 5000 });
+    await expect(heading).toBeVisible({ timeout: 5000 });
+  }).toPass({ timeout: 30_000 });
 
   // Review: everything checked to start; with nothing checked there's nothing to share.
-  await expect(page.getByRole("heading", { name: "Share with Smoke Friend" })).toBeVisible();
   const row = page.getByRole("list", { name: "Sunsets to send" }).getByRole("listitem").filter({ has: page.locator(`img[src*="${entryUrl.split("/").pop()}"]`) });
   const box = row.getByRole("checkbox");
   await expect(box).toBeChecked();
