@@ -47,9 +47,24 @@ export const noteSchema = z
   .pipe(z.string().max(MAX_NOTE_LENGTH, `Keep it to ${MAX_NOTE_LENGTH} characters.`))
   .transform((s) => s || null);
 
+/** "Not you?" was tapped: someone else on this device (see resolveVisitor). */
+export const freshVisitorSchema = z.literal(true).optional();
+
 export const reactionRequestSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("toggle"), kind: z.enum(REACTION_KINDS), name: visitorNameSchema.optional(), recipient: recipientTokenSchema.optional() }),
-  z.object({ action: z.literal("note"), note: noteSchema, name: visitorNameSchema.optional(), recipient: recipientTokenSchema.optional() }),
+  z.object({
+    action: z.literal("toggle"),
+    kind: z.enum(REACTION_KINDS),
+    name: visitorNameSchema.optional(),
+    recipient: recipientTokenSchema.optional(),
+    fresh: freshVisitorSchema,
+  }),
+  z.object({
+    action: z.literal("note"),
+    note: noteSchema,
+    name: visitorNameSchema.optional(),
+    recipient: recipientTokenSchema.optional(),
+    fresh: freshVisitorSchema,
+  }),
 ]);
 
 export type ReactionRequest = z.infer<typeof reactionRequestSchema>;
@@ -66,7 +81,7 @@ export function parseVisitorId(value: string | undefined): string | null {
 }
 
 export const VISITOR_COOKIE = "ss_visitor";
-/** About two years: the name is asked for once per device. */
+/** About two years: the name is given once per device. */
 export const VISITOR_COOKIE_MAX_AGE = 60 * 60 * 24 * 730;
 
 export type ReactionCounts = Record<ReactionKind, number>;

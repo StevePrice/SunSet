@@ -10,6 +10,7 @@ import { and, count, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { entries, reactionVisitors, shares, storyAdditions } from "@/db/schema";
 import type { MyAddition } from "@/lib/addition-input";
 import type { Db } from "@/lib/db";
+import { friendName } from "@/lib/reactions";
 import { newShareId } from "@/lib/shares";
 
 export type AdditionClip = { r2Key: string; contentType: string; sizeBytes: number };
@@ -139,7 +140,7 @@ export async function listAdditions(db: Db, userId: string, entryId: string): Pr
   const rows = await db
     .select({
       id: storyAdditions.id,
-      name: reactionVisitors.name,
+      name: friendName,
       body: storyAdditions.body,
       r2Key: storyAdditions.r2Key,
       durationMs: storyAdditions.durationMs,

@@ -32,7 +32,7 @@ export async function POST(request: Request, ctx: RouteContext<"/s/[id]/addition
     if (!(await hitRateLimit(db, `additions:ip:${clientIp(request.headers)}`, IP_LIMIT, IP_WINDOW_MS))) {
       return { status: "limited" as const };
     }
-    const visitor = await resolveVisitor(db, id, { cookieId, name: input.name, recipientToken: input.recipient });
+    const visitor = await resolveVisitor(db, id, { cookieId, name: input.name, recipientToken: input.recipient, fresh: input.fresh });
     if (visitor.status !== "ok") return visitor;
     const sent = await sendAddition(db, id, visitor.visitorId, { text: input.text, spoken: input.spoken });
     return { ...sent, visitorId: visitor.visitorId, isNew: visitor.isNew };
