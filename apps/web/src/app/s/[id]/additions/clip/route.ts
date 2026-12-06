@@ -52,10 +52,14 @@ export async function POST(request: Request, ctx: RouteContext<"/s/[id]/addition
 
   const planned = await withDrizzle(async (db) => {
     if (!(await hitRateLimit(db, `additions:clip:ip:${clientIp(request.headers)}`, IP_LIMIT, IP_WINDOW_MS))) return { status: "limited" as const };
+    // The mic works before the friend has given a name (PRD 6.9a): the recording waits, unseen by
+    // the owner, under a visitor without a name until Send gives it one.
     const visitor = await resolveVisitor(db, id, {
       cookieId,
       name: name.success ? name.data : undefined,
       recipientToken: recipient.success ? recipient.data : null,
+      fresh: form?.get("fresh") === "1",
+      allowNameless: true,
     });
     if (visitor.status !== "ok") return visitor;
     const plan = await planAdditionClip(db, id, check.extension);

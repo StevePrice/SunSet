@@ -29,7 +29,6 @@ export function AddToStory({
   allowVoice = true,
   draft,
   onChange,
-  ensureName,
   recordFields,
   disabled,
 }: {
@@ -42,9 +41,10 @@ export function AddToStory({
   draft: AdditionDraft;
   /** Takes an update, since the recorder's callbacks run long after the render that started them. */
   onChange: (update: (draft: AdditionDraft) => AdditionDraft) => void;
-  /** Runs `then` once the friend has given a first name (asks for it if needed). */
-  ensureName: (then: () => void) => void;
-  /** The first name or personal link, sent with a recording so the server knows who it's from. */
+  /**
+   * The first name or personal link, if known, sent with a recording so the server knows who it's
+   * from. The mic works before the name is given (PRD 6.9a); the name comes with Send.
+   */
   recordFields: () => Record<string, string>;
   disabled: boolean;
 }) {
@@ -95,7 +95,7 @@ export function AddToStory({
 
   function record() {
     setVoiceNote(null);
-    ensureName(() => void voice.start());
+    void voice.start();
   }
 
   function removeRecording() {
