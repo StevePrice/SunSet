@@ -54,7 +54,11 @@ export type AnalyticsEvent =
   | "score_details_opened"
   | "show_best_toggled"
   | "account_deleted"
-  | "data_exported";
+  | "data_exported"
+  // Claim your sunsets (Phase 4g, Build Spec 1.6).
+  | "claim_invite_shown"
+  | "claim_completed"
+  | "copy_opened";
 
 export type Properties = Record<string, string | number | boolean | null>;
 

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { deleteEntryAction } from "../actions";
 
-export function DeleteEntryButton({ id }: { id: string }) {
+export function DeleteEntryButton({ id, label = "Delete this sunset" }: { id: string; label?: string }) {
   const [pending, setPending] = useState(false);
   return (
     <button
@@ -16,7 +16,7 @@ export function DeleteEntryButton({ id }: { id: string }) {
         await deleteEntryAction(id);
       }}
     >
-      Delete this sunset
+      {label}
     </button>
   );
 }

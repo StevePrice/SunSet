@@ -18,7 +18,9 @@ export type AdminAction =
   | "delete_own_account"
   | "rescore_all"
   | "fill_titles"
-  | "check_moments";
+  | "check_moments"
+  // Claim your sunsets (Phase 4g): "None of these are mine" on the check screen.
+  | "claim_declined";
 
 /** Adds a row to the activity log. `adminId` is null when the system acted (ADMIN_EMAILS). */
 export async function logAdminAction(

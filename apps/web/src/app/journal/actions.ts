@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { additionKeysForEntry, deleteAddition } from "@/lib/additions";
 import { entryFacts, track } from "@/lib/analytics";
 import { getCurrentUser } from "@/lib/auth";
+import { listCopiedClips } from "@/lib/claims";
 import { withDrizzle } from "@/lib/db";
 import { deleteEntry, entryPhotoKeys, updateEntry } from "@/lib/entries";
 import { parseStory } from "@/lib/entry-input";
@@ -51,7 +52,13 @@ export async function deleteEntryAction(id: string): Promise<void> {
     // So do friends' recordings (Add to the story, 4f-4).
     const clips = await listClips(db, user.id, id);
     const additionKeys = await additionKeysForEntry(db, user.id, id);
-    return { deleted: await deleteEntry(db, user.id, id), shareId: share?.id, clipKeys: [...clips.map((c) => c.r2Key), ...additionKeys] };
+    // A copy's recordings (Phase 4g) are its own files.
+    const copied = await listCopiedClips(db, user.id, id);
+    return {
+      deleted: await deleteEntry(db, user.id, id),
+      shareId: share?.id,
+      clipKeys: [...clips.map((c) => c.r2Key), ...additionKeys, ...copied.map((c) => c.r2Key)],
+    };
   });
   if (deleted) {
     const { env } = await getCloudflareContext({ async: true });
