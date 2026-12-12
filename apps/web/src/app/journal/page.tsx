@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { withDrizzle } from "@/lib/db";
+import { CLAIM_COOKIE, parseClaimCookie } from "@/lib/claims";
 import { listEntries } from "@/lib/entries";
 import { track } from "@/lib/analytics";
 import {
@@ -27,6 +28,7 @@ import { SunriseMark } from "@/components/sky-moment";
 import { AppHeader, BottomBar } from "@/components/app-nav";
 import { NameLink, WithLine } from "@/components/people";
 import { PhotoCard } from "@/components/photo-card";
+import { copyStatus, SharedBy } from "@/components/shared-by";
 import { PhotoGrid } from "./photo-grid";
 import { RememberView } from "./remember-view";
 
@@ -42,6 +44,10 @@ export default async function JournalPage(props: PageProps<"/journal">) {
   if (!user.name.trim()) redirect("/welcome");
   const params = await props.searchParams;
   const cookieStore = await cookies();
+  // Claim your sunsets (Phase 4g): someone who signed in from a personal link sees its sunsets
+  // first, once. Sign-in always lands here, so this is the one place it's checked.
+  const claim = parseClaimCookie(cookieStore.get(CLAIM_COOKIE)?.value);
+  if (claim && !claim.offered) redirect("/claim");
   const view = parseJournalView(params.view, cookieStore.get(JOURNAL_VIEW_COOKIE)?.value);
   const show = parseJournalShow(params.show, cookieStore.get(JOURNAL_SHOW_COOKIE)?.value);
   const [all, reactions, shared, names, chips] = await withDrizzle((db) =>
@@ -64,7 +70,7 @@ export default async function JournalPage(props: PageProps<"/journal">) {
   if (params.best === "1") await track("show_best_toggled", user.id, { on: true, view, show });
   // Counts the filter being used (PRD 3: use of the With people filter), not plain visits.
   if (params.show === "people" || params.show === "pure") await track("journal_filtered", user.id, { show, view });
-  const alt = (entry: (typeof entries)[number]) => entry.title ?? entry.story ?? "A sunset from your Journal";
+  const alt = (entry: (typeof entries)[number]) => entry.title ?? entry.story ?? entry.copy?.sharedStory ?? "A sunset from your Journal";
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pt-4 pb-8">
@@ -155,7 +161,14 @@ export default async function JournalPage(props: PageProps<"/journal">) {
             const count = reactions.get(entry.id) ?? 0;
             const place = entry.placeName;
             const reactionText = count ? `${count} ${count === 1 ? "reaction" : "reactions"}` : null;
-            const status = shared.has(entry.id) ? ["Shared", reactionText].filter(Boolean).join(" · ") : reactionText;
+            const status = [
+              entry.copy && copyStatus(entry.copy),
+              shared.has(entry.id) ? ["Shared", reactionText].filter(Boolean).join(" · ") : reactionText,
+            ]
+              .filter(Boolean)
+              .join(" · ");
+            // A copy (Phase 4g): his own story if he wrote one, else the sharer's.
+            const story = entry.story ?? entry.copy?.sharedStory ?? null;
             return (
               <li key={entry.id}>
                 <Link href={`/journal/${entry.id}`} className="group flex flex-col gap-2">
@@ -175,8 +188,9 @@ export default async function JournalPage(props: PageProps<"/journal">) {
                   {/* Rarity levels: Special and up, on its own line under the date and place. */}
                   {entry.level != null && entry.level >= 1 && <LevelBadge level={entry.level} size="sm" className="self-start" />}
                   {entry.title && <span className="font-serif text-title-3">{entry.title}</span>}
+                  {entry.copy && <SharedBy copy={entry.copy} />}
                   <WithLine names={names.get(entry.id) ?? []} />
-                  {entry.story && <span className="ss-story line-clamp-3 whitespace-pre-line text-ink-story">{entry.story}</span>}
+                  {story && <span className="ss-story line-clamp-3 whitespace-pre-line text-ink-story">{story}</span>}
                   {status && <span className="text-caption text-ink-muted">{status}</span>}
                 </Link>
               </li>

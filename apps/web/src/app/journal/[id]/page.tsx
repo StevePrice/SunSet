@@ -21,7 +21,11 @@ import { SunriseIcon, SunriseMark } from "@/components/sky-moment";
 import { NameLink } from "@/components/people";
 import { PhotoCard } from "@/components/photo-card";
 import { ScoreProvider } from "@/components/score-card";
+import { SharedBy } from "@/components/shared-by";
+import { track } from "@/lib/analytics";
+import { listCopiedClips } from "@/lib/claims";
 import { AddedToStory } from "./added-to-story";
+import { CopyStory } from "./copy-story";
 import { DeleteEntryButton } from "./entry-controls";
 import { FillTitle } from "./fill-title";
 import { LevelCard, ScoreDetails } from "./level-card";
@@ -42,7 +46,7 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
   const found = await withDrizzle(async (db) => {
     const entry = await getEntry(db, user.id, id);
     if (!entry) return null;
-    const [score, levels, onceNumber, quietLink, settings, share, totals, clips, names, additions] = await Promise.all([
+    const [score, levels, onceNumber, quietLink, settings, share, totals, clips, names, additions, copiedClips] = await Promise.all([
       getScore(db, user.id, id),
       getLevel(db, user.id, id),
       nextOnceNumber(db, user.id, id),
@@ -53,6 +57,7 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
       listClips(db, user.id, id),
       namesForEntry(db, user.id, id),
       listAdditions(db, user.id, id),
+      entry.copy ? listCopiedClips(db, user.id, id) : [],
     ]);
     return {
       entry,
@@ -66,10 +71,14 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
       clips: clips.map((c) => ({ id: c.id, durationMs: c.durationMs })),
       names,
       additions,
+      copiedClips,
     };
   });
   if (!found) notFound();
-  const { entry, score, levels, onceText, quietLink, voice, share, reactionCount, clips, names, additions } = found;
+  const { entry, score, levels, onceText, quietLink, voice, share, reactionCount, clips, names, additions, copiedClips } = found;
+  // A copy (Phase 4g, Build Spec 2.7): the sharer's story and what he added; no level or score.
+  const copy = entry.copy;
+  if (copy) await track("copy_opened", user.id, { added: copy.added, voice: copiedClips.some((c) => c.role === "owner") });
   const { env } = await getCloudflareContext({ async: true });
   const place = entry.placeName;
   // The "See what friends sent" row's second line (4f Build Spec 1.2). Reactions stay after Stop
@@ -129,6 +138,7 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
                 )}
               </>
             )}
+            {copy && <SharedBy copy={copy} className="mt-1" />}
             {/* Who's in it (4f-2, Build Spec 2.6): each name opens Sunsets with [Name]. Owner-only. */}
             {names.length > 0 && (
               <div className="my-2 flex flex-wrap items-center gap-3">
@@ -138,10 +148,12 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
                 ))}
               </div>
             )}
-            <LevelCard onceLine={onceText} voice={voice} quietLink={quietLink} />
+            {!copy && <LevelCard onceLine={onceText} voice={voice} quietLink={quietLink} />}
           </div>
 
-          {entry.story ? (
+          {copy ? (
+            <CopyStory entryId={entry.id} copy={copy} story={entry.story} clips={copiedClips} />
+          ) : entry.story ? (
             <p className="ss-story whitespace-pre-wrap text-ink-story">{entry.story}</p>
           ) : (
             <Link href={`/journal/${entry.id}/story`} className={buttonClass("secondary", "self-start")}>
@@ -189,11 +201,11 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
             </span>
           </Link>
 
-          <ScoreDetails onceLine={onceText} />
-          <DeleteEntryButton id={entry.id} />
+          {!copy && <ScoreDetails onceLine={onceText} />}
+          <DeleteEntryButton id={entry.id} label={copy ? "Delete from my Journal" : undefined} />
         </div>
       </ScoreProvider>
-      {!entry.title && <FillTitle entryId={entry.id} />}
+      {!entry.title && !copy && <FillTitle entryId={entry.id} />}
       <BottomBar current="journal" />
     </main>
   );

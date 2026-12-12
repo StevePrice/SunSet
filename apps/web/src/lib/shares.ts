@@ -28,6 +28,9 @@ export type PublicShare = {
   includeVoice: boolean;
   /** Sunrise or Sunset (PRD 6.11c): the Share Page says "a sunrise" for sunrises. */
   skyMoment: SkyMoment;
+  /** A copy shared on (Phase 4g): whose story it came with, shown when there's no story of their own. */
+  sharedStory: string | null;
+  sharedByName: string | null;
 };
 
 const shareColumns = { id: shares.id, entryId: shares.entryId, place: shares.place, timeZone: shares.timeZone };
@@ -123,6 +126,8 @@ export async function getPublicShare(db: Db, id: string): Promise<PublicShare | 
       place: shares.place,
       includeVoice: shares.includeVoice,
       skyMoment: entries.skyMoment,
+      sharedStory: entries.sharedStory,
+      sharedByName: entries.sharedByName,
       // One date rule: the entry's time zone, else the one saved when the link was made.
       timeZone: sql<string>`coalesce(${entries.timeZone}, ${shares.timeZone})`,
     })

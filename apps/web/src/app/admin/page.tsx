@@ -36,6 +36,8 @@ function describe(row: ActivityRow): string {
       return `suggested titles for ${Number(d.filled ?? 0)} of ${Number(d.tried ?? 0)} untitled sunsets`;
     case "check_moments":
       return `checked ${Number(d.tried ?? 0)} old stories for a moment (${Number(d.lifted ?? 0)} moved up)`;
+    case "claim_declined":
+      return `${who} said none of the ${Number(d.sunsets ?? 0)} sunsets shared with "${String(d.personName ?? "")}" were theirs`;
     default:
       return row.action;
   }

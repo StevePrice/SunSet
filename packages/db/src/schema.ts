@@ -1,7 +1,7 @@
 // Drizzle table definitions. `entries` is the Journal; Better Auth owns users, sessions, accounts, verifications and
 // rate_limits (field names follow its core schema; table names are plural via `usePlural`).
 import { sql } from "drizzle-orm";
-import { bigint, boolean, index, integer, jsonb, numeric, pgTable, primaryKey, smallint, text, timestamp, unique, uniqueIndex } from "drizzle-orm/pg-core";
+import { type AnyPgColumn, bigint, boolean, index, integer, jsonb, numeric, pgTable, primaryKey, smallint, text, timestamp, unique, uniqueIndex } from "drizzle-orm/pg-core";
 import { point4326 } from "./point";
 
 const timestamps = {
@@ -149,9 +149,52 @@ export const entries = pgTable(
     levelSeen: smallint("level_seen"),
     photoWidth: integer("photo_width").notNull(),
     photoHeight: integer("photo_height").notNull(),
+    // A copy (Phase 4g, Claim your sunsets): a sunset someone shared with this person, copied into
+    // their Journal when they joined. It's theirs to keep: the original can be deleted and the copy
+    // stays. Copied: the photo, title, date, town, Sunrise or Sunset, the sharer's story (read-only)
+    // and what this person added to the story. Never the exact location, names, other friends'
+    // replies or the score; copies are never scored or sent to AI. `copied_at` marks a copy.
+    copiedAt: timestamp("copied_at", { withTimezone: true }),
+    copiedFromEntryId: text("copied_from_entry_id").references((): AnyPgColumn => entries.id, { onDelete: "set null" }),
+    sharedByUserId: text("shared_by_user_id").references(() => users.id, { onDelete: "set null" }),
+    sharedByName: text("shared_by_name"),
+    sharedStory: text("shared_story"),
+    // "What you added": the words this person sent with Add to the story (4f-4).
+    addedStory: text("added_story"),
     ...timestamps,
   },
-  (table) => [index("entries_user_taken_at_idx").on(table.userId, table.takenAt.desc())],
+  (table) => [
+    index("entries_user_taken_at_idx").on(table.userId, table.takenAt.desc()),
+    // One copy of a sunset per person, however many links bring it.
+    uniqueIndex("entries_user_copied_from_idx")
+      .on(table.userId, table.copiedFromEntryId)
+      .where(sql`${table.copiedFromEntryId} is not null`),
+  ],
+);
+
+// The recordings that come with a copy (Phase 4g): the sharer telling the story ("owner", only
+// when their voice was included on the link) and this person's own Add to the story recording
+// ("added"). Copied files, private in R2 at entries/{userId}/{entryId}/copied/{id}.{ext}, so the
+// sharer deleting theirs never removes these.
+export const copiedClips = pgTable(
+  "copied_clips",
+  {
+    id: text("id").primaryKey(),
+    entryId: text("entry_id")
+      .notNull()
+      .references(() => entries.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: text("role").notNull(),
+    r2Key: text("r2_key").notNull(),
+    contentType: text("content_type").notNull(),
+    durationMs: integer("duration_ms").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    position: integer("position").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("copied_clips_entry_idx").on(table.entryId, table.role, table.position)],
 );
 
 // Towns and cities from GeoNames (cities with 1,000+ people, CC BY 4.0), for turning a photo's
@@ -242,6 +285,9 @@ export const shareRecipients = pgTable(
     includeVoice: boolean("include_voice").notNull().default(false),
     // The reaction visitor made the first time they reacted, so "I was there!" can be shown as theirs.
     visitorId: text("visitor_id").references(() => reactionVisitors.id, { onDelete: "set null" }),
+    // Claim your sunsets (Phase 4g): the account this sunset was copied to. Claimed once.
+    claimedUserId: text("claimed_user_id").references(() => users.id, { onDelete: "set null" }),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [uniqueIndex("share_recipients_share_name_idx").on(table.shareId, sql`lower(${table.name})`)],
@@ -429,6 +475,9 @@ export const shareSets = pgTable(
     timeZone: text("time_zone").notNull(),
     // The reaction visitor the named person became the first time they replied (shown as theirs).
     visitorId: text("visitor_id").references(() => reactionVisitors.id, { onDelete: "set null" }),
+    // Claim your sunsets (Phase 4g): the account the set's sunsets were copied to.
+    claimedUserId: text("claimed_user_id").references(() => users.id, { onDelete: "set null" }),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
     stoppedAt: timestamp("stopped_at", { withTimezone: true }),
     ...timestamps,
   },

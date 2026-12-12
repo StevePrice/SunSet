@@ -6,10 +6,21 @@ import { Button } from "@/components/button";
 import { fieldClass, noticeClass } from "@/components/styles";
 import { MAX_FIRST_NAME_LENGTH } from "@/lib/first-name";
 import { saveFirstNameAction } from "../account/actions";
+import { claimSunsetsAction } from "./actions";
 
-export function WelcomeForm() {
+export function WelcomeForm({
+  suggestedName = null,
+  ownerName = null,
+  claim = null,
+}: {
+  /** From a personal or set link (Phase 4g, 2.4): the name the owner gave them. */
+  suggestedName?: string | null;
+  ownerName?: string | null;
+  /** What the link brings: one sunset is added straight away; more go to the check screen (2.4b). */
+  claim?: { single: string } | { many: true } | null;
+}) {
   const router = useRouter();
-  const [name, setName] = useState("");
+  const [name, setName] = useState(suggestedName ?? "");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const preview = name.trim() || "Your name";
@@ -20,7 +31,11 @@ export function WelcomeForm() {
     startTransition(async () => {
       const result = await saveFirstNameAction(name);
       if ("error" in result) setError(result.error);
-      else router.replace("/journal");
+      else if (claim && "many" in claim) router.replace("/welcome/sunsets");
+      else if (claim) {
+        const { added } = await claimSunsetsAction([claim.single]);
+        router.replace(added ? "/welcome/arrived" : "/journal");
+      } else router.replace("/journal");
     });
   }
 
@@ -53,7 +68,9 @@ export function WelcomeForm() {
           aria-describedby="first-name-hint"
         />
         <p id="first-name-hint" className="text-caption text-ink-muted">
-          You can change it later in your account.
+          {suggestedName
+            ? `We filled it in from ${ownerName ? `${ownerName}'s` : "your"} link. Change it if you like.`
+            : "You can change it later in your account."}
         </p>
       </div>
 

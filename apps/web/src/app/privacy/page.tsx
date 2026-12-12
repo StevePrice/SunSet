@@ -135,6 +135,14 @@ export default function PrivacyPage() {
           You choose the place name friends see, and you can
           stop sharing at any time; the link then stops working. Shared pages are hidden from search engines.
         </p>
+        <p>
+          When someone you sent a sunset to by name starts their own Journal from that link, the sunsets you sent to
+          that name (and the ones in a set you sent them) are shown to them, and they choose which to keep. Each one they
+          keep is copied into their Journal: the photo, title, date, town, Sunrise or Sunset, your story, your voice only
+          where you chose With my voice, and what they added to the story. Never your exact location, the names on your
+          sunsets, other friends&apos; replies or the score. The copy is theirs: it stays if you later delete your sunset
+          or stop sharing.
+        </p>
       </Section>
 
       <Section title="Cookies">
@@ -143,7 +151,7 @@ export default function PrivacyPage() {
           <li>Your sign-in session.</li>
           <li>Whether you last viewed your Journal as cards or photos.</li>
           <li>For friends who react: who they are on this device, so they keep their name and reactions.</li>
-          <li>For a day after tapping &ldquo;Start your own sunset Journal&rdquo; on a shared sunset, opening an invite from a friend, or tapping &ldquo;Start your own Journal&rdquo; on our homepage: that you came from one.</li>
+          <li>For a day after tapping &ldquo;Start your own sunset Journal&rdquo; on a shared sunset, opening an invite from a friend, or tapping &ldquo;Start your own Journal&rdquo; on our homepage: that you came from one, and for a link sent to you by name, which one, so its sunsets can be added to your Journal.</li>
           <li>
             On our homepage: a random number, so we can count how many different people visit (and, if you sign up,
             that you came from the homepage); and for a day, the name of the campaign if you came from one of our links.

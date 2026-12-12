@@ -8,7 +8,7 @@
 // skip sign-up and verification.
 import { expect, test, type BrowserContext } from "@playwright/test";
 import { strFromU8, unzipSync } from "fflate";
-import { deployed, signIn, signUp } from "./helpers";
+import { deployed, emailCount, emailedLink, gotoSignIn, signIn, signUp, submitAuth } from "./helpers";
 
 const email = deployed ? (process.env.E2E_USER_EMAIL ?? "") : `smoke-${Date.now()}@example.com`;
 const password = deployed ? (process.env.E2E_USER_PASSWORD ?? "") : `Smoke-${crypto.randomUUID()}`;
@@ -230,7 +230,8 @@ test("a personal link greets the person in the photo, who taps I was there! with
   const friendPage = await friend.newPage();
   const url = new URL(link);
   await friendPage.goto(url.pathname + url.search);
-  await expect(friendPage.getByText(/^Smoke Friend, you're in .+ sunset$/)).toBeVisible();
+  // The greeting at the top (the footer says it again, Phase 4g).
+  await expect(friendPage.getByRole("paragraph").filter({ hasText: /^Smoke Friend, you're in .+ sunset$/ })).toBeVisible();
   await expect(friendPage.getByRole("button", { name: /Wish I was there/ })).toHaveCount(0);
   await friendPage.getByRole("button", { name: /I was there!/ }).click();
   await expect(friendPage.getByRole("button", { name: /I was there!/ })).toHaveAttribute("aria-pressed", "true");
@@ -240,6 +241,63 @@ test("a personal link greets the person in the photo, who taps I was there! with
   // The owner sees it as "I was there!" from Smoke Friend.
   await page.goto(`${entryUrl}/afterglow`);
   await expect(page.getByRole("listitem").filter({ hasText: "Smoke Friend" }).getByText("I was there!")).toBeVisible();
+});
+
+test("the person in the photo starts a Journal from their link and finds the sunset in it (Phase 4g, Claim your sunsets)", async ({ page, context, browser }) => {
+  await context.addCookies(session);
+  // The personal link made in the test above (sharing again for the same name gives the same link).
+  await page.addInitScript(() => {
+    const w = window as unknown as { shared?: ShareData };
+    navigator.share = async (data?: ShareData) => {
+      w.shared = data;
+    };
+    navigator.canShare = () => false;
+  });
+  await page.goto(`${entryUrl}/share`);
+  await page.getByRole("button", { name: "Share", exact: true }).click();
+  const shared = await page.waitForFunction(() => (window as unknown as { shared?: ShareData }).shared);
+  const link = new URL((await shared.jsonValue())!.url!);
+
+  const friend = await browser.newContext();
+  const friendPage = await friend.newPage();
+  await friendPage.goto(link.pathname + link.search);
+  await expect(friendPage.getByRole("heading", { name: /^Smoke Friend, you're in .+ sunset$/ })).toBeVisible();
+  await expect(friendPage.getByText("Start your own sunset Journal and it'll be waiting for you.")).toBeVisible();
+  await friendPage.getByRole("link", { name: "Start your own sunset Journal" }).click();
+  await expect(friendPage).toHaveURL(/\/sign-in\?mode=sign-up$/);
+
+  // Sign up; the confirmation link opens Welcome with the name from the link filled in.
+  const friendEmail = `smoke-friend-${Date.now()}@example.com`;
+  await gotoSignIn(friendPage, "/sign-in?mode=sign-up");
+  await friendPage.getByLabel("Your email").fill(friendEmail);
+  await friendPage.getByLabel("Choose a password", { exact: true }).fill(`Smoke-${crypto.randomUUID()}`);
+  const before = emailCount(friendEmail);
+  const response = await submitAuth(friendPage, friendPage.getByRole("button", { name: "Create account" }), "/sign-up/email");
+  expect(response.status(), "sign-up response").toBe(200);
+  await friendPage.goto(await emailedLink(friendEmail, before));
+  await expect(friendPage).toHaveURL(/\/welcome$/);
+  await expect(friendPage.getByText("A sunset from Smoke Tester is coming with you.")).toBeVisible();
+  await expect(friendPage.getByLabel("First name")).toHaveValue("Smoke Friend");
+  await friendPage.getByRole("button", { name: "Continue" }).click();
+
+  // One sunset: no check screen, straight to Arrival, then the Journal.
+  await expect(friendPage.getByRole("heading", { name: "Your sunset with Smoke Tester is in your Journal" })).toBeVisible();
+  await friendPage.getByRole("link", { name: "See your Journal" }).click();
+  await expect(friendPage).toHaveURL(/\/journal$/);
+  await expect(friendPage.getByText("Shared by Smoke Tester")).toBeVisible();
+  await friendPage.getByText("Shared by Smoke Tester").click();
+  await expect(friendPage.getByRole("heading", { name: "Smoke Tester's story" })).toBeVisible();
+  await expect(friendPage.getByRole("link", { name: "Add your own story" })).toBeVisible();
+  await expect(friendPage.getByRole("button", { name: "Delete from my Journal" })).toBeVisible();
+  await expect(friendPage.getByText("Score details")).toHaveCount(0);
+  await friend.close();
+
+  // Back on the link, it's claimed: the footer is the usual one.
+  const later = await browser.newContext();
+  const laterPage = await later.newPage();
+  await laterPage.goto(link.pathname + link.search);
+  await expect(laterPage.getByText("Keep your sunsets and the stories behind them.")).toBeVisible();
+  await later.close();
 });
 
 test("send someone all your sunsets together as one link, and they reply once for the set (Phase 4f-5)", async ({ page, context, browser }) => {

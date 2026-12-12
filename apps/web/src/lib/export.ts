@@ -78,6 +78,10 @@ export function exportSunset(sunset: ExportSunset) {
       note: person.note?.body ?? null,
     })),
     addedToTheStory: additions.map((a) => ({ name: a.name, words: a.text, spoken: a.spoken, sentAt: a.sentAt.toISOString() })),
+    // A sunset someone shared with you, copied into your Journal when you joined (Phase 4g).
+    sharedWithYou: entry.copy
+      ? { by: entry.copy.sharedByName, theirStory: entry.copy.sharedStory, whatYouAdded: entry.copy.addedStory }
+      : null,
   };
   return { photo, recordings, record };
 }
