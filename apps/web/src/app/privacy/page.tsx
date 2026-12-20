@@ -114,10 +114,6 @@ export default function PrivacyPage() {
           </li>
         </List>
         <p>
-          When you choose a password, we check it against a list of leaked passwords (Have I Been Pwned). Only the first
-          few characters of its scrambled form are sent, never the password itself.
-        </p>
-        <p>
           Some of these providers are in other countries, including the United States. We&apos;d share data with anyone
           else only if the law requires it, or to protect people from harm.
         </p>
