@@ -68,7 +68,7 @@ Sunset Soul is a web app (installable as a PWA). The app runs on Cloudflare, and
 
 ### Phase 1: Accounts and a first deploy
 **Goal:** a real user can sign up, sign in and sign out on the live site.
-- Better Auth with four sign-in methods: email magic link, email + password (verified email required, breached passwords rejected), Google, and Apple. Google and Apple switch on when their credentials are set
+- Better Auth with four sign-in methods: email magic link, email + password (verified email required, at least 10 characters with upper case, lower case, a number and a symbol; the breached-password check was removed on 2026-12-19 because its message scared new people away), Google, and Apple. Google and Apple switch on when their credentials are set
 - Emails (magic links, verification, password reset) go through Cloudflare Email Service from `hello@sunsetsoul.app`; in local development they are logged instead
 - Auth rate limits stored in Postgres, keyed on Cloudflare's client IP header
 - Migrations for users, sessions, accounts, verifications and rate limits; the entries table comes in Phase 2

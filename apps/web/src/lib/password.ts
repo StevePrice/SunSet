@@ -1,7 +1,7 @@
 // Password hashing for Workers. Better Auth's default (scrypt) costs seconds of CPU per sign-in
 // on Cloudflare, so new hashes use PBKDF2-SHA256 through WebCrypto, which runs natively.
-// Workers caps PBKDF2 at 100,000 iterations; breached-password checks, a 10-character minimum
-// and rate limits make up for the gap to OWASP's 600,000.
+// Workers caps PBKDF2 at 100,000 iterations; the password rules (password-rules.ts) and
+// rate limits go some way to make up for the gap to OWASP's 600,000.
 import { constantTimeEqual, verifyPassword as verifyScrypt } from "better-auth/crypto";
 
 const PREFIX = "pbkdf2-sha256";
