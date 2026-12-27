@@ -9,7 +9,7 @@ import { LiveSunsetLine } from "@/components/live-sunset-line";
 import { Logo } from "@/components/logo";
 import { colors } from "@/lib/design-tokens.generated";
 import { getCurrentUser } from "@/lib/auth";
-import { CONTACT_EMAIL } from "@/lib/site";
+import { CONTACT_EMAIL, PUBLIC_ROBOTS } from "@/lib/site";
 import { sunsetPlace } from "@/lib/sunset-places";
 
 // The homepage (Homepage Build Spec): what Sunset Soul is, how it works, and Start your own
@@ -28,6 +28,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: TITLE,
     description: DESCRIPTION,
+    robots: PUBLIC_ROBOTS,
+    // One address for search, whatever UTM tags a link carries.
+    alternates: { canonical: "/" },
     openGraph: { type: "website", siteName: "Sunset Soul", url: site, title: TITLE, description: DESCRIPTION, images: [image] },
     twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [image.url] },
   };

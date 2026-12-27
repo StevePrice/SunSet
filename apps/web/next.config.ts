@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return siteRedirects();
   },
+  // Share Pages, and their photos, recordings and join links, never in search, even if a page's
+  // metadata is missed (Keep Private Pages Out of Search, 2.2 and 2.3).
+  async headers() {
+    return [{ source: "/s/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
+  },
   // Workspace packages ship TypeScript source.
   transpilePackages: ["@sunset/db", "@sunset/scoring"],
   // Cache Components and partial prerendering are off: on the Workers runtime (OpenNext) pages

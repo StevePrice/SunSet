@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { PUBLIC_ROBOTS } from "@/lib/site";
 import Link from "next/link";
 import { CONTACT_EMAIL, GOVERNING_LAW, LegalPage, List, OPERATOR, Section } from "@/components/legal-page";
 
-export const metadata: Metadata = { title: "Terms · Sunset Soul" };
+export const metadata: Metadata = { title: "Terms · Sunset Soul", robots: PUBLIC_ROBOTS, alternates: { canonical: "/terms" } };
 
 export default function TermsPage() {
   return (

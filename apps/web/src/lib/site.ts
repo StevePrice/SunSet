@@ -4,6 +4,12 @@
 
 export const SITE_HOST = "www.sunsetsoulstories.com";
 
+/**
+ * For the public pages' metadata (the homepage, Privacy, Terms and the FAQ): listed in search.
+ * Everything else inherits "hidden" from the root layout.
+ */
+export const PUBLIC_ROBOTS = { index: true, follow: true } as const;
+
 /** Sends the app's emails (EMAIL_FROM in wrangler.jsonc) and receives mail (Cloudflare Email Routing). */
 export const CONTACT_EMAIL = "hello@sunsetsoulstories.com";
 

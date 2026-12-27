@@ -427,6 +427,28 @@ test("the privacy policy and terms are public and linked from every page (Phase 
   await expect(page.getByRole("heading", { level: 1, name: "Terms" })).toBeVisible();
 });
 
+test("only the public pages are open to search, and AI crawlers are kept off Share Pages", core, async ({ request }) => {
+  const robotsMeta = async (path: string) => {
+    const html = await (await request.get(path, { maxRedirects: 0 })).text();
+    return html.match(/<meta name="robots" content="([^"]+)"/)?.[1] ?? null;
+  };
+  // Public pages are listed; everything else is hidden by default (the root layout).
+  for (const path of ["/", "/privacy", "/terms"]) expect(await robotsMeta(path), path).toBe("index, follow");
+  expect(await robotsMeta("/sign-in")).toBe("noindex, nofollow");
+  // Share Pages say so in a header as well, for every response under /s/, even a missing one.
+  const share = await request.get("/s/not-a-real-link", { maxRedirects: 0 });
+  expect(share.headers()["x-robots-tag"]).toBe("noindex, nofollow");
+
+  const robots = await (await request.get("/robots.txt")).text();
+  const groups = robots.split(/\n\s*\n/);
+  const everyone = groups.find((g) => /^User-Agent: \*$/im.test(g))!;
+  const ai = groups.find((g) => /^User-Agent: GPTBot$/im.test(g))!;
+  expect(everyone).toMatch(/^Disallow: \/journal$/m);
+  expect(everyone).not.toMatch(/^Disallow: \/s\/$/m);
+  expect(ai).toMatch(/^User-Agent: ClaudeBot$/im);
+  expect(ai).toMatch(/^Disallow: \/s\/$/m);
+});
+
 test("an error report from the browser is accepted (Phase 7a)", core, async ({ request }) => {
   const response = await request.post("/api/client-errors", { data: { message: "smoke test", path: "/smoke" } });
   expect(response.status()).toBe(204);

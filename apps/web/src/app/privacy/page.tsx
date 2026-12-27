@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { PUBLIC_ROBOTS } from "@/lib/site";
 import Link from "next/link";
 import { CONTACT_EMAIL, LegalPage, List, OPERATOR, Section } from "@/components/legal-page";
 
-export const metadata: Metadata = { title: "Privacy policy · Sunset Soul" };
+export const metadata: Metadata = { title: "Privacy policy · Sunset Soul", robots: PUBLIC_ROBOTS, alternates: { canonical: "/privacy" } };
 
 // Written from what the app does today (Phase 7a). Keep it in step: a new kind of data, a new
 // service that receives data, or a new cookie means a change here.
