@@ -11,11 +11,13 @@ import { REACTION_KINDS, REACTION_LABELS, reactionLabel } from "@/lib/reaction-i
 import { getAfterglow } from "@/lib/reactions";
 import { namesForEntry } from "@/lib/people";
 import { entryHasStory } from "@/lib/share-message";
+import { markEntryResponsesSeen } from "@/lib/responses";
 import { listClips } from "@/lib/story/clips";
 import { ButtonLink } from "@/components/button";
 import { getShareForEntry, recipientVisitorIds, shareVoiceLinks } from "@/lib/shares";
 import { LocalDate } from "@/components/local-date";
-import { AppHeader, BottomBar } from "@/components/app-nav";
+import { AppHeader } from "@/components/app-nav";
+import { BottomBar } from "@/components/bottom-bar";
 import { InviteCard } from "@/components/invite-card";
 import { PhotoCard } from "@/components/photo-card";
 import { ReactionIcon } from "@/components/reaction-icons";
@@ -42,6 +44,8 @@ export default async function AfterglowPage(props: PageProps<"/journal/[id]/afte
       namesForEntry(db, user.id, id),
       listClips(db, user.id, id),
       listAdditions(db, user.id, id),
+      // What friends sent is on this screen, so it's all seen now (PRD 6.9b).
+      markEntryResponsesSeen(db, user.id, id),
     ]);
     const [inPhoto, voice] = share
       ? await Promise.all([recipientVisitorIds(db, share.id), shareVoiceLinks(db, share.id)])
@@ -69,6 +73,7 @@ export default async function AfterglowPage(props: PageProps<"/journal/[id]/afte
   if (!found) notFound();
   const { entry, afterglow, share, inPhoto, voice, askFirst, additions, invite, firstInvite } = found;
   if (firstInvite) await track("invite_card_shown", user.id);
+  if ((await props.searchParams).from === "notice") await track("response_card_opened", user.id, { set: false });
   const { env } = await getCloudflareContext({ async: true });
 
   return (

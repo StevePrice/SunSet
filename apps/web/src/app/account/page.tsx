@@ -1,11 +1,13 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { AppHeader, BottomBar } from "@/components/app-nav";
+import { AppHeader } from "@/components/app-nav";
+import { BottomBar } from "@/components/bottom-bar";
 import { InviteCard } from "@/components/invite-card";
 import { getCurrentUser } from "@/lib/auth";
 import { withDrizzle } from "@/lib/db";
 import { inviteLink } from "@/lib/invite-message";
+import { getResponseEmailSettings } from "@/lib/response-emails";
 import { getStorySettings } from "@/lib/settings";
 import { countRecordings } from "@/lib/story/clips";
 import { FirstNameForm } from "./first-name-form";
@@ -33,9 +35,10 @@ export default function AccountPage() {
 async function AccountDetails() {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in");
-  const { settings, recordings } = await withDrizzle(async (db) => ({
+  const { settings, recordings, emails } = await withDrizzle(async (db) => ({
     settings: await getStorySettings(db, user.id),
     recordings: await countRecordings(db, user.id),
+    emails: await getResponseEmailSettings(db, user.id),
   }));
   const { env } = await getCloudflareContext({ async: true });
   return (
@@ -51,7 +54,7 @@ async function AccountDetails() {
         body="Invite them to keep their sunsets and the stories behind them."
         link={inviteLink(env.BETTER_AUTH_URL)}
       />
-      <SettingsPanel aiStoryHelp={settings?.aiStoryHelp ?? true} recordings={recordings} />
+      <SettingsPanel aiStoryHelp={settings?.aiStoryHelp ?? true} recordings={recordings} responseEmails={emails?.on ?? false} />
       <SignOutButton />
       <YourData />
       {/* Attribution required by the GeoNames licence (CC BY 4.0) for the town names. */}

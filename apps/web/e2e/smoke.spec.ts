@@ -144,6 +144,15 @@ test("share in one tap, open the link signed out, then stop sharing from From yo
   // Only the link and a short message, no picture (PRD 6.6, December 26, 2026).
   expect(sent.files).toBeUndefined();
   expect(sent.text).toMatch(/^I wanted to share this with you\. Tap to (read the story and )?respond:$/);
+  // After the first share: "Want an email when someone responds?" (PRD 6.9b, K7). A new account is
+  // always asked; the staging account answered on an earlier run.
+  const question = page.getByRole("dialog", { name: "Want an email when someone responds?" });
+  const asked = deployed ? await question.waitFor({ timeout: 5000 }).then(() => true, () => false) : true;
+  if (asked) {
+    await expect(question).toBeVisible();
+    await question.getByRole("button", { name: "Yes, please" }).click();
+    await expect(question).toHaveCount(0);
+  }
   await page.goto(entryUrl);
   await expect(page.getByRole("link", { name: /See what friends sent/ })).toContainText("No reactions yet");
 
@@ -187,8 +196,21 @@ test("share in one tap, open the link signed out, then stop sharing from From yo
   await friendPage.getByRole("link", { name: "Start your own sunset Journal" }).click();
   await expect(friendPage).toHaveURL(/\/sign-in\?mode=sign-up$/);
 
+  // Knowing when someone responds (PRD 6.9b, K6): a card at the top of the Journal and a tag on the
+  // sunset. See it goes straight to From your friends, and then both are gone.
+  await page.goto("/journal?view=stories");
+  const card = page.getByRole("list", { name: "New from friends" }).getByRole("listitem").filter({ hasText: "Maria sent you hugs" });
+  await expect(card).toBeVisible();
+  await expect(page.locator(`a[href="${entryUrl}"]`).getByText("New reaction")).toBeVisible();
+  await card.getByRole("link", { name: "See it" }).click();
+  await expect(page).toHaveURL(new RegExp(`${entryUrl}/afterglow\\?from=notice$`));
+  await page.goto("/journal?view=stories");
+  await expect(page.locator(`a[href="${entryUrl}"]`)).toBeVisible();
+  await expect(page.locator(`a[href="${entryUrl}"]`).getByText("New reaction")).toHaveCount(0);
+  await expect(page.getByText("Maria sent you hugs")).toHaveCount(0);
+
   // From your friends has Share again and the link settings; Stop sharing kills the link.
-  await page.reload();
+  await page.goto(entryUrl);
   await expect(page.getByRole("link", { name: /See what friends sent/ })).toContainText("Shared · 1 reaction · 1 added to the story");
   // What Maria added shows on Entry Detail too, for the owner only.
   await expect(page.getByRole("heading", { name: "Maria added to the story" })).toBeVisible();

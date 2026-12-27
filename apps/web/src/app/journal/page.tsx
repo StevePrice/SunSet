@@ -19,15 +19,19 @@ import {
 } from "@/lib/journal-view";
 import { hasPeopleIn, nameChips, namesByEntry } from "@/lib/people";
 import { reactionTotals } from "@/lib/reactions";
+import { newTag } from "@/lib/response-notice-text";
+import { listResponseNotices, responseTags } from "@/lib/responses";
 import { listSharedEntryIds } from "@/lib/shares";
 import { ButtonLink } from "@/components/button";
 import { LevelBadge } from "@/components/level-mark";
 import { Logo } from "@/components/logo";
 import { LocalDate } from "@/components/local-date";
 import { SunriseMark } from "@/components/sky-moment";
-import { AppHeader, BottomBar } from "@/components/app-nav";
+import { AppHeader } from "@/components/app-nav";
+import { BottomBar } from "@/components/bottom-bar";
 import { NameLink, WithLine } from "@/components/people";
 import { PhotoCard } from "@/components/photo-card";
+import { ResponseCard } from "@/components/response-card";
 import { copyStatus, SharedBy } from "@/components/shared-by";
 import { PhotoGrid } from "./photo-grid";
 import { RememberView } from "./remember-view";
@@ -50,15 +54,19 @@ export default async function JournalPage(props: PageProps<"/journal">) {
   if (claim && !claim.offered) redirect("/claim");
   const view = parseJournalView(params.view, cookieStore.get(JOURNAL_VIEW_COOKIE)?.value);
   const show = parseJournalShow(params.show, cookieStore.get(JOURNAL_SHOW_COOKIE)?.value);
-  const [all, reactions, shared, names, chips] = await withDrizzle((db) =>
+  const [all, reactions, shared, names, chips, notices] = await withDrizzle((db) =>
     Promise.all([
       listEntries(db, user.id),
       reactionTotals(db, user.id),
       listSharedEntryIds(db, user.id),
       namesByEntry(db, user.id),
       nameChips(db, user.id),
+      listResponseNotices(db, user.id),
     ]),
   );
+  // Knowing when someone responds (PRD 6.9b, K6): cards at the top, and a tag on each sunset.
+  const cards = notices.filter((n) => n.cardOpen);
+  const tags = responseTags(notices);
   // With people: the people check said yes, or there are names. Pure sky: neither, sunrises and
   // sunsets alike (PRD 6.11d: no sunrise filter for now).
   const filtered = show === "all" ? all : all.filter((e) => hasPeopleIn(e, names.get(e.id)) === (show === "people"));
@@ -80,6 +88,13 @@ export default async function JournalPage(props: PageProps<"/journal">) {
           <h1 className="font-serif text-title-1">Your Journal</h1>
           {all.length > 0 && view === "photos" && <p className="text-caption text-ink-muted">{photosCount(entries)}</p>}
         </div>
+        {cards.length > 0 && (
+          <ul aria-label="New from friends" className="flex flex-col gap-4">
+            {cards.map((notice) => (
+              <ResponseCard key={notice.target.kind === "entry" ? notice.target.entryId : notice.target.setId} notice={notice} />
+            ))}
+          </ul>
+        )}
         {all.length > 0 && (
           <>
             <ViewToggle view={view} show={show} />
@@ -169,6 +184,7 @@ export default async function JournalPage(props: PageProps<"/journal">) {
               .join(" · ");
             // A copy (Phase 4g): his own story if he wrote one, else the sharer's.
             const story = entry.story ?? entry.copy?.sharedStory ?? null;
+            const responders = tags.get(entry.id);
             return (
               <li key={entry.id}>
                 <Link href={`/journal/${entry.id}`} className="group flex flex-col gap-2">
@@ -180,6 +196,11 @@ export default async function JournalPage(props: PageProps<"/journal">) {
                     loading="lazy"
                     className="group-hover:opacity-90"
                   />
+                  {responders && (
+                    <span className="mt-1 self-start rounded-ss-pill bg-reaction-selected px-3 py-1 text-caption font-bold text-on-reaction">
+                      {newTag(responders)}
+                    </span>
+                  )}
                   <span className="mt-1 text-caption text-ink-muted">
                     <LocalDate iso={entry.takenAt.toISOString()} timeZone={entry.timeZone} />
                     <SunriseMark moment={entry.skyMoment} />

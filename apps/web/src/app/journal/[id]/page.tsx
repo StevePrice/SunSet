@@ -13,9 +13,11 @@ import { reactionTotals } from "@/lib/reactions";
 import { getScore } from "@/lib/scores";
 import { getShareForEntry } from "@/lib/shares";
 import { entryHasStory } from "@/lib/share-message";
+import { markEntryResponsesSeen } from "@/lib/responses";
 import { listClips } from "@/lib/story/clips";
 import { formatDuration } from "@/lib/story/voice";
-import { AppHeader, BottomBar } from "@/components/app-nav";
+import { AppHeader } from "@/components/app-nav";
+import { BottomBar } from "@/components/bottom-bar";
 import { buttonClass, ButtonLink } from "@/components/button";
 import { LocalDate } from "@/components/local-date";
 import { SunriseIcon, SunriseMark } from "@/components/sky-moment";
@@ -59,6 +61,8 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
       namesForEntry(db, user.id, id),
       listAdditions(db, user.id, id),
       entry.copy ? listCopiedClips(db, user.id, id) : [],
+      // Opening the sunset sees what friends sent so far (PRD 6.9b): its tag and card go.
+      markEntryResponsesSeen(db, user.id, id),
     ]);
     return {
       entry,

@@ -35,6 +35,11 @@ type LinkEmail = {
   /** A second, smaller link under the button: "Want to use a password?" Choose a new password. */
   second?: { question: string; label: string; url: string };
   footer?: string;
+  /** The photo under the heading, and the sunset's title under it (K8). */
+  image?: { url: string; alt: string };
+  title?: string;
+  /** A link under the footer: "Turn off these emails". */
+  footerLink?: { label: string; url: string };
 };
 
 const IGNORE = "If you didn't ask for this, you can ignore this email.";
@@ -43,10 +48,12 @@ function linkEmail(to: string, subject: string, email: LinkEmail): EmailMessage 
   const footer = email.footer ?? IGNORE;
   const lines = [
     ...(email.heading ? [email.heading] : []),
+    ...(email.title ? [email.title] : []),
     ...email.paragraphs,
     `${email.action}: ${email.url}`,
     ...(email.second ? [`${email.second.question} ${email.second.label}: ${email.second.url}`] : []),
     footer,
+    ...(email.footerLink ? [`${email.footerLink.label}: ${email.footerLink.url}`] : []),
     copyrightLine(),
   ];
   return { to, subject, text: lines.join("\n\n"), html: linkEmailHtml({ ...email, footer }) };
@@ -63,6 +70,15 @@ function linkEmailHtml(email: LinkEmail & { footer: string }): string {
   const heading = email.heading
     ? `<tr><td style="font-family:${serif};font-size:32px;line-height:38px;font-weight:bold;color:${c.ink};padding-bottom:16px;">${escapeHtml(email.heading)}</td></tr>\n`
     : "";
+  const image = email.image
+    ? `<tr><td style="padding-bottom:24px;"><img src="${escapeHtml(email.image.url)}" alt="${escapeHtml(email.image.alt)}" width="480" style="display:block;border:0;width:100%;max-width:480px;height:auto;border-radius:${radius.lg}px;"></td></tr>\n`
+    : "";
+  const title = email.title
+    ? `<tr><td style="font-family:${serif};font-size:24px;line-height:30px;font-weight:bold;color:${c.ink};padding-bottom:16px;">${escapeHtml(email.title)}</td></tr>\n`
+    : "";
+  const footerLink = email.footerLink
+    ? `<tr><td style="font-size:15px;line-height:20px;padding-bottom:24px;"><a href="${escapeHtml(email.footerLink.url)}" style="color:${c.ink};font-weight:bold;text-decoration:underline;">${escapeHtml(email.footerLink.label)}</a></td></tr>\n`
+    : "";
   const paragraphs = email.paragraphs
     .map((p) => `<tr><td style="font-size:18px;line-height:26px;color:${c.ink};padding-bottom:16px;">${escapeHtml(p)}</td></tr>`)
     .join("\n");
@@ -76,10 +92,10 @@ function linkEmailHtml(email: LinkEmail & { footer: string }): string {
 <tr><td align="center" style="padding:32px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;">
 <tr><td style="padding-bottom:24px;"><img src="${logo}" alt="Sunset Soul" width="180" height="48" style="display:block;border:0;width:180px;height:auto;"></td></tr>
-${heading}${paragraphs}
+${heading}${image}${title}${paragraphs}
 <tr><td style="padding:8px 0 24px;"><a href="${href}" style="display:inline-block;background:${c.action};color:${c.onAction};font-size:17px;font-weight:bold;line-height:22px;text-decoration:none;padding:15px 24px;border-radius:${radius.md}px;">${escapeHtml(email.action)}</a></td></tr>
 ${second}<tr><td style="font-size:15px;line-height:20px;color:${c.inkMuted};padding-bottom:24px;">${escapeHtml(email.footer)}</td></tr>
-<tr><td style="font-size:13px;line-height:18px;color:${c.inkMuted};">${escapeHtml(copyrightLine())}</td></tr>
+${footerLink}<tr><td style="font-size:13px;line-height:18px;color:${c.inkMuted};">${escapeHtml(copyrightLine())}</td></tr>
 </table>
 </td></tr>
 </table>
@@ -134,5 +150,40 @@ export function existingAccountEmail(to: string, url: string): EmailMessage {
     url,
     second: { question: "Want to use a password?", label: "Choose a new password", url: `${new URL(url).origin}/sign-in?mode=forgot` },
     footer: "If this wasn't you, you can ignore this email. Nothing has changed on your account.",
+  });
+}
+
+/**
+ * Someone responded (MVP PRD 6.9b, design K8): one email a day at most, only for people who said
+ * yes. About the newest sunset with responses; any others are mentioned in one line.
+ */
+export function responseEmail(
+  to: string,
+  email: {
+    headline: { text: string; emoji: string | null };
+    title: string | null;
+    /** The photo, from the live share link; none when the link was stopped. */
+    imageUrl: string | null;
+    also: string | null;
+    others: number;
+    action: string;
+    url: string;
+    offUrl: string;
+  },
+): EmailMessage {
+  const heading = email.headline.emoji ? `${email.headline.text} ${email.headline.emoji}` : email.headline.text;
+  const others =
+    email.others > 0
+      ? [`Friends responded to ${email.others === 1 ? "1 more of your sunsets" : `${email.others} more of your sunsets`} too. They're in your Journal.`]
+      : [];
+  return linkEmail(to, email.headline.text, {
+    heading,
+    ...(email.imageUrl && { image: { url: email.imageUrl, alt: email.title ?? "Your sunset" } }),
+    ...(email.title && { title: email.title }),
+    paragraphs: [...(email.also ? [email.also] : []), ...others],
+    action: email.action,
+    url: email.url,
+    footer: "You're getting this because you said yes to an email when someone responds. One email a day at most.",
+    footerLink: { label: "Turn off these emails", url: email.offUrl },
   });
 }

@@ -33,6 +33,13 @@ export const users = pgTable("users", {
   // when the quiet "How levels work" link was tapped (it then stops showing).
   firstLevelEntryId: text("first_level_entry_id"),
   howLevelsTappedAt: timestamp("how_levels_tapped_at", { withTimezone: true }),
+  // "Want an email when someone responds?" (MVP PRD 6.9b, decided December 26, 2026): asked once,
+  // after the first share; no until they say yes. Separate from the two friend emails (Phase 4g).
+  // One email a day at most: when the last one went, and the time it covered responses up to.
+  responseEmails: boolean("response_emails").notNull().default(false),
+  responseEmailAskedAt: timestamp("response_email_asked_at", { withTimezone: true }),
+  responseEmailSentAt: timestamp("response_email_sent_at", { withTimezone: true }),
+  responseEmailsThrough: timestamp("response_emails_through", { withTimezone: true }),
   ...timestamps,
 });
 
@@ -161,6 +168,11 @@ export const entries = pgTable(
     sharedStory: text("shared_story"),
     // "What you added": the words this person sent with Add to the story (4f-4).
     addedStory: text("added_story"),
+    // Knowing when someone responds (MVP PRD 6.9b): reactions, notes and additions after
+    // `responses_seen_at` are new (the "New reaction" tag and the dot on the Journal tab) until the
+    // owner opens the sunset; the Journal card also goes when closed with ×.
+    responsesSeenAt: timestamp("responses_seen_at", { withTimezone: true }),
+    responseCardClosedAt: timestamp("response_card_closed_at", { withTimezone: true }),
     ...timestamps,
   },
   (table) => [
@@ -479,6 +491,9 @@ export const shareSets = pgTable(
     claimedUserId: text("claimed_user_id").references(() => users.id, { onDelete: "set null" }),
     claimedAt: timestamp("claimed_at", { withTimezone: true }),
     stoppedAt: timestamp("stopped_at", { withTimezone: true }),
+    // Replies to the set are new until the owner opens Sunsets with [Name] (as for entries).
+    repliesSeenAt: timestamp("replies_seen_at", { withTimezone: true }),
+    replyCardClosedAt: timestamp("reply_card_closed_at", { withTimezone: true }),
     ...timestamps,
   },
   (table) => [

@@ -1,7 +1,8 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "sunset-staging",
-  "main": ".open-next/worker.js",
+  // OpenNext's worker plus the cron trigger below (worker.ts).
+  "main": "worker.ts",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
@@ -50,6 +51,8 @@
     { "pattern": "staging.sunsetsoul.app", "custom_domain": true },
     { "pattern": "sunsetsoul.app", "custom_domain": true }
   ],
+  // Every hour: send the response emails that are due (PRD 6.9b; worker.ts). Times are UTC.
+  "triggers": { "crons": ["0 * * * *"] },
   "observability": {
     "enabled": true
   }

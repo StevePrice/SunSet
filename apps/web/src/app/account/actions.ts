@@ -9,6 +9,7 @@ import { withDrizzle } from "@/lib/db";
 import { firstNameSchema } from "@/lib/first-name";
 import { setFirstName } from "@/lib/profile";
 import { deleteAccountFiles, deleteOwnAccount, parseAdminEmails } from "@/lib/user-admin";
+import { setResponseEmails } from "@/lib/response-emails";
 import { setAiStoryHelp } from "@/lib/settings";
 
 /** Settings: AI story help on or off. Off is enforced on the server for every AI call. */
@@ -18,6 +19,15 @@ export async function setAiStoryHelpAction(on: boolean): Promise<void> {
   await withDrizzle((db) => setAiStoryHelp(db, user.id, on));
   revalidatePath("/account");
   revalidatePath("/journal", "layout");
+}
+
+/** Settings: the email when someone responds (PRD 6.9b), on or off. */
+export async function setResponseEmailsAction(on: boolean): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/sign-in");
+  await withDrizzle((db) => setResponseEmails(db, user.id, on));
+  await track("response_email_answered", user.id, { yes: on, where: "you_screen" });
+  revalidatePath("/account");
 }
 
 /**
