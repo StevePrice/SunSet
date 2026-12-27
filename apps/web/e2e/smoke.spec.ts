@@ -339,7 +339,7 @@ test("send someone all your sunsets together as one link, and they reply once fo
   expect((await friendPage.goto(path))?.status()).toBe(200);
   await expect(friendPage.getByText(/^Smoke Friend, .+ shared \d+ sunsets? with you$/)).toBeVisible();
   await expect(friendPage.getByRole("heading", { name: "Our sunsets together" })).toBeVisible();
-  await expect(friendPage.getByText("One reply for the whole set. Tap one or more.")).toBeVisible();
+  await expect(friendPage.getByText("One reply for the whole set. Choose one or more.")).toBeVisible();
   await expect(friendPage.getByRole("heading", { name: "Add to the story" })).toHaveCount(0);
   const photo = friendPage.getByRole("list", { name: "The sunsets" }).locator("img").first();
   await expect(photo).toBeVisible();
