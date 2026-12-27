@@ -396,6 +396,26 @@ test("the person in the photo starts a Journal from their link and finds the sun
   await expect(friendPage.getByRole("link", { name: "Add your own story" })).toBeVisible();
   await expect(friendPage.getByRole("button", { name: "Delete from my Journal" })).toBeVisible();
   await expect(friendPage.getByText("Score details")).toHaveCount(0);
+
+  // Later links (Phase 4g, decision 2): a new normal link from the same owner, opened signed in,
+  // offers Add to my Journal, and copies nothing until it's tapped.
+  await page.goto("/journal/new");
+  await page.locator('input[type="file"]').last().setInputFiles("e2e/fixtures/sunset.jpg");
+  await page.getByRole("button", { name: "Save for now" }).click();
+  await expect(page).toHaveURL(/\/journal\/(?!new$)[\w-]+$/);
+  await page.evaluate(() => delete (window as unknown as { shared?: ShareData }).shared);
+  await page.getByRole("button", { name: "Share", exact: true }).click();
+  const second = await page.waitForFunction(() => (window as unknown as { shared?: ShareData }).shared);
+  const secondPath = new URL((await second.jsonValue())!.url!).pathname;
+  await friendPage.goto(secondPath);
+  const keep = friendPage.locator("main footer");
+  await expect(keep.getByRole("heading", { name: "Keep it in your Journal" })).toBeVisible();
+  await keep.getByRole("button", { name: "Add to my Journal" }).click();
+  await expect(keep.getByRole("status")).toContainText("Added to your Journal.");
+  await keep.getByRole("link", { name: "See it" }).click();
+  await expect(friendPage.getByText("Shared by Smoke Tester")).toBeVisible();
+  await friendPage.goto(secondPath);
+  await expect(friendPage.getByRole("button", { name: "Add to my Journal" })).toHaveCount(0);
   await friend.close();
 
   // Louise is told (Build Spec 2.8, 1.5): a card in her Journal, "saved it", and one email.

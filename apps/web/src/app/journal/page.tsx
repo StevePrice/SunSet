@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { withDrizzle } from "@/lib/db";
 import { CLAIM_COOKIE, parseClaimCookie } from "@/lib/claims";
+import { KEEP_COOKIE } from "@/lib/keep-cookie";
 import { listEntries } from "@/lib/entries";
 import { track } from "@/lib/analytics";
 import {
@@ -57,6 +58,8 @@ export default async function JournalPage(props: PageProps<"/journal">) {
   // first, once. Sign-in always lands here, so this is the one place it's checked.
   const claim = parseClaimCookie(cookieStore.get(CLAIM_COOKIE)?.value);
   if (claim && !claim.offered) redirect("/claim");
+  // Save it to my Journal (Phase 4g, 1.4): the sunset a friend sent becomes their first entry.
+  if (cookieStore.get(KEEP_COOKIE)) redirect("/keep");
   const view = parseJournalView(params.view, cookieStore.get(JOURNAL_VIEW_COOKIE)?.value);
   const show = parseJournalShow(params.show, cookieStore.get(JOURNAL_SHOW_COOKIE)?.value);
   const [all, reactions, shared, names, chips, notices, explore, friendNotices, saved, sentBackNotices] = await withDrizzle((db) =>

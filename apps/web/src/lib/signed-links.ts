@@ -83,3 +83,21 @@ export async function sentBackPhotoUrl(origin: string, secret: string, sentBackI
   url.searchParams.set("s", await sentBackPhotoSignature(secret, sentBackId));
   return url.toString();
 }
+
+// Save it to my Journal (Phase 4g, Build Spec 1.4): the keep cookie names a sunset the friend sent,
+// signed, so nobody can set the cookie by hand to keep someone else's.
+export function keepSignature(secret: string, sentBackId: string): Promise<string> {
+  return hmac(secret, `keep-sent-back:${sentBackId}`);
+}
+
+/** "<id>.<signature>" */
+export async function keepCookieValue(secret: string, sentBackId: string): Promise<string> {
+  return `${sentBackId}.${await keepSignature(secret, sentBackId)}`;
+}
+
+/** The sunset's id, if the cookie is genuine. */
+export async function parseKeepCookie(secret: string, value: string | undefined): Promise<string | null> {
+  const [id, signature, extra] = (value ?? "").split(".");
+  if (!id || !signature || extra !== undefined || !/^[0-9A-Za-z]{22}$/.test(id)) return null;
+  return same(await keepSignature(secret, id), signature) ? id : null;
+}
