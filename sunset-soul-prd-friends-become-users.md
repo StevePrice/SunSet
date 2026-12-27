@@ -156,7 +156,7 @@ The app has each account holder's sign-in email (friends who haven't joined have
 - Replying to reactions
 
 ## 9. Open questions
-- [ ] When Steve shares his copy, does the Share Page show his own story, Louise's story, or both? (Suggested: his story if he wrote one, otherwise Louise's, labelled "Louise's story".)
+- [x] When Steve shares his copy, the Share Page shows his own story if he wrote one, otherwise Louise's, labelled "Louise's story". **Decided December 26, 2026.**
 - [x] Louise's notices (Steve joined, Steve sent one back) also go by email, one email per event (B3). **Decided November 24.**
 - [x] After Steve joins, each new link from Louise needs one tap, **Add to my Journal**, to copy it (no automatic copies). **Decided November 29** (Steve's proposal, confirmed by Louise; replaces the November 24 decision).
 - [x] Steve's copy gets the general (town-level) location, so it can appear on his own Sunset Map later. **Decided November 24.**

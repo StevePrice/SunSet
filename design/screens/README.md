@@ -126,3 +126,28 @@ The reaction icon comparison picture (16) was removed on November 22: the sunset
 | 53 | You: "Know someone who'd love Sunset Soul?" and Invite a friend (G4) | 6.12d | [dark](dark/53-you-invite-a-friend.jpg) | [light](light/53-you-invite-a-friend.jpg) |
 
 - Pictures 30b and 46–53 were made November 29, 2026 from the live designs, with the design system's fonts and the real logo files.
+
+**Journey K · Explore, new reactions and notices** (December 26, 2026; [plan](../../sunset-soul-plan-explore.md), [MVP PRD 6.14, 6.9a and 6.9b](../../sunset-soul-prd.md))
+
+| # | Screen | PRD | Dark | Light |
+|---|---|---|---|---|
+| K1 | Explore: sunsets people chose to post, newest first | 6.14 | [dark](dark/k01-explore.jpg) | [light](light/k01-explore.jpg) |
+| K2 | One sunset, opened: read the story, react, add your own | 6.14 | [dark](dark/k02-one-sunset-opened.jpg) | [light](light/k02-one-sunset-opened.jpg) |
+| K3 | Before you post: choose whether to include the story, see how it looks | 6.14 | [dark](dark/k03-before-you-post.jpg) | [light](light/k03-before-you-post.jpg) |
+| K4 | Your sunset's page: Share stays first, Post to Sunset Soul under it | 6.14 | [dark](dark/k04-your-sunset-post-button.jpg) | [light](light/k04-your-sunset-post-button.jpg) |
+| K5 | After posting: reactions from Explore, and Remove from Explore | 6.14 | [dark](dark/k05-your-sunset-on-explore.jpg) | [light](light/k05-your-sunset-on-explore.jpg) |
+| K6 | Your Journal when someone responds: cards at the top, and a New tag | 6.9b | [dark](dark/k06-journal-new-reactions.jpg) | [light](light/k06-journal-new-reactions.jpg) |
+| K7 | After your first share: ask before sending any email | 6.9b | [dark](dark/k07-email-question.jpg) | [light](light/k07-email-question.jpg) |
+| K8 | The email, only for people who said yes | 6.9b | [dark](dark/k08-email-someone-responded.jpg) | [light](light/k08-email-someone-responded.jpg) |
+| K9 | Share Page with the new reactions (friends still tap Send) | 6.9a | [dark](dark/k09-share-page-emoji-reactions.jpg) | [light](light/k09-share-page-emoji-reactions.jpg) |
+| K10 | Explore: the end of the list | 6.14 | [dark](dark/k10-explore-end-of-list.jpg) | [light](light/k10-explore-end-of-list.jpg) |
+| K11 | Only when there are people in the photo: one more check | 6.14 | [dark](dark/k11-people-in-this-photo.jpg) | [light](light/k11-people-in-this-photo.jpg) |
+| K12 | When a photo can't be posted (it may show a child) | 6.14 | [dark](dark/k12-cant-be-posted.jpg) | [light](light/k12-cant-be-posted.jpg) |
+| K13 | The three dots: report or block | 6.14 | [dark](dark/k13-report-or-block.jpg) | [light](light/k13-report-or-block.jpg) |
+| K14 | Report: pick a reason | 6.14 | [dark](dark/k14-report-reasons.jpg) | [light](light/k14-report-reasons.jpg) |
+| K15 | After reporting: thank you | 6.14 | [dark](dark/k15-report-thank-you.jpg) | [light](light/k15-report-thank-you.jpg) |
+| K16 | Empty Journal: a link to see sunsets from other people | 6.14 | [dark](dark/k16-empty-journal-link.jpg) | [light](light/k16-empty-journal-link.jpg) |
+
+- Reactions are now **emoji with words**, so older pictures that show the line icons (24, 25, 27, 35 and others) are out of date on that point only. The phone draws its own emoji, so they look a little different on iPhone and Android.
+- The choice on K3 and the box on K11 are drawn after the person has tapped them. Both start empty.
+- The sample photos don't really show people. Maria, David and Ana, and the stories by them and by Steve (K10), are made up.

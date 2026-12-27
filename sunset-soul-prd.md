@@ -1,6 +1,6 @@
 # Sunset Soul — Product Requirements Document (PRD)
 **Status:** Draft — MVP scope
-**Last updated:** December 26, 2026 (**Share sends only the link**: a friend who got a sunset by text received two pictures, the Stories picture and the link preview, and only the link opened the Share Page; now Share sends one link with a short message, and the Stories picture waits for the phone app; changes in 6.6, 6.9c and 7; designs: Journey J). Previously December 5, 2026 (**friends react first and give their name at Send**: on the Share Page the reactions, the reply box and the mic work as soon as the page opens, and the first-name box sits just above Send instead of blocking the page; changes in 6.9a, 6.9b, 6.10e and 7; designs: Journey I). Previously December 2, 2026 (the web address moves to **sunsetsoulstories.com**, main address www.sunsetsoulstories.com; old sunsetsoul.app links redirect). Previously December 1, 2026 (new **6.13 Public pages**: the homepage and a new **FAQ page with an About Sunset Soul section**, the two pages anyone can see without signing in; a **Questions and help** row on the You screen and small FAQ links on the homepage and the Sign in screen; changes in 6.13, 7 and 9). Previously November 30, 2026 (**rarity levels replace the score number**, agreed with Steve: four levels, **Everyday · Special · Extraordinary · Once in a Lifetime**; the photo's four scores set the starting level and the owner's story can move it up one for a meaningful moment; full detail in `sunset-soul-prd-rarity-levels.md`; changes in 1, 3, 5, 6.3, 6.4, 6.4a, 6.4b, 6.5, 6.7, 6.9b, 6.10, 7, 8 and 9). Previously November 29, 2026 (new **6.12 Inviting friends to start their own sunset Journal**: the Share Page link now reads **"Start your own sunset Journal"** with the line **"Keep your sunsets and the stories behind them."**; share images carry the Sunset Soul name with the logo; an **Invite a friend** row on the You screen and a one-time invite card on From your friends. Also new **6.11 Sunrises**: each entry is labeled Sunrise or Sunset from the photo's time and place, with a Sunset | Sunrise switch on New sunset; **no sunrise filter for now** (moved to the Later List); **"Pure sunset" renamed "Pure sky"**; scoring (6.4, 6.4a, 6.4b), the AI title and the safety check accept sunrises; the Share Page and email say "sunrise" for sunrises). Previously November 28, 2026 (6.9a: shorter Share Page, one-row reactions, one reply box with a mic; 6.10f: "Share my story" choice cards replace the Include my voice switch, With my voice chosen to start; 6.10d: shared sets include the voice). Previously November 24, 2026 (6.3: place details for the future Sunset Map, mostly already saved by the app; see "Your Sunset Map" in `sunset-soul-later-list.md`. Wording: friends now **"Add to the story"**, replacing "side of the story" and "memory"). Previously November 22, 2026 (added 6.10 Sunsets Together and the November 22 wording decisions; see `sunset-soul-build-spec-sunsets-together.md`) and November 8, 2026 (MVP flow fixes; see `sunset-soul-build-spec-flow-fixes.md`)
+**Last updated:** December 26, 2026 (new **6.14 Explore**, sunsets people choose to post, comes before the globe in 6.7; **reactions become emoji with words** and the page says to tap them; **people are told when someone responds**; changes in 6.5, 6.7, 6.9a, 6.9b, 6.10, 7 and 9; full detail in `sunset-soul-plan-explore.md`; designs: Journey K. Also **Share sends only the link**: a friend who got a sunset by text received two pictures, the Stories picture and the link preview, and only the link opened the Share Page; now Share sends one link with a short message, and the Stories picture waits for the phone app; changes in 6.6, 6.9c and 7; designs: Journey J). Previously December 5, 2026 (**friends react first and give their name at Send**: on the Share Page the reactions, the reply box and the mic work as soon as the page opens, and the first-name box sits just above Send instead of blocking the page; changes in 6.9a, 6.9b, 6.10e and 7; designs: Journey I). Previously December 2, 2026 (the web address moves to **sunsetsoulstories.com**, main address www.sunsetsoulstories.com; old sunsetsoul.app links redirect). Previously December 1, 2026 (new **6.13 Public pages**: the homepage and a new **FAQ page with an About Sunset Soul section**, the two pages anyone can see without signing in; a **Questions and help** row on the You screen and small FAQ links on the homepage and the Sign in screen; changes in 6.13, 7 and 9). Previously November 30, 2026 (**rarity levels replace the score number**, agreed with Steve: four levels, **Everyday · Special · Extraordinary · Once in a Lifetime**; the photo's four scores set the starting level and the owner's story can move it up one for a meaningful moment; full detail in `sunset-soul-prd-rarity-levels.md`; changes in 1, 3, 5, 6.3, 6.4, 6.4a, 6.4b, 6.5, 6.7, 6.9b, 6.10, 7, 8 and 9). Previously November 29, 2026 (new **6.12 Inviting friends to start their own sunset Journal**: the Share Page link now reads **"Start your own sunset Journal"** with the line **"Keep your sunsets and the stories behind them."**; share images carry the Sunset Soul name with the logo; an **Invite a friend** row on the You screen and a one-time invite card on From your friends. Also new **6.11 Sunrises**: each entry is labeled Sunrise or Sunset from the photo's time and place, with a Sunset | Sunrise switch on New sunset; **no sunrise filter for now** (moved to the Later List); **"Pure sunset" renamed "Pure sky"**; scoring (6.4, 6.4a, 6.4b), the AI title and the safety check accept sunrises; the Share Page and email say "sunrise" for sunrises). Previously November 28, 2026 (6.9a: shorter Share Page, one-row reactions, one reply box with a mic; 6.10f: "Share my story" choice cards replace the Include my voice switch, With my voice chosen to start; 6.10d: shared sets include the voice). Previously November 24, 2026 (6.3: place details for the future Sunset Map, mostly already saved by the app; see "Your Sunset Map" in `sunset-soul-later-list.md`. Wording: friends now **"Add to the story"**, replacing "side of the story" and "memory"). Previously November 22, 2026 (added 6.10 Sunsets Together and the November 22 wording decisions; see `sunset-soul-build-spec-sunsets-together.md`) and November 8, 2026 (MVP flow fixes; see `sunset-soul-build-spec-flow-fixes.md`)
 **Companion docs:** Sunset Soul – Concept & Strategy (sunset-soul-concept.md) · Rarity Levels PRD (sunset-soul-prd-rarity-levels.md) · Build Spec, Phase 4e flow fixes (sunset-soul-build-spec-flow-fixes.md) · Build Spec, Phase 4f Sunsets Together (sunset-soul-build-spec-sunsets-together.md) · Later List (sunset-soul-later-list.md) · Public pages: Build Spec, Homepage (sunset-soul-build-spec-homepage.md) · FAQ page copy (sunset-soul-faq-page.md) · Build Spec, Search and AI answer readiness (sunset-soul-build-spec-seo-aeo.md) · Build Spec, Keep private pages out of search (sunset-soul-build-spec-private-pages-out-of-search.md)
 
 ---
@@ -163,7 +163,7 @@ Everyday people who are moved by beautiful, fleeting moments — not photographe
 - Shared entries show "Shared · [n] reactions" (see 6.9)
 - Entries are private by default
 - User can open an entry to view full detail: photo (full bleed), title, date and place (with "Sunrise" for sunrises, 6.11c), the level card (6.4), full story, the recording if spoken, names ("With Steve"), what friends added to the story, Share, the "See what friends sent" row, Score details (closed), Delete
-- **Navigation:** a header with the logo and a **New sunset** button (camera icon) on the main screens, and a bottom bar with **Journal · You**. Hidden while saving a sunset or telling a story; never on the Share Page.
+- **Navigation:** a header with the logo and a **New sunset** button (camera icon) on the main screens, and a bottom bar with **Journal · You** (**Journal · Explore · You** once 6.14 is built). Hidden while saving a sunset or telling a story; never on the Share Page.
 
 ### 6.6 Sharing (Share-Out, MVP)
 - **Share** is the main button on Entry Detail. In the MVP (web app) it creates the link if needed and opens the phone's share menu right away; the link settings (Copy link, place name, Stop sharing) live on the From your friends screen.
@@ -204,6 +204,7 @@ Everyday people who are moved by beautiful, fleeting moments — not photographe
   - All copies are compressed (JPEG or similar) to keep file sizes small.
 
 ### 6.7 Live Global Map
+- **Later, after Explore (decided December 26, 2026):** public sunsets start as a simple page, **Explore** (6.14), so it never looks empty. The globe comes once there are photos from many places, and the time limit below only once there are enough photos to need one.
 - Separate map view showing sunsets that users have explicitly chosen to post publicly (distinct action from friend share-out)
 - Posted entries appear as pins/markers at a general (non-precise) location
 - **Retention logic:**
@@ -229,10 +230,11 @@ The web page that opens when a friend taps a shared link. Its look matches the f
 - Below it: the entry's title, date and place, and story (if present). **No score.** Long stories show the first four lines with **Read more** (decided November 28, 2026, to shorten the page).
 - If the user chose to include their voice: a play button, *"Hear [Name] tell it"*, above the story (see 6.10f)
 - **An invitation above the reactions,** asking the friend to reply to the sender:
-  - Heading: **"Let [Name] know you saw it"**
-  - Smaller line underneath: **"Tap one or more."**
-- Four reaction buttons in **one row** (icon on top, label and count underneath; decided November 28, 2026): **Wow**, **Wish I was there**, **Love this!**, **Sending hugs**
-  - Rounded "pill" buttons with a line icon in the Sunset Soul style beside each word (Wow: sun with rays; Wish I was there: horizon; Love this!: heart; Sending hugs: a person with open arms). No emoji.
+  - Heading: **"Tap to let [Name] know you saw it"** (changed December 26, 2026, so it's clear the reactions are for tapping)
+  - Smaller line underneath: **"Choose one or more."**
+  - After the first tap: **"Got it. Now tap Send below."**
+- Four reaction buttons in **one row** (emoji on top, label and count underneath; decided November 28, 2026): **Wow**, **Wish I was there**, **Love this!**, **Sending hugs**
+  - Outlined buttons with a familiar **emoji above the words** (decided December 26, 2026, replacing the brand line icons and the "no emoji" rule for reactions): 😮 Wow, 🌅 Wish I was there (and "I was there!"), ❤️ Love this!, 🤗 Sending hugs. The words always show, because they carry the meaning. The emoji are the phone's own, so they look a little different on iPhone and Android. The same four are used on Explore (6.14).
   - Sending hugs responds to the person, so it fits happy and bittersweet stories alike.
 - **Friends react first and give their name at Send** (decided December 5, 2026, after the live page was found locking the reactions, the reply box and the mic behind a name box with a Continue button):
   - The reactions, the reply box and the mic all work as soon as the page opens. Nothing is faded or locked.
@@ -261,6 +263,11 @@ A screen opened from Entry Detail. The title is **"From your friends"**. The row
 - A **Share again** button (same as 6.6)
 - **Link settings:** Copy link, the place name friends see, and Stop sharing (moved here from Entry Detail)
 
+**Knowing when someone responds (decided December 26, 2026)**
+- **In the app:** a dot on the Journal tab, a card at the top of the Journal ("Steve loved your sunset"), and a "New reaction" tag on that sunset until it's opened. Covers reactions and replies from friends, and reactions from Explore.
+- **By email, only for people who say yes:** the first time someone shares a sunset, the app asks **"Want an email when someone responds?"** (**Yes, please** · **No, thanks**). One email a day at most, family and friends only (never Explore), with a link to turn it off and the choice on the You screen.
+- No reminder emails in the beta.
+
 **Rules**
 - Reactions are positive only. No negative reactions and no reactions about the score. **Reactions never change a sunset's level** (6.4).
 - A friend can choose more than one reaction.
@@ -285,7 +292,7 @@ When a sunset is shared by email, the email works like a postcard that invites t
 - (Voice from friends is now in the MVP as part of Add to the story, 6.10e.)
 - "Send one back" — friend replies with their own sunset (now planned: see the Friends Become Users PRD)
 - Replying to a friend's reaction
-- Push notification when a friend reacts
+- Push notification when a friend reacts (the in-app notices and the optional email in 6.9b come first)
 
 ### 6.10 Sunsets Together (people in your sunsets)
 
@@ -357,7 +364,7 @@ When a sunset is shared by email, the email works like a postcard that invites t
 - The Wow line never identifies people (6.4a).
 - People in a photo never raise its score or its level by themselves, and appearance is never judged.
 - Names, what friends add to the story, and the user's voice are private to the user unless the user shares them as described above.
-- Public map (later phase): photos with people are not posted by default. Before posting one: "There are people in this photo. Post it publicly anyway?" **Photos of children are never allowed on the public map.**
+- Explore (6.14) and the later globe: before a photo with people is posted, the app says so and the person confirms they're okay with it and that there are no children in it. **Photos of children are never allowed;** AI also checks every photo.
 
 #### Sunsets Together — Phase 2 (not in MVP)
 - Gift a sunset: send a sunset as a card on a chosen date (anniversary, birthday), with a personal message
@@ -484,6 +491,19 @@ People in our 50 to 65 audience often look for answers before they commit, and f
 - **Only the homepage, the FAQ, Privacy and Terms are listed in search.** Share Pages, the Journal, sign-in and every signed-in screen are kept out, and AI crawlers are kept off Share Pages entirely (`sunset-soul-build-spec-private-pages-out-of-search.md`, merged December 1).
 - **Analytics (PostHog):** `home_viewed` (homepage spec), `page_viewed` for `/faq` with where the visitor came from, so we can see visits from search engines and AI tools, and sign-ups from the FAQ through `/join?from=faq`. Also count taps on the new FAQ links: `faq_link_tapped` with where (`home_closing`, `sign_in`, `you_screen`).
 
+### 6.14 Explore (added December 26, 2026)
+
+**Purpose:** a page where people on Sunset Soul can see sunsets others chose to post, read the stories behind them, react, and add their own. It gives people something new to see each time they open the app, and a reason to post. Sharing with family and friends stays the heart of the app.
+
+**Full detail:** `sunset-soul-plan-explore.md`. **Designs:** Journey K (K1 to K16), pictures k01 to k16 in `design/screens/`.
+
+- **Who sees it:** only people signed in to Sunset Soul. A new tab: **Journal · Explore · You**. The app still opens on the Journal.
+- **The page:** newest first, ten at a time with **Show more sunsets**, and an end ("You've seen them all"). No time limit for now. No level or score.
+- **Posting is separate from Share:** **Post to Sunset Soul**, under Share on Entry Detail. The app asks every time whether to include the written story. **Remove from Explore** any time.
+- **Private stays private:** first name and town only; never the exact location, names in the photo, or voice recordings.
+- **Safety:** the sunset and safety check, the people and children checks, Report and Block. Louise and Steve check reports within a day. Sunsets a friend shared with you can't be posted.
+- No comments, no followers, no ranking.
+
 ## 7. Screens (MVP)
 
 Designs for every MVP screen, in dark and light mode: https://claude.ai/artifact/XCsz8MDaV7vdQPb6UM5Wd2 (screen-by-screen detail in `sunset-soul-build-spec-flow-fixes.md`).
@@ -501,6 +521,7 @@ Designs for every MVP screen, in dark and light mode: https://claude.ai/artifact
 11. **Before you share** — "Who are you sending this to?" and "Share my story" (With my voice / Just the written story) (shown only when they apply)
 12. **Rarity levels** (6.4) — the reveal, the level card, "What made it special?" (with "It was once in a lifetime"), Score details, Journal marks and "Show my best", "How levels work": Journey H (H1–H10, H6b, H6c, H9b), pictures in `design/screens/` (h01–h10)
 13. **Live Map** and **Settings** — later; designed right before they're built (see the Later List)
+    - **Explore** (6.14) and the new reactions: Journey K, pictures k01 to k16
 14. **Homepage (web, public)** (6.13a): what Sunset Soul is, the three steps, Start your own Journal, "Have questions? Read the FAQ."; designs in `sunset-soul-build-spec-homepage.md`
 15. **FAQ (web, public)** (6.13b): About Sunset Soul (Louise and Steve's story and photo), then about 25 questions in five groups, then Start your own Journal; designs: https://claude.ai/artifact/C31m53SBzi3KuF7RWCQ9CW
 
@@ -539,7 +560,7 @@ The full list of later features lives in `sunset-soul-later-list.md`.
 - [ ] Friend Reactions: can the user turn reactions off for a specific share?
 - [ ] Sunsets Together: character limit for what friends type when they add to the story (about 500?)
 - [ ] Sunsets Together: confirm the photo fingerprint can be saved cheaply in the MVP (optional)
-- [ ] Public map (later): how to tell when a photo includes children (AI check plus the user's confirmation)
+- [x] Public photos: how to tell when a photo includes children. **Decided December 26, 2026:** an AI check on every photo, plus the person's confirmation when there are people in it (6.14)
 - [ ] Place details (6.3, for Steve, later): how named spots like Torrey Pines get named, and whether state and country are stored on each entry or looked up from its location
 - [ ] Sunrises (6.11, for Steve): when 6.11 is built, relative to Release A
 
@@ -564,3 +585,5 @@ The full list of later features lives in `sunset-soul-later-list.md`.
 **Decided December 5, 2026 (Share Page: react first, name at Send):** the live Share Page locked the reactions, the reply box and the mic until a friend typed a first name and tapped Continue. Now everything works as soon as the page opens, and the first-name box sits just above Send, with a gentle note if Send is tapped without a name and "Sending as [Name] · Not you?" once the name is remembered on that device. No Continue button, so Send stays the one main button. Personal links never show the box. Reported as a GitHub issue; designs: Journey I on both pages of the screens canvas (6.9a, 6.9b, 6.10e).
 
 **Decided December 26, 2026 (sharing by text: one link):** a friend who got a sunset by text received two pictures, the tall Stories picture and the link preview, and only the link opened the Share Page. Share now sends only the link with a short message: "I wanted to share this with you. Tap to read the story and respond:" (or "I wanted to share this with you. Tap to respond:" when there's no story). No "Post to Stories" choice for now; the Stories picture waits for the phone app's share panel. This also stops the huge photo in shared-by-email sunsets (6.6, 6.9c). Designs: Journey J on both pages of the screens canvas.
+
+**Decided December 26, 2026 (Explore, reactions and notices):** public sunsets start as **Explore**, a members-only page of sunsets people choose to post, before any globe or time limit (6.14). Reactions become emoji with words, with a heading that says to tap them (6.9a). People see new responses in the Journal, and can say yes to one email a day at most when family or friends respond (6.9b). No reminder emails in the beta. Designs: Journey K.
