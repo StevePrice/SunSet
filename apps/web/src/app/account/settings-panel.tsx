@@ -5,7 +5,7 @@ import { AiPrivacyText } from "@/components/ai-privacy";
 import { buttonClass } from "@/components/button";
 import { noticeClass } from "@/components/styles";
 import { deleteAllRecordingsAction } from "../journal/actions";
-import { setAiStoryHelpAction, setResponseEmailsAction } from "./actions";
+import { setAiStoryHelpAction, setFriendEmailsAction, setResponseEmailsAction } from "./actions";
 
 const plural = (n: number) => (n === 1 ? "1 recording" : `${n} recordings`);
 
@@ -13,11 +13,14 @@ export function SettingsPanel({
   aiStoryHelp,
   recordings,
   responseEmails,
+  friendEmails,
 }: {
   aiStoryHelp: boolean;
   recordings: number;
   /** The email when someone responds (PRD 6.9b): off until they say yes. */
   responseEmails: boolean;
+  /** The friend emails (Phase 4g, 1.5): on to start. */
+  friendEmails: boolean;
 }) {
   const [pending, startPending] = useTransition();
   const [confirming, setConfirming] = useState(false);
@@ -60,6 +63,23 @@ export function SettingsPanel({
           onClick={() => startPending(() => setResponseEmailsAction(!responseEmails))}
         >
           {responseEmails ? "Turn off these emails" : "Turn on these emails"}
+        </button>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <h3 className="text-label font-bold">Email when a friend starts a Journal</h3>
+        <p className="text-ink-muted">
+          {friendEmails
+            ? "On. When someone starts a Journal with sunsets you shared, we email you."
+            : "Off. You'll see it in your Journal."}
+        </p>
+        <button
+          type="button"
+          disabled={pending}
+          className={buttonClass("secondary", "w-full")}
+          onClick={() => startPending(() => setFriendEmailsAction(!friendEmails))}
+        >
+          {friendEmails ? "Turn off these emails" : "Turn on these emails"}
         </button>
       </div>
 

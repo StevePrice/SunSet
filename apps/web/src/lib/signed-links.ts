@@ -36,6 +36,26 @@ export async function emailsOffUrl(origin: string, secret: string, userId: strin
   return url.toString();
 }
 
+/** Which emails a Turn off link is for: the response email (6.9b) or the friend emails (4g, 1.5). */
+export type EmailsKind = "responses" | "friends";
+
+export function friendEmailsOffSignature(secret: string, userId: string): Promise<string> {
+  return hmac(secret, `friend-emails-off:${userId}`);
+}
+
+export async function checkFriendEmailsOffSignature(secret: string, userId: string, signature: string): Promise<boolean> {
+  return same(await friendEmailsOffSignature(secret, userId), signature);
+}
+
+/** The "Turn off these emails" link in the friend emails, for one account. */
+export async function friendEmailsOffUrl(origin: string, secret: string, userId: string): Promise<string> {
+  const url = new URL("/emails/off", origin);
+  url.searchParams.set("u", userId);
+  url.searchParams.set("s", await friendEmailsOffSignature(secret, userId));
+  url.searchParams.set("k", "friends");
+  return url.toString();
+}
+
 /** The hourly response emails job (worker.ts → /api/jobs/response-emails). */
 export const RESPONSE_EMAILS_JOB = "response-emails";
 

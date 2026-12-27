@@ -24,6 +24,7 @@ import {
   users,
 } from "@/db/schema";
 import { logAdminAction } from "@/lib/admin-log";
+import { recordFriendJoined, type FriendNotice } from "@/lib/friend-notices";
 import type { Db } from "@/lib/db";
 import { photoKey } from "@/lib/entries";
 import { MAX_PLACE_DISTANCE_METERS } from "@/lib/places";
@@ -318,14 +319,20 @@ export async function claimSunsets(
   userId: string,
   ref: ClaimRef,
   entryIds: string[],
-): Promise<{ added: number; ownerName: string; offered: number } | null> {
+): Promise<{ added: number; ownerName: string; offered: number; ownerId: string; notice: FriendNotice | null } | null> {
   const claim = await findClaimable(db, ref, userId);
   if (!claim) return null;
   const wanted = new Set(entryIds);
   const picked = claim.items.filter((item) => wanted.has(item.entryId));
   const copiedAt = new Date();
   let added = 0;
-  for (const item of picked) if (await copyEntry(db, bucket, userId, claim, item, copiedAt)) added++;
+  let firstAdded: string | null = null;
+  for (const item of picked) {
+    if (await copyEntry(db, bucket, userId, claim, item, copiedAt)) {
+      added++;
+      firstAdded ??= item.entryId;
+    }
+  }
 
   const recipientIds = picked.flatMap((i) => i.recipientIds);
   if (recipientIds.length) {
@@ -341,7 +348,9 @@ export async function claimSunsets(
       .set({ claimedUserId: userId, claimedAt: copiedAt })
       .where(and(inArray(shareSets.id, setIds), isNull(shareSets.claimedUserId)));
   }
-  return { added, ownerName: claim.ownerName, offered: claim.items.length };
+  // Louise is told (Build Spec 1.3, 2.8): a card in her Journal, and the email (the caller sends it).
+  const notice = await recordFriendJoined(db, { ownerId: claim.ownerId, friendUserId: userId, personName: claim.personName, count: added, photoEntryId: firstAdded });
+  return { added, ownerName: claim.ownerName, offered: claim.items.length, ownerId: claim.ownerId, notice };
 }
 
 /** "None of these are mine" (2.4b): copies nothing and lets the team know. */

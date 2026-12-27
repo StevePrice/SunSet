@@ -40,6 +40,9 @@ export const users = pgTable("users", {
   responseEmailAskedAt: timestamp("response_email_asked_at", { withTimezone: true }),
   responseEmailSentAt: timestamp("response_email_sent_at", { withTimezone: true }),
   responseEmailsThrough: timestamp("response_emails_through", { withTimezone: true }),
+  // The friend emails (Phase 4g, Build Spec 1.5): "Steve started his Journal with your sunsets" and
+  // "Steve sent you a sunset". On to start; each email has a Turn off these emails link.
+  friendEmails: boolean("friend_emails").notNull().default(true),
   ...timestamps,
 });
 
@@ -731,4 +734,31 @@ export const exploreBlocks = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.blockerId, table.blockedId] }), index("explore_blocks_blocked_idx").on(table.blockedId)],
+);
+
+// Notices for the owner from Friends Become Users (Phase 4g, Build Spec 1.3 and 2.8): "Steve
+// started his Journal with 8 of your sunsets together." One per claim. The card shows at the top
+// of the Journal until dismissed with × or "Not Steve?" (which also tells the team).
+// `person_name` is the name Louise used on the links (for Sunsets with Steve); `friend_name` is
+// the first name on Steve's new account.
+export const friendNotices = pgTable(
+  "friend_notices",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // friend_joined (Send Louise a sunset adds sent_back)
+    kind: text("kind").notNull(),
+    friendUserId: text("friend_user_id").references(() => users.id, { onDelete: "set null" }),
+    friendName: text("friend_name").notNull(),
+    personName: text("person_name").notNull(),
+    count: integer("count").notNull(),
+    // One of the owner's sunsets the friend saved, for the card's photo.
+    photoEntryId: text("photo_entry_id").references(() => entries.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    dismissedAt: timestamp("dismissed_at", { withTimezone: true }),
+    notThemAt: timestamp("not_them_at", { withTimezone: true }),
+  },
+  (table) => [index("friend_notices_user_idx").on(table.userId, table.createdAt.desc())],
 );

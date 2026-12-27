@@ -17,6 +17,7 @@ import { ButtonLink } from "@/components/button";
 import { getShareForEntry, recipientVisitorIds, shareVoiceLinks } from "@/lib/shares";
 import { LocalDate } from "@/components/local-date";
 import { AppHeader } from "@/components/app-nav";
+import { savedBy } from "@/lib/friend-notices";
 import { BottomBar } from "@/components/bottom-bar";
 import { InviteCard } from "@/components/invite-card";
 import { PhotoCard } from "@/components/photo-card";
@@ -38,12 +39,13 @@ export default async function AfterglowPage(props: PageProps<"/journal/[id]/afte
   const found = await withDrizzle(async (db) => {
     const entry = await getEntry(db, user.id, id);
     if (!entry) return null;
-    const [afterglow, share, names, clips, additions] = await Promise.all([
+    const [afterglow, share, names, clips, additions, saved] = await Promise.all([
       getAfterglow(db, user.id, id),
       getShareForEntry(db, user.id, id),
       namesForEntry(db, user.id, id),
       listClips(db, user.id, id),
       listAdditions(db, user.id, id),
+      savedBy(db, user.id, [id]),
       // What friends sent is on this screen, so it's all seen now (PRD 6.9b).
       markEntryResponsesSeen(db, user.id, id),
     ]);
@@ -67,11 +69,12 @@ export default async function AfterglowPage(props: PageProps<"/journal/[id]/afte
         additions,
         invite,
         firstInvite,
+        savedNames: saved.get(id) ?? [],
       }
     );
   });
   if (!found) notFound();
-  const { entry, afterglow, share, inPhoto, voice, askFirst, additions, invite, firstInvite } = found;
+  const { entry, afterglow, share, inPhoto, voice, askFirst, additions, invite, firstInvite, savedNames } = found;
   if (firstInvite) await track("invite_card_shown", user.id);
   if ((await props.searchParams).from === "notice") await track("response_card_opened", user.id, { set: false });
   const { env } = await getCloudflareContext({ async: true });
@@ -86,7 +89,18 @@ export default async function AfterglowPage(props: PageProps<"/journal/[id]/afte
 
       <div className="flex items-center gap-4">
         <PhotoCard src={`/api/photos/${entry.id}/thumb`} alt="" square corners="sm" className="w-20 shrink-0" />
-        <p className="font-serif text-title-3">{entry.title ?? <LocalDate iso={entry.takenAt.toISOString()} timeZone={entry.timeZone} />}</p>
+        <div className="flex flex-col gap-1">
+          <p className="font-serif text-title-3">{entry.title ?? <LocalDate iso={entry.takenAt.toISOString()} timeZone={entry.timeZone} />}</p>
+          {/* Phase 4g, 2.9: someone started a Journal with it. */}
+          {savedNames.map((name) => (
+            <p key={name} className="flex items-center gap-1 text-caption text-ink-muted">
+              <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              {name} saved this to their own Journal
+            </p>
+          ))}
+        </div>
       </div>
 
       {invite && (
