@@ -11,7 +11,8 @@ import { getResponseEmailSettings } from "@/lib/response-emails";
 import { getFriendEmails } from "@/lib/friend-notices";
 import { getStorySettings } from "@/lib/settings";
 import { countRecordings } from "@/lib/story/clips";
-import { AboutAndHelp } from "./about-and-help";
+import { newSentBackCount } from "@/lib/sent-backs";
+import { AboutAndHelp, SentToYouRow } from "./about-and-help";
 import { FirstNameForm } from "./first-name-form";
 import { YourData } from "./your-data";
 import { SettingsPanel } from "./settings-panel";
@@ -37,11 +38,12 @@ export default function AccountPage() {
 async function AccountDetails() {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in");
-  const { settings, recordings, emails, friendEmails } = await withDrizzle(async (db) => ({
+  const { settings, recordings, emails, friendEmails, sentToYou } = await withDrizzle(async (db) => ({
     settings: await getStorySettings(db, user.id),
     recordings: await countRecordings(db, user.id),
     emails: await getResponseEmailSettings(db, user.id),
     friendEmails: await getFriendEmails(db, user.id),
+    sentToYou: await newSentBackCount(db, user.id),
   }));
   const { env } = await getCloudflareContext({ async: true });
   return (
@@ -51,6 +53,7 @@ async function AccountDetails() {
         <p className="text-caption text-ink-muted">Signed in as</p>
         <p className="break-all">{user.email}</p>
       </div>
+      <SentToYouRow newCount={sentToYou} />
       <InviteCard
         where="you_screen"
         heading="Know someone who'd love Sunset Soul?"

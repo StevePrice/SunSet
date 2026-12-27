@@ -15,7 +15,7 @@ export default async function EmailsOffPage(props: PageProps<"/emails/off">) {
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col gap-6 px-4 pt-10 pb-8">
       <Logo width={135} />
       <h1 className="font-serif text-display">
-        {kind === "friends" ? "Turn off the email when a friend starts a Journal?" : "Turn off the email when someone responds?"}
+        {kind === "friends" ? "Turn off the emails about friends' sunsets?" : "Turn off the email when someone responds?"}
       </h1>
       <TurnOffForm userId={userId} signature={signature} kind={kind} />
     </main>

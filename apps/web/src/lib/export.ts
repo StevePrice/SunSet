@@ -118,6 +118,28 @@ export function exportExplore(explore: {
   };
 }
 
+/** Sent to you (Phase 4g, 2.10): sunsets friends sent back, with their files under sent-to-you/. */
+export function exportSentToYou(
+  sentBacks: { id: string; name: string; sentAt: Date; storyText: string | null; spoken: boolean; reactions: string[]; entry: { title: string | null } | null }[],
+  clipTypes: Map<string, string>,
+) {
+  return sentBacks.map((s) => {
+    const base = `sent-to-you/${s.sentAt.toISOString().slice(0, 10)} ${s.name.normalize("NFKD").replace(/[^\w\s-]/g, "").trim().slice(0, 40) || "Friend"} ${s.id.slice(0, 8)}`;
+    const type = clipTypes.get(s.id);
+    return {
+      photo: `${base}.jpg`,
+      recording: s.spoken && type ? `${base}.${audioExtension(type)}` : null,
+      record: {
+        from: s.name,
+        sentAt: s.sentAt.toISOString(),
+        inReplyTo: s.entry ? (s.entry.title ?? "One of your sunsets") : "A sunset you deleted",
+        story: s.storyText,
+        yourReactions: s.reactions.flatMap((k) => (isReactionKind(k) ? [REACTION_LABELS[k]] : [])),
+      },
+    };
+  });
+}
+
 export const EXPORT_README = `Your sunsets from Sunset Soul
 
 photos/      every photo, named by the date it was taken and its title
@@ -126,6 +148,7 @@ journal.json every sunset's title, date, place, who was there, story, your origi
              friends sent (reactions, notes and what they added to the story), linked to its photo and recordings by file name,
              and the sunsets you sent someone together as one link, with their replies, which sunsets you posted on
              Explore, and the reactions, reports and blocks you made there
+sent-to-you/ sunsets friends sent you, with their stories (listed in journal.json under sentToYou)
 
 journal.json is plain text: any text editor opens it, and spreadsheet apps can import it.
 `;

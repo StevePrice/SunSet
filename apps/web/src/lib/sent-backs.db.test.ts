@@ -7,6 +7,17 @@ import * as schema from "@/db/schema";
 import { createEntry, deleteEntry } from "./entries";
 import { createVisitor } from "./reactions";
 import {
+  closeSentBackNotice,
+  deleteSentBack,
+  getSentBack,
+  listSentBackNotices,
+  listSentToYou,
+  markSentBacksSeen,
+  newSentBackCount,
+  sendSentBackEmails,
+  sentBackPhotoKey,
+  sentBacksForEntry,
+  toggleSentBackReaction,
   canSendBack,
   planSendBack,
   planSentBackClip,
@@ -166,5 +177,122 @@ describe.skipIf(!url)("Send Louise a sunset (Phase 4g step 5)", () => {
     } finally {
       await pool.query("delete from users where id = $1", [owner]);
     }
+  });
+
+  describe("receiving it (step 6)", () => {
+    const owner = `owner-${crypto.randomUUID()}`;
+    const entryFor = async () => {
+      const entryId = crypto.randomUUID();
+      await createEntry(db, owner, entryId, { story: "Pink over the hills", takenAt: null, location: null, photoWidth: 2560, photoHeight: 1440 });
+      await db.update(schema.entries).set({ title: "Pink Hills" }).where(eq(schema.entries.id, entryId));
+      const share = (await createShare(db, owner, entryId, "UTC"))!;
+      return { entryId, shareId: share.id };
+    };
+    const sendAt = async (shareId: string, visitorId: string, at: Date, overrides = {}) => {
+      const planned = await planSendBack(db, shareId, visitorId, at);
+      if (planned.status !== "ok") throw new Error(planned.status);
+      await saveSentBack(db, shareId, visitorId, planned.plan, { ...input(overrides), photo: { r2Key: `entries/${owner}/sent-backs/${planned.plan.id}/display.jpg`, width: 800, height: 600 } }, at);
+      return planned.plan.id;
+    };
+
+    beforeAll(async () => {
+      await db.insert(schema.users).values({ id: owner, name: "Owner", email: `${owner}@example.com` });
+    });
+    afterAll(async () => {
+      await pool.query("delete from users where id = $1", [owner]);
+    });
+
+    it("shows on From your friends and Sent to you, new until opened, one Journal card per friend per day", async () => {
+      const { entryId, shareId } = await entryFor();
+      const steve = await visitor("Steve");
+      const maria = await visitor("Maria");
+      const day = new Date("2026-12-20T15:00:00Z");
+      const first = await sendAt(shareId, steve, day);
+      const second = await sendAt(shareId, steve, new Date(day.getTime() + 60_000), { text: "And the next night." });
+      const third = await sendAt(shareId, maria, new Date(day.getTime() + 120_000));
+      // Not sent yet: not shown.
+      const draft = await visitor("Draft");
+      await planSentBackClip(db, shareId, draft, "m4a").then((p) =>
+        saveSentBackClip(db, shareId, draft, { id: p!.id, r2Key: p!.r2Key, contentType: "audio/mp4", durationMs: 1000, sizeBytes: 10 }),
+      );
+
+      const list = await listSentToYou(db, owner);
+      expect(list.map((s) => s.id)).toEqual([third, second, first]);
+      expect(list[1]).toMatchObject({ name: "Steve", storyText: "And the next night.", isNew: true, entry: { id: entryId, title: "Pink Hills" }, reactions: [] });
+      expect((await sentBacksForEntry(db, owner, entryId)).length).toBe(3);
+      expect(await newSentBackCount(db, owner)).toBe(3);
+
+      const cards = await listSentBackNotices(db, owner);
+      expect(cards.map((c) => [c.name, c.count])).toEqual([
+        ["Maria", 1],
+        ["Steve", 2],
+      ]);
+      expect(cards[1].newest.id).toBe(second);
+
+      // × closes Steve's card; his sunsets stay new in Sent to you.
+      expect(await closeSentBackNotice(db, owner, cards[1].ids)).toBe(true);
+      expect((await listSentBackNotices(db, owner)).map((c) => c.name)).toEqual(["Maria"]);
+      expect(await newSentBackCount(db, owner)).toBe(3);
+      // Opening Maria's: no longer new, and her card goes.
+      await markSentBacksSeen(db, owner, [third]);
+      expect(await listSentBackNotices(db, owner)).toEqual([]);
+      expect(await newSentBackCount(db, owner)).toBe(2);
+
+      // Someone else never sees them.
+      expect(await listSentToYou(db, louise)).not.toContainEqual(expect.objectContaining({ id: first }));
+      expect(await getSentBack(db, louise, first)).toBeNull();
+      expect(await sentBackPhotoKey(db, louise, first, "display")).toBeNull();
+    });
+
+    it("lets the owner react and delete, and keeps it in Sent to you when the sunset it was for is deleted", async () => {
+      const { entryId, shareId } = await entryFor();
+      const steve = await visitor("Steve");
+      const id = await sendAt(shareId, steve, new Date());
+      expect(await toggleSentBackReaction(db, owner, id, "love")).toEqual(["love"]);
+      expect(await toggleSentBackReaction(db, owner, id, "wow")).toEqual(["wow", "love"]);
+      expect(await toggleSentBackReaction(db, owner, id, "love")).toEqual(["wow"]);
+      expect(await toggleSentBackReaction(db, louise, id, "love")).toBeNull();
+
+      await deleteEntry(db, owner, entryId);
+      expect(await getSentBack(db, owner, id)).toMatchObject({ entry: null, reactions: ["wow"] });
+      expect(await sentBackPhotoKey(db, owner, id, "thumb")).toBe(`entries/${owner}/sent-backs/${id}/thumb.jpg`);
+
+      expect(await deleteSentBack(db, louise, id)).toBeNull();
+      expect(await deleteSentBack(db, owner, id)).toEqual([`entries/${owner}/sent-backs/${id}/display.jpg`, `entries/${owner}/sent-backs/${id}/thumb.jpg`]);
+      expect(await getSentBack(db, owner, id)).toBeNull();
+      expect(await deleteSentBack(db, owner, id)).toBeNull();
+    });
+
+    it("emails the owner once a day, however many come, and not at all with the friend emails off", async () => {
+      await pool.query("update sent_backs set emailed_at = now() - interval '2 days' where owner_user_id = $1", [owner]);
+      const { shareId } = await entryFor();
+      const steve = await visitor("Steve");
+      const start = new Date(Date.now() - 60 * 60 * 1000);
+      await sendAt(shareId, steve, start, { text: "First line.\nSecond line." });
+      await sendAt(shareId, steve, new Date(start.getTime() + 60_000));
+      const sent: { to: string; subject: string; html: string }[] = [];
+      const options = { origin: "https://example.test", secret: "test-secret", send: async (m: { to: string; subject: string; html: string }) => void sent.push(m) };
+
+      // A day since the last one: one email for both.
+      const run1 = await sendSentBackEmails(db, { ...options, now: new Date() });
+      const mine = sent.filter((m) => m.to === `${owner}@example.com`);
+      expect(run1.failed).toBe(0);
+      expect(mine.map((m) => m.subject)).toEqual(["Steve sent you 2 sunsets"]);
+      expect(mine[0].html).toContain("/api/sent-backs/");
+      expect(mine[0].html).toContain("See your sunsets");
+
+      // Another arrives: no second email the same day.
+      await sendAt(shareId, steve, new Date(start.getTime() + 120_000));
+      await sendSentBackEmails(db, { ...options, now: new Date() });
+      expect(sent.filter((m) => m.to === `${owner}@example.com`).length).toBe(1);
+
+      // Turned off: not emailed, and not later either.
+      await pool.query("update sent_backs set emailed_at = now() - interval '2 days' where owner_user_id = $1 and emailed_at is not null", [owner]);
+      await pool.query("update users set friend_emails = false where id = $1", [owner]);
+      await sendSentBackEmails(db, { ...options, now: new Date() });
+      expect(sent.filter((m) => m.to === `${owner}@example.com`).length).toBe(1);
+      const { rows } = await pool.query("select count(*)::int as n from sent_backs where owner_user_id = $1 and sent_at is not null and emailed_at is null", [owner]);
+      expect(rows[0].n).toBe(0);
+    });
   });
 });

@@ -31,7 +31,15 @@ const questionIcon = (
   </svg>
 );
 
-function Row({ href, icon, title, hint }: { href: string; icon: ReactNode; title: string; hint: string }) {
+// Two prints, one on the other: sunsets friends sent.
+const printsIcon = (
+  <svg {...iconProps}>
+    <rect x="3" y="6" width="13" height="13" rx="1.5" />
+    <path d="M8 3.5h11.5a1.5 1.5 0 0 1 1.5 1.5v11.5M3 15.5l3.5-3.5 3 3 2-2 4.5 4.5" />
+  </svg>
+);
+
+function Row({ href, icon, title, hint, badge }: { href: string; icon: ReactNode; title: string; hint: string; badge?: string }) {
   return (
     <li>
       <Link href={href} className="flex min-h-16 items-center gap-4 px-4 py-3 hover:bg-surface-sunken">
@@ -40,6 +48,7 @@ function Row({ href, icon, title, hint }: { href: string; icon: ReactNode; title
           <span className="text-label font-bold">{title}</span>
           <span className="text-caption text-ink-muted">{hint}</span>
         </span>
+        {badge && <span className="rounded-ss-pill bg-reaction-selected px-2.5 py-0.5 text-caption font-bold text-on-reaction">{badge}</span>}
         <svg {...iconProps} width={22} height={22}>
           <path d="m9 18 6-6-6-6" />
         </svg>
@@ -55,6 +64,17 @@ export function AboutAndHelp() {
         {/* ?from=app: the homepage, without sending signed-in people on to their Journal. */}
         <Row href="/?from=app" icon={sunIcon} title="About Sunset Soul" hint="Opens the home page" />
         <Row href="/faq?from=you_screen" icon={questionIcon} title="Questions and help" hint="Opens the FAQ" />
+      </ul>
+    </nav>
+  );
+}
+
+/** Sent to you (Phase 4g, Build Spec 2.10): sunsets friends sent back, with a count of new ones. */
+export function SentToYouRow({ newCount }: { newCount: number }) {
+  return (
+    <nav aria-label="Sent to you">
+      <ul className="overflow-hidden rounded-ss-lg bg-surface-raised">
+        <Row href="/account/sent-to-you" icon={printsIcon} title="Sent to you" hint="Sunsets friends sent you" badge={newCount ? `${newCount} new` : undefined} />
       </ul>
     </nav>
   );

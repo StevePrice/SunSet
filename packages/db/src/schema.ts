@@ -802,6 +802,11 @@ export const sentBacks = pgTable(
     savedEntryId: text("saved_entry_id").references(() => entries.id, { onDelete: "set null" }),
     // The owner deleted it.
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    // Receiving it (Build Spec 2.8–2.11): the owner opened it, closed its Journal card with ×, and
+    // was emailed about it.
+    seenAt: timestamp("seen_at", { withTimezone: true }),
+    noticeClosedAt: timestamp("notice_closed_at", { withTimezone: true }),
+    emailedAt: timestamp("emailed_at", { withTimezone: true }),
     ...timestamps,
   },
   (table) => [
@@ -811,4 +816,18 @@ export const sentBacks = pgTable(
       .on(table.shareId, table.visitorId)
       .where(sql`${table.sentAt} is null`),
   ],
+);
+
+// The owner's reactions to a sunset sent back (Build Spec 1.4, 2.9): "Let Steve know you loved it",
+// the four Share Page kinds. Seen by the owner and, once they have a Journal, the sender.
+export const sentBackReactions = pgTable(
+  "sent_back_reactions",
+  {
+    sentBackId: text("sent_back_id")
+      .notNull()
+      .references(() => sentBacks.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.sentBackId, table.kind] })],
 );
