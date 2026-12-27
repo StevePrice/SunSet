@@ -173,6 +173,11 @@ export const entries = pgTable(
     // owner opens the sunset; the Journal card also goes when closed with ×.
     responsesSeenAt: timestamp("responses_seen_at", { withTimezone: true }),
     responseCardClosedAt: timestamp("response_card_closed_at", { withTimezone: true }),
+    // Explore (MVP PRD 6.14): the child check, run by AI the first time the owner taps Post.
+    // "none", or "possible" (it may show a child: held back). "cleared" when Louise or Steve look
+    // again and find no child. Never sent anywhere else; null until checked.
+    childCheck: text("child_check"),
+    childCheckedAt: timestamp("child_checked_at", { withTimezone: true }),
     ...timestamps,
   },
   (table) => [
@@ -636,4 +641,57 @@ export const calibrationVotes = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index("calibration_votes_param_idx").on(table.param, table.raterId)],
+);
+
+// Explore (MVP PRD 6.14, plan in sunset-soul-plan-explore.md): a sunset its owner chose to post for
+// everyone signed in to Sunset Soul. One per sunset. A post shows the photo, title, date, the
+// owner's first name and the town, and the story only when `with_story`; the title and story are
+// read from the sunset, so an edit shows at once. Removing it deletes the row; deleting the sunset
+// or the account takes it too.
+// - status "live": on Explore. "held": it didn't pass a check (`hold_reason`: child, not_sunset,
+//   unsafe or unchecked); only the owner sees it, and they can ask Louise and Steve to look again
+//   (`look_again_at`). "hidden": Louise or Steve took it off Explore.
+export const explorePosts = pgTable(
+  "explore_posts",
+  {
+    id: text("id").primaryKey(),
+    entryId: text("entry_id")
+      .notNull()
+      .unique()
+      .references(() => entries.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    withStory: boolean("with_story").notNull(),
+    status: text("status").notNull(),
+    holdReason: text("hold_reason"),
+    // The owner checked "There are no children in this photo" (K11), when the AI saw people.
+    peopleConfirmedAt: timestamp("people_confirmed_at", { withTimezone: true }),
+    lookAgainAt: timestamp("look_again_at", { withTimezone: true }),
+    // When it went live: Explore's order, newest first.
+    postedAt: timestamp("posted_at", { withTimezone: true }),
+    // Knowing when someone responds (6.9b): Explore reactions after this are new, until the owner
+    // opens the sunset; the Journal card also goes when closed with ×.
+    reactionsSeenAt: timestamp("reactions_seen_at", { withTimezone: true }),
+    reactionCardClosedAt: timestamp("reaction_card_closed_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [index("explore_posts_live_idx").on(table.postedAt.desc()).where(sql`${table.status} = 'live'`)],
+);
+
+// A reaction on Explore, from someone signed in: the same four kinds as the Share Page. Everyone
+// sees how many, never who, including the person who posted (6.14).
+export const exploreReactions = pgTable(
+  "explore_reactions",
+  {
+    postId: text("post_id")
+      .notNull()
+      .references(() => explorePosts.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.postId, table.userId, table.kind] })],
 );

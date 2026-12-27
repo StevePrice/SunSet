@@ -92,7 +92,7 @@ export async function sendResponseEmails(
   const result: JobResult = { sent: 0, failed: 0 };
   for (const user of due) {
     try {
-      const notices = await listResponseNotices(db, user.id, { after: user.through, until });
+      const notices = await listResponseNotices(db, user.id, { after: user.through, until }, { explore: false });
       if (!notices.length) continue;
       await options.send(await buildResponseEmail(user, notices, options.origin, options.secret));
       await db.update(users).set({ responseEmailSentAt: now, responseEmailsThrough: until }).where(eq(users.id, user.id));

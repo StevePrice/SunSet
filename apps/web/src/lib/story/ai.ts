@@ -3,7 +3,7 @@
 // said, which the guide forbids. STORY_MODEL overrides it.
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import type { z } from "zod";
+import { z } from "zod";
 import type { StoryTurn } from "@/db/schema";
 import {
   FOLLOW_UP_PROMPT,
@@ -171,4 +171,30 @@ export async function checkMoment(env: AiEnv, input: { story: string; names: str
   const reason = output.reason.trim().replace(/\s+/g, " ").slice(0, 200);
   const label = output.label.trim().replace(/[.!]+$/, "").slice(0, 80);
   return { moment: output.moment && reason !== "", reason, label, usage };
+}
+
+// Explore (MVP PRD 6.14): photos of children are never allowed. The child check runs once, when
+// the owner first taps Post, and anything but a clear "no" holds the photo back. It isn't story
+// help, so it runs even with AI story help off (the privacy policy says every posted photo is checked).
+export const CHILD_CHECK_PROMPT = `You check photos before they are shown to other people on Sunset Soul, an app for sunset photos. Photos of children are never allowed.
+
+Report whether a child (anyone who may be under 18) could be in the photo.
+- "none": nobody is visible, or everyone visible is clearly an adult.
+- "possible": anyone visible could be a child, or you can't tell: small, distant or partly hidden figures, silhouettes of a smaller person, a stroller, a child's hand. When in doubt, say "possible".
+- "yes": a child is clearly visible.
+
+Never identify anyone, guess who they are, or describe how they look.`;
+
+const childCheckSchema = z.object({ children: z.enum(["none", "possible", "yes"]) });
+
+/** "none", or "possible" (it may show a child). Throws when the check couldn't run. */
+export async function checkForChildren(env: AiEnv, photo: ArrayBuffer) {
+  const { output, usage } = await ask(env, {
+    model: QUESTION_MODEL,
+    system: CHILD_CHECK_PROMPT,
+    content: [image(photo), { type: "text", text: "Could a child be in this photo?" }],
+    schema: childCheckSchema,
+    fast: true,
+  });
+  return { result: output.children === "none" ? ("none" as const) : ("possible" as const), usage };
 }

@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { grid, Icon, person } from "@/components/app-nav";
+import { compass, grid, Icon, person } from "@/components/app-nav";
 import { getCurrentUser } from "@/lib/auth";
 import { withDrizzle } from "@/lib/db";
+import { canSeeExplore } from "@/lib/explore-access";
 import { hasNewResponses } from "@/lib/responses";
 
 // The bottom bar (Phase 4e, Build Spec 2.1), on signed-in pages only. Its own file because the dot
 // reads the database, and client screens import app-nav.tsx for the Back links.
 
-export type Tab = "journal" | "you";
+export type Tab = "journal" | "explore" | "you";
 
 /**
  * The dot on the Journal tab when a friend has responded and the owner hasn't opened that sunset
@@ -27,13 +28,16 @@ async function NewResponsesDot() {
 }
 
 /**
- * The bottom bar: Journal and You, each with its word under the icon. The current tab is ink and
- * bold, the other muted. Pages with the bar get bottom padding from globals.css, so the copyright
- * line ends above it.
+ * The bottom bar: Journal · Explore · You (MVP PRD 6.14; Explore only for those who can see it),
+ * each with its word under the icon. The current tab is ink and bold, the others muted. Pages with
+ * the bar get bottom padding from globals.css, so the copyright line ends above it.
  */
-export function BottomBar({ current }: { current: Tab }) {
+export async function BottomBar({ current }: { current: Tab }) {
+  const user = await getCurrentUser();
+  const explore = user ? await withDrizzle((db) => canSeeExplore(db, user.id)) : false;
   const tabs: { tab: Tab; href: string; label: string; icon: ReactNode }[] = [
     { tab: "journal", href: "/journal", label: "Journal", icon: grid },
+    ...(explore ? [{ tab: "explore" as const, href: "/explore", label: "Explore", icon: compass }] : []),
     { tab: "you", href: "/account", label: "You", icon: person },
   ];
   return (
