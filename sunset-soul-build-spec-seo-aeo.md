@@ -101,7 +101,7 @@ Check both pages with Google's **Rich Results Test** and the **Schema Markup Val
 - **"Who created Sunset Soul?"** (in The basics) links to `#about`.
 - **Answers must be in the page's HTML from the start.** Show all answers open, no dropdowns. If dropdowns are ever added, use the native `<details>` and `<summary>` elements, which keep the answer text in the page. **Don't** load answers with JavaScript after a tap; search engines and AI tools may never see them.
 - Each question gets an anchor (`/faq#do-i-need-to-download-an-app`) so Louise can link to one answer.
-- **Footer, every public page:** add **FAQ** (`/faq#questions`) and **About** (`/faq#about`) before Privacy, Terms and Feedback. The header stays as it is (logo and Sign in, no menu); the logo goes to the homepage. Share Page footer and signed-in screens: no change.
+- **Footer, every public page:** add **FAQ** (`/faq#questions`) and **About** (`/faq#about`) before Privacy, Terms and Feedback. The header stays as it is (logo and Sign in, no menu); the logo goes to the homepage. Share Page footer: no change. **App screens (changed December 26, 2026):** the small links at the bottom become **Home page · FAQ · Privacy · Terms**. On the FAQ page, signed-in people see **Your Journal** in the header in place of Sign in.
 
 ### 6.1 Links to the FAQ from other screens (PRD 6.13c)
 Footers are easy to miss, so the FAQ is also linked where people's questions come up. All are **text links, not buttons**, so each screen keeps its one main button.
@@ -111,6 +111,7 @@ Footers are easy to miss, so the FAQ is also linked where people's questions com
 | **Homepage**, closing section | A quiet line under **Free during beta. Nothing to download.**: **"Have questions? Read the FAQ."** ("Read the FAQ" is the underlined link) | `/faq` |
 | **Sign in screen** | A small text link under the form, above the copyright line: **"Questions? Read the FAQ"** | `/faq` |
 | **You screen** | A **Questions and help** row, under the Invite a friend card and above Sign out, with a small question-mark line icon and a chevron, same style as the other rows | `/faq` |
+| **You screen** (added December 26, 2026) | An **About Sunset Soul** row just above Questions and help, in the same card (picture L1) | The homepage (homepage spec, section 1) |
 
 - Not on the Share Page: it stays focused on the sunset, the reactions and Send.
 - Opening the FAQ from Sign in or You uses the same tab; the browser's back button returns.

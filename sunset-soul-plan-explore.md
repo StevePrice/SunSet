@@ -15,10 +15,11 @@ Two smaller changes come with it: reactions become emoji with words, and people 
 The fix for two pictures in a text message (issue #73) comes first. Then:
 1. **New reactions** (K9): a small change to the Share Page.
 2. **Knowing when someone responds** (K6 to K8). It shares its notice cards with "Louise is told" in Friends Become Users (Phase 4g, step 4).
-3. **Explore** (K1 to K5 and K10 to K16).
-4. **The rest of Friends Become Users.**
+3. **The FAQ page, and ways to reach it and the homepage from the app** (L1 and L2; MVP PRD 6.13c). The FAQ is already specified in `sunset-soul-build-spec-seo-aeo.md`, Part 2.
+4. **Explore** (K1 to K5 and K10 to K16).
+5. **The rest of Friends Become Users.**
 
-Steps 1 and 2 matter most before the first friends try the app.
+Steps 1 to 3 matter most before the first friends try the app.
 
 ## Decided
 - **Start with a simple page of photos,** newest first. The globe comes later.
@@ -27,6 +28,7 @@ Steps 1 and 2 matter most before the first friends try the app.
 - **Posting is its own button,** separate from Share.
 - **Reactions become emoji with words,** and the page makes it clear that you tap them. This replaces the earlier "no emoji" decision for reactions.
 - **No reminder emails in the beta.** The two friend emails already planned stay: "Steve started his Journal" and "Steve sent you a sunset".
+- **Reactions on Explore show how many people reacted, never who,** to everyone, including the person who posted.
 - **Louise and Steve check reports within a day.**
 - **Photos of children:** AI checks each photo, and the person confirms when there are people in it.
 
@@ -91,7 +93,7 @@ To take it down, tap **Remove from Explore**. The sunset stays in your Journal.
 
 ## Before friends see Explore
 - Louise and Steve post 20 to 30 of their own sunsets, from different places.
-- Update the privacy policy and terms.
+- Update the privacy policy and terms on the day Explore goes live. The wording is in `sunset-soul-privacy-updates.md`.
 - Change the FAQ answer to "Is Sunset Soul a social network?":
   > No. Sunset Soul has no followers and no comments from strangers. Your sunsets are private unless you choose to share them. You can also post one for everyone on Sunset Soul to see.
 
@@ -111,4 +113,4 @@ To take it down, tap **Remove from Explore**. The sunset stays in your Journal.
 ## Questions for Steve
 1. Does the build order work for you?
 2. How reliable can the child check be, and what would it cost per photo?
-3. How long do you expect each of the first three steps to take?
+3. How long do you expect each of the first four steps to take?

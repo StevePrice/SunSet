@@ -151,3 +151,12 @@ The reaction icon comparison picture (16) was removed on November 22: the sunset
 - Reactions are now **emoji with words**, so older pictures that show the line icons (24, 25, 27, 35 and others) are out of date on that point only. The phone draws its own emoji, so they look a little different on iPhone and Android.
 - The choice on K3 and the box on K11 are drawn after the person has tapped them. Both start empty.
 - The sample photos don't really show people. Maria, David and Ana, and the stories by them and by Steve (K10), are made up.
+
+**Journey L · Home page and FAQ from the app** (December 26, 2026; [MVP PRD 6.13a and 6.13c](../../sunset-soul-prd.md))
+
+| # | Screen | PRD | Dark | Light |
+|---|---|---|---|---|
+| L1 | You: About Sunset Soul and Questions and help, and the links at the bottom | 6.13c | [dark](dark/l01-you-about-and-help.jpg) | [light](light/l01-you-about-and-help.jpg) |
+| L2 | Homepage when signed in: "Your Journal" and "Go to your Journal" (looks the same in both modes) | 6.13a | [dark](dark/l02-home-page-signed-in.jpg) | [light](light/l02-home-page-signed-in.jpg) |
+
+- The live line ("Right now, the sun is setting over ...") stays on the homepage; it isn't drawn in L2.
