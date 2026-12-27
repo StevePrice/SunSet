@@ -72,6 +72,7 @@ describe("parseHomeButton", () => {
   it("knows the two buttons", () => {
     expect(parseHomeButton("hero")).toBe("hero");
     expect(parseHomeButton("closing")).toBe("closing");
+    expect(parseHomeButton("faq")).toBe("faq");
     expect(parseHomeButton("other")).toBeNull();
   });
 });

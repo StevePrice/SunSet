@@ -3,23 +3,53 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { ButtonAnchor } from "@/components/button";
 import { HomeVisit } from "@/components/home-visit";
 import { LiveSunsetLine } from "@/components/live-sunset-line";
-import { Logo } from "@/components/logo";
+import { publicContainer as container, PublicFooter, PublicHeader, StartButton } from "@/components/public-page";
+import { StructuredData } from "@/components/structured-data";
 import { colors } from "@/lib/design-tokens.generated";
 import { getCurrentUser } from "@/lib/auth";
-import { CONTACT_EMAIL, PUBLIC_ROBOTS } from "@/lib/site";
+import { CONTACT_EMAIL, PUBLIC_ROBOTS, SITE_HOST } from "@/lib/site";
 import { sunsetPlace } from "@/lib/sunset-places";
 
 // The homepage (Homepage Build Spec): what Sunset Soul is, how it works, and Start your own
-// Journal. For new visitors: signed-in people go straight to their Journal. Always dark, with one
-// cream section, whatever the phone's setting.
+// Journal. For new visitors: signed-in people go straight to their Journal, unless they came from
+// the app (About Sunset Soul and Home page, ?from=app; PRD 6.13a, L2): then Your Journal and Go to
+// your Journal take the place of Sign in and Start your own Journal, and the visit isn't counted.
+// Always dark, with one cream section, whatever the phone's setting.
 
 const TITLE = "Sunset Soul · Keep your sunsets and the stories behind them";
 const DESCRIPTION =
   "Save a sunset you love, tell the story in your own words or voice, and share it with the people who matter.";
-const FEEDBACK = `mailto:${CONTACT_EMAIL}?subject=Sunset%20Soul%20feedback`;
+const SITE = `https://${SITE_HOST}`;
+
+// Labels for search engines and AI tools (Build Spec SEO and AEO, section 5). First names only, as
+// in About Sunset Soul. Never ratings or reviews until there are real ones.
+const STRUCTURED_DATA = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Sunset Soul",
+    url: SITE,
+    logo: `${SITE}/icons/icon-512.png`,
+    email: CONTACT_EMAIL,
+    founder: [
+      { "@type": "Person", name: "Louise", jobTitle: "Product management" },
+      { "@type": "Person", name: "Steve", jobTitle: "Data science" },
+    ],
+  },
+  { "@context": "https://schema.org", "@type": "WebSite", name: "Sunset Soul", url: SITE },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "Sunset Soul",
+    url: SITE,
+    description: DESCRIPTION,
+    applicationCategory: "LifestyleApplication",
+    operatingSystem: "Any web browser",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+];
 
 export async function generateMetadata(): Promise<Metadata> {
   const { env } = await getCloudflareContext({ async: true });
@@ -41,7 +71,8 @@ export const viewport: Viewport = { colorScheme: "dark", themeColor: colors.dark
 
 export default async function Home(props: PageProps<"/">) {
   const searchParams = await props.searchParams;
-  if (await getCurrentUser().catch(() => null)) redirect("/journal");
+  const signedIn = Boolean(await getCurrentUser().catch(() => null));
+  if (signedIn && searchParams.from !== "app") redirect("/journal");
 
   // After You → Delete my account.
   const deleted = searchParams.deleted === "1";
@@ -49,15 +80,9 @@ export default async function Home(props: PageProps<"/">) {
 
   return (
     <div data-homepage className="ss-theme-dark flex flex-1 flex-col bg-surface text-ink">
-      <HomeVisit />
-      <header className="border-b border-divider">
-        <div className={`${container} flex min-h-18 items-center justify-between min-[900px]:min-h-24`}>
-          <Logo layout="horizontal" width={157} theme="dark" className="h-[2.125rem] w-auto min-[900px]:h-[2.625rem]" />
-          <Link href="/sign-in" className="inline-flex min-h-12 items-center text-label font-bold underline">
-            Sign in
-          </Link>
-        </div>
-      </header>
+      {!signedIn && <HomeVisit />}
+      <StructuredData data={STRUCTURED_DATA} />
+      <PublicHeader signedIn={signedIn} />
 
       <main className="flex flex-1 flex-col">
         {deleted && (
@@ -77,7 +102,7 @@ export default async function Home(props: PageProps<"/">) {
               Keep your sunsets and the stories behind them.
             </h1>
             <p className="text-body text-ink-story min-[900px]:max-w-[30rem]">{DESCRIPTION}</p>
-            <StartButton from="hero" />
+            <StartButton from="hero" signedIn={signedIn} />
             {/* On desktop the live line sits under the words; on phones, under the card. */}
             <div className="hidden min-[900px]:block min-[900px]:pt-6">
               <LiveSunsetLine initialPlace={place} />
@@ -118,44 +143,20 @@ export default async function Home(props: PageProps<"/">) {
             <p className="max-w-[44rem] text-body text-ink-story">
               Start with one you already have. Keep it private, or share it with someone special.
             </p>
-            <StartButton from="closing" centered />
+            <StartButton from="closing" signedIn={signedIn} centered />
+            {/* PRD 6.13c: a quiet way to the FAQ, a text link so the button stays the one main action. */}
+            <p className="text-body text-ink-story">
+              Have questions?{" "}
+              <Link href="/faq?from=home_closing" className="font-bold underline">
+                Read the FAQ
+              </Link>
+              .
+            </p>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-divider">
-        <div
-          className={`${container} flex flex-col-reverse items-center gap-2 py-6 min-[900px]:flex-row min-[900px]:justify-between min-[900px]:py-8`}
-        >
-          <small className="text-caption text-ink-muted">© {new Date().getFullYear()} Sunset Soul</small>
-          <nav aria-label="About Sunset Soul" className="flex gap-6 text-caption">
-            <Link href="/privacy" className="inline-flex min-h-12 items-center underline">
-              Privacy
-            </Link>
-            <Link href="/terms" className="inline-flex min-h-12 items-center underline">
-              Terms
-            </Link>
-            <a href={FEEDBACK} className="inline-flex min-h-12 items-center underline">
-              Feedback
-            </a>
-          </nav>
-        </div>
-      </footer>
-    </div>
-  );
-}
-
-// 16px side gutters on phones; on desktop the content is up to 1200px wide.
-const container = "mx-auto w-full max-w-[75rem] px-4 min-[900px]:px-10";
-
-/** A plain link, not next/link: /join counts the tap, so it mustn't be prefetched. */
-function StartButton({ from, centered = false }: { from: "hero" | "closing"; centered?: boolean }) {
-  return (
-    <div className={`flex w-full flex-col gap-3 ${centered ? "items-center" : "items-center min-[900px]:items-start"}`}>
-      <ButtonAnchor href={`/join?from=${from}`} variant="action" className="w-full min-[900px]:w-auto min-[900px]:px-10">
-        Start your own Journal
-      </ButtonAnchor>
-      <p className="text-caption text-ink-muted">Free during beta. Nothing to download.</p>
+      <PublicFooter />
     </div>
   );
 }

@@ -433,7 +433,7 @@ test("only the public pages are open to search, and AI crawlers are kept off Sha
     return html.match(/<meta name="robots" content="([^"]+)"/)?.[1] ?? null;
   };
   // Public pages are listed; everything else is hidden by default (the root layout).
-  for (const path of ["/", "/privacy", "/terms"]) expect(await robotsMeta(path), path).toBe("index, follow");
+  for (const path of ["/", "/faq", "/privacy", "/terms"]) expect(await robotsMeta(path), path).toBe("index, follow");
   expect(await robotsMeta("/sign-in")).toBe("noindex, nofollow");
   // Share Pages say so in a header as well, for every response under /s/, even a missing one.
   const share = await request.get("/s/not-a-real-link", { maxRedirects: 0 });
@@ -447,6 +447,58 @@ test("only the public pages are open to search, and AI crawlers are kept off Sha
   expect(everyone).not.toMatch(/^Disallow: \/s\/$/m);
   expect(ai).toMatch(/^User-Agent: ClaudeBot$/im);
   expect(ai).toMatch(/^Disallow: \/s\/$/m);
+  expect(robots).toMatch(/^Sitemap: https:\/\/www\.sunsetsoulstories\.com\/sitemap\.xml$/m);
+
+  // The sitemap lists the public pages, and never a Share Page.
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const urls = [...sitemap.matchAll(/<loc>(.+?)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+  expect(urls.sort()).toEqual(["/", "/faq", "/privacy", "/terms"]);
+});
+
+test("the FAQ starts with About Sunset Soul, answers every question on the page, and is linked from the homepage and Sign in", core, async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Read the FAQ" }).click();
+  await expect(page).toHaveURL(/\/faq\?from=home_closing$/);
+  await expect(page.getByRole("heading", { level: 1, name: "About Sunset Soul" })).toBeVisible();
+  await expect(page.getByRole("img", { name: /^Louise and Steve sitting on a rocky overlook/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Questions about Sunset Soul" })).toBeVisible();
+  // Answers are in the page from the start, open, with an anchor for each question.
+  await expect(page.locator("#do-i-need-to-download-an-app")).toContainText("Sunset Soul works in the web browser");
+  // Jump to, and "Who created Sunset Soul?" back up to the story.
+  await page.getByRole("navigation", { name: "Jump to" }).getByRole("link", { name: "Privacy and safety" }).click();
+  await expect(page).toHaveURL(/#privacy$/);
+  await page.locator("#who-created-sunset-soul").getByRole("link", { name: "About Sunset Soul" }).click();
+  await expect(page).toHaveURL(/#about$/);
+  await expect(page.getByRole("link", { name: "Start your own Journal" })).toHaveAttribute("href", "/join?from=faq");
+  // Structured data for search engines and AI tools: every question, as shown.
+  const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}");
+  expect(data["@type"]).toBe("FAQPage");
+  expect(data.mainEntity.map((q: { name: string }) => q.name)).toContain("Does Sunset Soul use AI?");
+  // The footer's FAQ and About, and the logo back to the homepage.
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "About" })).toHaveAttribute("href", "/faq#about");
+  await page.getByRole("link", { name: "Sunset Soul, the home page" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Keep your sunsets and the stories behind them." })).toBeVisible();
+
+  await page.goto("/sign-in");
+  await page.getByRole("link", { name: "Read the FAQ" }).click();
+  await expect(page).toHaveURL(/\/faq\?from=sign_in$/);
+});
+
+test("signed in, the You screen opens the homepage and the FAQ, with Your Journal to get back", core, async ({ page, context }) => {
+  await context.addCookies(session);
+  await page.goto("/account");
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Home page" })).toBeVisible();
+  await page.getByRole("link", { name: /About Sunset Soul/ }).click();
+  await expect(page).toHaveURL(/\/\?from=app$/);
+  await expect(page.getByRole("link", { name: "Your Journal", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Go to your Journal" })).toHaveCount(2);
+  await expect(page.getByText("Free during beta. Nothing to download.")).toHaveCount(0);
+
+  await page.goto("/account");
+  await page.getByRole("link", { name: /Questions and help/ }).click();
+  await expect(page).toHaveURL(/\/faq\?from=you_screen$/);
+  await page.getByRole("link", { name: "Your Journal", exact: true }).click();
+  await expect(page).toHaveURL(/\/journal$/);
 });
 
 test("an error report from the browser is accepted (Phase 7a)", core, async ({ request }) => {

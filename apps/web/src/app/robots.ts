@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SITE_HOST } from "@/lib/site";
 
 // robots.txt (Keep Private Pages Out of Search, section 3). Search engines may open Share Pages, so
 // they see the noindex there and leave them out; robots.txt can't hide a page, only stop a crawler
@@ -34,5 +35,6 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: "*", allow: "/", disallow: PRIVATE },
       { userAgent: AI_CRAWLERS, allow: "/", disallow: [...PRIVATE, "/s/"] },
     ],
+    sitemap: `https://${SITE_HOST}/sitemap.xml`,
   };
 }
