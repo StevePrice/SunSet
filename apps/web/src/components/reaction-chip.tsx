@@ -2,7 +2,7 @@ import { CheckIcon, ReactionIcon } from "@/components/reaction-icons";
 import type { ReactionKind } from "@/lib/reaction-input";
 
 // A reaction button on the Share Page (PRD 6.9a, decided November 28, 2026): four in one row, each
-// with the line icon on top and the word and count underneath. A tapped chip fills with
+// with the emoji on top (December 26, 2026) and the word and count underneath. A tapped chip fills with
 // reaction-selected (a fill only) with its border and on-reaction text, and a checkmark beside the
 // count, so the choice never relies on colour alone. Tap again to undo. Long words wrap.
 export function ReactionChip({
