@@ -3,10 +3,9 @@
 // Re-encoding through a canvas drops all metadata, so the original GPS data is never uploaded.
 import exifr from "exifr";
 import type { Location } from "@/lib/entry-input";
-import { fitWithin } from "@/lib/photo-size";
+import { DISPLAY_EDGE, fitWithin, THUMB_EDGE } from "@/lib/photo-size";
 
-export const DISPLAY_EDGE = 2560;
-export const THUMB_EDGE = 480;
+export { DISPLAY_EDGE, THUMB_EDGE };
 
 export type PreparedPhoto = {
   photo: Blob;

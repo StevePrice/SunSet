@@ -762,3 +762,53 @@ export const friendNotices = pgTable(
   },
   (table) => [index("friend_notices_user_idx").on(table.userId, table.createdAt.desc())],
 );
+
+// A sunset sent back (Phase 4g, Build Spec 1.4): a friend with a share link replies with a sunset of
+// their own, and its story. No account needed. The photo is stored only after the server has
+// re-encoded it without its metadata, so no location is ever kept; only the time it was taken and
+// the friend's time zone, for the Sunrise or Sunset label if they save it. Seen only by the owner.
+//
+// A row with no `sent_at` holds a recording the friend made before tapping Send (one per share and
+// visitor, like story_additions); the owner never sees it. The row stays when the owner deletes the
+// sunset it replied to (it lives in Sent to you), and when the link is stopped.
+export const sentBacks = pgTable(
+  "sent_backs",
+  {
+    id: text("id").primaryKey(),
+    ownerUserId: text("owner_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    shareId: text("share_id").references(() => shares.id, { onDelete: "set null" }),
+    entryId: text("entry_id").references(() => entries.id, { onDelete: "set null" }),
+    visitorId: text("visitor_id")
+      .notNull()
+      .references(() => reactionVisitors.id, { onDelete: "cascade" }),
+    // The friend's first name when they sent it.
+    name: text("name"),
+    photoR2Key: text("photo_r2_key"),
+    photoWidth: integer("photo_width"),
+    photoHeight: integer("photo_height"),
+    storyText: text("story_text"),
+    clipR2Key: text("clip_r2_key"),
+    clipContentType: text("clip_content_type"),
+    clipDurationMs: integer("clip_duration_ms"),
+    clipSizeBytes: integer("clip_size_bytes"),
+    // What speech-to-text heard, before the friend changed anything.
+    transcript: text("transcript"),
+    takenAt: timestamp("taken_at", { withTimezone: true }),
+    timeZone: text("time_zone"),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    // The friend saved it to their own Journal (Keeping it).
+    savedEntryId: text("saved_entry_id").references(() => entries.id, { onDelete: "set null" }),
+    // The owner deleted it.
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [
+    index("sent_backs_owner_idx").on(table.ownerUserId, table.sentAt.desc()),
+    index("sent_backs_visitor_idx").on(table.visitorId, table.sentAt),
+    uniqueIndex("sent_backs_draft_unique")
+      .on(table.shareId, table.visitorId)
+      .where(sql`${table.sentAt} is null`),
+  ],
+);

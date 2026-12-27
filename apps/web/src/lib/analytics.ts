@@ -64,6 +64,11 @@ export type AnalyticsEvent =
   | "notice_not_them"
   | "friend_email_sent"
   | "friend_emails_turned_off"
+  // Send Louise a sunset (Phase 4g, Build Spec 1.4, 2.1 to 2.3).
+  | "send_back_started"
+  | "send_back_sent"
+  | "send_back_rejected"
+  | "send_back_limit_hit"
   // Knowing when someone responds (MVP PRD 6.9b).
   | "response_card_opened"
   | "response_card_closed"

@@ -262,7 +262,39 @@ test("a personal link greets the person in the photo, who taps I was there! with
   await friendPage.getByRole("button", { name: /I was there!/ }).click();
   await expect(friendPage.getByRole("button", { name: /I was there!/ })).toHaveAttribute("aria-pressed", "true");
   await expect(friendPage.getByLabel(/first name/)).toHaveCount(0);
+
+  // Send Louise a sunset (Phase 4g, Build Spec 2.1 and 2.2): the card is on the page before the
+  // friend sends anything; choosing a photo opens the send screen with it, keeping ?r=.
+  const sendCard = friendPage.getByRole("region", { name: /^Send .+ a sunset$/ });
+  await expect(sendCard.getByText("No account needed. Only")).toBeVisible();
+  const chooser = friendPage.waitForEvent("filechooser");
+  await sendCard.getByRole("button", { name: "Choose a sunset photo" }).click();
+  await (await chooser).setFiles("e2e/fixtures/sunset.jpg");
+  await expect(friendPage).toHaveURL(new RegExp(`${url.pathname}/send\\?r=`));
+  await expect(friendPage.getByRole("heading", { level: 1, name: /^Send .+ a sunset$/ })).toBeVisible();
+  await expect(friendPage.getByRole("img", { name: "Your sunset" })).toBeVisible();
+  await expect(friendPage.getByText(/^Sending as Smoke Friend\. Only .+ will see it\.$/)).toBeVisible();
+  await expect(friendPage.getByText("We remove the photo's exact location before it's sent.")).toBeVisible();
+  const story = friendPage.getByRole("textbox", { name: "The story behind it" });
+  await story.fill("From the pier, after work.");
+  // The safety check needs the AI, which doesn't run here: the send fails, and the photo and the
+  // story stay on the page. Nothing is stored.
+  const submitted = friendPage.waitForResponse((r) => r.url().endsWith("/send/submit"));
+  await friendPage.getByRole("button", { name: /^Send to / }).click();
+  // 503: the photo was re-encoded, then the check couldn't run.
+  expect((await submitted).status()).toBe(503);
+  await expect(friendPage.getByRole("main").getByRole("alert")).toHaveText("Couldn't send. Try again.");
+  await expect(story).toHaveValue("From the pier, after work.");
+  await expect(friendPage.getByRole("img", { name: "Your sunset" })).toBeVisible();
   await friend.close();
+  const database = process.env.WRANGLER_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE;
+  if (database) {
+    const client = new Client({ connectionString: database });
+    await client.connect();
+    const { rows } = await client.query("select count(*)::int as n from sent_backs where share_id = $1", [url.pathname.split("/")[2]]);
+    await client.end();
+    expect(rows[0].n).toBe(0);
+  }
 
   // The owner sees it as "I was there!" from Smoke Friend.
   await page.goto(`${entryUrl}/afterglow`);

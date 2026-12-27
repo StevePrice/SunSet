@@ -111,7 +111,8 @@ export default async function PrivacyPage() {
           Every photo you save is sent to an AI model to score it and set its level. When you save your story or the
           names in a photo, your story and those names are sent to an AI model to see whether the sunset was a special
           moment, which can move it up a level. When you use story help (questions, transcripts, tidying or writing your
-          story), your photo, recordings and words are sent to AI models too. We use Anthropic&apos;s Claude and
+          story), your photo, recordings and words are sent to AI models too. A sunset a friend sends you is sent to an
+          AI model for the check described below, and a recording of its story is turned into words. We use Anthropic&apos;s Claude and
           Cloudflare Workers AI. Under their terms for businesses, they don&apos;t use what we send to train their models.
           You can turn AI story help off in You; then your story isn&apos;t sent for the special-moment check either, and
           typing your own story never needs it.
@@ -129,7 +130,7 @@ export default async function PrivacyPage() {
             <strong>DigitalOcean</strong>: hosts the database server.
           </li>
           <li>
-            <strong>Anthropic</strong>: the Claude AI models, for scores, levels and story help.
+            <strong>Anthropic</strong>: the Claude AI models, for scores, levels, story help and checking sunsets friends send you.
           </li>
           <li>
             <strong>PostHog</strong>: the usage events described above.
@@ -163,6 +164,12 @@ export default async function PrivacyPage() {
           where you chose With my voice, and what they added to the story. Never your exact location, the names on your
           sunsets, other friends&apos; replies or the score. The copy is theirs: it stays if you later delete your sunset
           or stop sharing.
+        </p>
+        <p>
+          Anyone with your link can send you a sunset of their own, with its story, without an account. Only you see
+          it. Before we keep the photo, we check that it&apos;s a sunset or sunrise and safe to send, and we remove its
+          details, including where it was taken; we keep only the time it was taken and the sender&apos;s time zone.
+          It stays with you if you later delete your sunset or stop sharing.
         </p>
       </Section>
 
