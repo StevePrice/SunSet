@@ -64,7 +64,10 @@ export type AnalyticsEvent =
   | "response_card_closed"
   | "response_email_answered"
   | "response_email_sent"
-  | "response_email_turned_off";
+  | "response_email_turned_off"
+  // Public pages (Build Spec SEO and AEO, sections 6.1 and 8).
+  | "page_viewed"
+  | "faq_link_tapped";
 
 export type Properties = Record<string, string | number | boolean | null>;
 

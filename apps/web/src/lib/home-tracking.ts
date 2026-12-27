@@ -87,8 +87,8 @@ export function referrerHost(referrer: string | null | undefined, ownHost: strin
   }
 }
 
-/** Which Start your own Journal button was tapped. */
-export type HomeButton = "hero" | "closing";
+/** Which Start your own Journal button was tapped: the homepage's two, or the FAQ's. */
+export type HomeButton = "hero" | "closing" | "faq";
 export function parseHomeButton(value: string | null): HomeButton | null {
-  return value === "hero" || value === "closing" ? value : null;
+  return value === "hero" || value === "closing" || value === "faq" ? value : null;
 }

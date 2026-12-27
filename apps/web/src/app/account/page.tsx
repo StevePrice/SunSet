@@ -10,6 +10,7 @@ import { inviteLink } from "@/lib/invite-message";
 import { getResponseEmailSettings } from "@/lib/response-emails";
 import { getStorySettings } from "@/lib/settings";
 import { countRecordings } from "@/lib/story/clips";
+import { AboutAndHelp } from "./about-and-help";
 import { FirstNameForm } from "./first-name-form";
 import { YourData } from "./your-data";
 import { SettingsPanel } from "./settings-panel";
@@ -18,7 +19,7 @@ import { SignOutButton } from "./sign-out-button";
 export const metadata = { title: "Your account · Sunset Soul" };
 
 // You (Phase 4e, Build Spec 3.13): first name, the signed-in email, Invite a friend (PRD 6.12d),
-// settings, and Sign out at the bottom. Header and bottom bar, with You selected.
+// About Sunset Soul and Questions and help (PRD 6.13c), settings, and Sign out at the bottom. Header and bottom bar, with You selected.
 export default function AccountPage() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pt-4 pb-8">
@@ -54,6 +55,7 @@ async function AccountDetails() {
         body="Invite them to keep their sunsets and the stories behind them."
         link={inviteLink(env.BETTER_AUTH_URL)}
       />
+      <AboutAndHelp />
       <SettingsPanel aiStoryHelp={settings?.aiStoryHelp ?? true} recordings={recordings} responseEmails={emails?.on ?? false} />
       <SignOutButton />
       <YourData />
