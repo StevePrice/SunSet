@@ -10,6 +10,7 @@ import { inviteCardOpen, markInviteCardShown } from "@/lib/invites";
 import { REACTION_KINDS, REACTION_LABELS, reactionLabel } from "@/lib/reaction-input";
 import { getAfterglow } from "@/lib/reactions";
 import { namesForEntry } from "@/lib/people";
+import { entryHasStory } from "@/lib/share-message";
 import { listClips } from "@/lib/story/clips";
 import { ButtonLink } from "@/components/button";
 import { getShareForEntry, recipientVisitorIds, shareVoiceLinks } from "@/lib/shares";
@@ -149,7 +150,7 @@ export default async function AfterglowPage(props: PageProps<"/journal/[id]/afte
               Share again
             </ButtonLink>
           ) : (
-            <ShareButton entryId={entry.id} initialUrl={`${env.BETTER_AUTH_URL}/s/${share.id}`} label="Share again" />
+            <ShareButton entryId={entry.id} initialUrl={`${env.BETTER_AUTH_URL}/s/${share.id}`} label="Share again" hasStory={entryHasStory(entry)} />
           )}
           <LinkSettings entryId={entry.id} share={{ url: `${env.BETTER_AUTH_URL}/s/${share.id}`, place: share.place }} voice={voice} />
         </>
@@ -161,7 +162,7 @@ export default async function AfterglowPage(props: PageProps<"/journal/[id]/afte
               Share
             </ButtonLink>
           ) : (
-            <ShareButton entryId={entry.id} initialUrl={null} />
+            <ShareButton entryId={entry.id} initialUrl={null} hasStory={entryHasStory(entry)} />
           )}
         </section>
       )}

@@ -12,6 +12,7 @@ import { namesForEntry } from "@/lib/people";
 import { reactionTotals } from "@/lib/reactions";
 import { getScore } from "@/lib/scores";
 import { getShareForEntry } from "@/lib/shares";
+import { entryHasStory } from "@/lib/share-message";
 import { listClips } from "@/lib/story/clips";
 import { formatDuration } from "@/lib/story/voice";
 import { AppHeader, BottomBar } from "@/components/app-nav";
@@ -185,7 +186,7 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
               Share
             </ButtonLink>
           ) : (
-            <ShareButton entryId={entry.id} initialUrl={share && `${env.BETTER_AUTH_URL}/s/${share.id}`} />
+            <ShareButton entryId={entry.id} initialUrl={share && `${env.BETTER_AUTH_URL}/s/${share.id}`} hasStory={entryHasStory(entry)} />
           )}
 
           <Link
