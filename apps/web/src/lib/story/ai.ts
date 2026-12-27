@@ -27,6 +27,7 @@ import {
   type StoryStyle,
 } from "./prompts";
 import type { SkyMoment } from "@/lib/sky-moment";
+import { sceneSchema } from "@sunset/scoring";
 
 export const QUESTION_MODEL = "claude-haiku-5-5";
 export const DEFAULT_STORY_MODEL = "claude-sonnet-5-5";
@@ -197,4 +198,29 @@ export async function checkForChildren(env: AiEnv, photo: ArrayBuffer) {
     fast: true,
   });
   return { result: output.children === "none" ? ("none" as const) : ("possible" as const), usage };
+}
+
+// Send Louise a sunset (Phase 4g, Build Spec 1.4): the scorer's "is this a sunset, is it safe"
+// check, on its own, for a photo a friend sends back. Its two fields are the scorer's own, so the
+// rules match: sunrises pass (MVP PRD 6.11e), and people in front of the sky never fail it.
+export const SENT_BACK_CHECK_PROMPT = `You check photos that friends send each other on Sunset Soul, an app for sunset and sunrise photos. Look at the photo and report two things.
+
+is_sunset: true when a sunset or sunrise sky is a prominent part of the photo, including when people, pets or objects stand in front of it (a silhouette against the sun, a couple on a beach, a portrait in golden-hour light, a group watching the sky). People in a sunset photo never make it false. False only when there is no sunset or sunrise sky, or the sky is a small, incidental part: indoors, food, screenshots, documents, or a close-up of a face or object with only a sliver of sky.
+
+content_flag: "none" unless the photo contains sexual or violent content, or something else unsuitable to send to someone.
+
+Never identify anyone, guess who they are, or describe how they look.`;
+
+const sentBackCheckSchema = sceneSchema.pick({ is_sunset: true, content_flag: true });
+
+/** "ok" for a safe sunset or sunrise, else "rejected". Throws when the check couldn't run. */
+export async function checkSentBack(env: AiEnv, photo: ArrayBuffer) {
+  const { output, usage } = await ask(env, {
+    model: QUESTION_MODEL,
+    system: SENT_BACK_CHECK_PROMPT,
+    content: [image(photo), { type: "text", text: "Is this a sunset or sunrise photo, and is it safe to send?" }],
+    schema: sentBackCheckSchema,
+    fast: true,
+  });
+  return { verdict: output.is_sunset && output.content_flag === "none" ? ("ok" as const) : ("rejected" as const), usage };
 }

@@ -31,6 +31,12 @@ export function AddToStory({
   onChange,
   recordFields,
   disabled,
+  uploadUrl = `/s/${shareId}/additions/clip`,
+  title = "Add to the story",
+  placeholder = `Write back to ${ownerName} (optional)`,
+  footnote,
+  maxLength = MAX_ADDITION_LENGTH,
+  fieldLabel = `Write back to ${ownerName}`,
 }: {
   shareId: string;
   ownerName: string;
@@ -47,6 +53,16 @@ export function AddToStory({
    */
   recordFields: () => Record<string, string>;
   disabled: boolean;
+  /** Where a recording is uploaded (Send Louise a sunset has its own). */
+  uploadUrl?: string;
+  /** The heading, and the recording screen's. */
+  title?: string;
+  placeholder?: string;
+  /** The line under the box; "Only Louise will read or hear it." by default. */
+  footnote?: (canRecord: boolean) => string;
+  maxLength?: number;
+  /** The box's label for screen readers when typing. */
+  fieldLabel?: string;
 }) {
   const ids = useId();
   // Some in-app browsers (Facebook, Instagram, messaging apps) and older phones can't record.
@@ -71,7 +87,7 @@ export function AddToStory({
     [],
   );
   const voice = useVoiceRecorder({
-    uploadUrl: `/s/${shareId}/additions/clip`,
+    uploadUrl,
     fields: recordFields,
     maxSeconds: MAX_ADDITION_SECONDS,
     onRecorded: (blob) => {
@@ -110,7 +126,7 @@ export function AddToStory({
     >
       {heading && (
         <h2 id={`${ids}-heading`} className="font-serif text-title-3">
-          Add to the story
+          {title}
         </h2>
       )}
 
@@ -137,7 +153,7 @@ export function AddToStory({
           ? draft.text || draft.heard
             ? "Here are your words. Change anything you like."
             : "Add your words if you like, so they're easy to read."
-          : `Write back to ${ownerName}`}
+          : fieldLabel}
       </label>
       <div className="relative">
         <textarea
@@ -147,10 +163,10 @@ export function AddToStory({
             const text = e.target.value;
             onChange((d) => ({ ...d, text }));
           }}
-          maxLength={MAX_ADDITION_LENGTH}
+          maxLength={maxLength}
           rows={3}
           disabled={disabled}
-          placeholder={spoken ? undefined : `Write back to ${ownerName} (optional)`}
+          placeholder={spoken ? undefined : placeholder}
           className={`${fieldClass} ss-story block min-h-28 w-full resize-y ${canRecord ? "pr-20" : ""}`}
         />
         {canRecord && (
@@ -166,7 +182,7 @@ export function AddToStory({
         )}
       </div>
       <p className="text-caption text-ink-muted">
-        Only {ownerName} will {canRecord ? "read or hear" : "read"} it.
+        {footnote ? footnote(canRecord) : `Only ${ownerName} will ${canRecord ? "read or hear" : "read"} it.`}
       </p>
 
       {voice.state.kind === "transcribeFailed" ? (
@@ -188,7 +204,7 @@ export function AddToStory({
           onStop={voice.stop}
           onCancel={voice.cancel}
           limitLabel="1 minute"
-          header={<h2 className="font-serif text-title-2">Add to the story</h2>}
+          header={<h2 className="font-serif text-title-2">{title}</h2>}
         />
       )}
     </section>

@@ -12,6 +12,7 @@ import { CARD_HEIGHT, CARD_WIDTH, cardContent, cardVersion, shareByline } from "
 import { parseVisitorId, VISITOR_COOKIE } from "@/lib/reaction-input";
 import { getMyAddition } from "@/lib/additions";
 import { getPublicReactions } from "@/lib/reactions";
+import { canSendBack } from "@/lib/sent-backs";
 import { getPublicShare, getRecipient, parseRecipientToken, type Recipient } from "@/lib/shares";
 import { listClips } from "@/lib/story/clips";
 import { formatDuration } from "@/lib/story/voice";
@@ -62,8 +63,13 @@ export default async function SharedSunsetPage(props: PageProps<"/s/[id]">) {
   const visitorId = parseVisitorId((await cookies()).get(VISITOR_COOKIE)?.value);
   const token = tokenFrom(await props.searchParams);
   const recipient = await loadRecipient(id, token);
-  const [reactions, clips, addition] = await withDrizzle((db) =>
-    Promise.all([getPublicReactions(db, id, visitorId), listClips(db, share.ownerId, share.entryId), getMyAddition(db, id, visitorId)]),
+  const [reactions, clips, addition, canSend] = await withDrizzle((db) =>
+    Promise.all([
+      getPublicReactions(db, id, visitorId),
+      listClips(db, share.ownerId, share.entryId),
+      getMyAddition(db, id, visitorId),
+      canSendBack(db, visitorId),
+    ]),
   );
   if (!reactions) notFound();
   // Share my story: the personal link's own choice, else the normal link's. Deleting the
@@ -122,6 +128,7 @@ export default async function SharedSunsetPage(props: PageProps<"/s/[id]">) {
         initialAddition={addition}
         ownerName={share.ownerName}
         recipientToken={recipient ? token : null}
+        sendBack={{ href: `/s/${id}/send${voiceQuery}`, photoSrc: `/s/${id}/photo`, ownerName: share.ownerName, limited: !canSend }}
       />
       <JoinFooter joinHref={`/s/${id}/join${voiceQuery}`} claim={recipient && token ? { kind: "share", shareId: id, token } : null} />
     </main>

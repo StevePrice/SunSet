@@ -14,6 +14,7 @@ import {
   type ReactionKind,
 } from "@/lib/reaction-input";
 import { AddToStory, type AdditionDraft } from "./add-to-story";
+import { SendSunsetCard, type SendSunsetCardProps } from "./send-sunset-card";
 
 const OFFLINE = "Couldn't reach Sunset Soul. Check your connection and try again.";
 
@@ -66,6 +67,7 @@ export function Reactions({
   ownerName,
   recipientToken = null,
   set = false,
+  sendBack = null,
 }: {
   shareId: string;
   initial: PublicReactions;
@@ -75,6 +77,8 @@ export function Reactions({
   recipientToken?: string | null;
   /** A set page (4f-5): `shareId` is the set's id, and it's always for the named person. */
   set?: boolean;
+  /** "Send Louise a sunset" (Phase 4g, Build Spec 2.1): under "Sent!", or lower and quieter before. */
+  sendBack?: SendSunsetCardProps | null;
 }) {
   const [state, setState] = useState(initial);
   // A new friend's taps, held on the page until Send gives their name (PRD 6.9a).
@@ -297,6 +301,11 @@ export function Reactions({
           <button type="button" onClick={() => setSent(false)} className="inline-flex min-h-12 items-center text-label underline">
             Change
           </button>
+          {sendBack && (
+            <div className="mt-3 w-full">
+              <SendSunsetCard {...sendBack} primary />
+            </div>
+          )}
         </div>
       ) : (
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
@@ -370,6 +379,8 @@ export function Reactions({
           {error}
         </p>
       )}
+
+      {sendBack && !sent && <SendSunsetCard {...sendBack} primary={false} />}
     </div>
   );
 }

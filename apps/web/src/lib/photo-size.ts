@@ -6,3 +6,7 @@ export function fitWithin(width: number, height: number, maxEdge: number) {
 
 /** The Share Page's photo: 1600–2000px on the long side (PRD 6.6), made from the display photo. */
 export const SHARE_PHOTO_EDGE = 1800;
+
+/** The stored display photo's longer edge, and the thumbnail's. */
+export const DISPLAY_EDGE = 2560;
+export const THUMB_EDGE = 480;
