@@ -79,7 +79,9 @@ export type AnalyticsEvent =
   | "explore_posted"
   | "explore_held"
   | "explore_removed"
-  | "explore_look_again_asked";
+  | "explore_look_again_asked"
+  | "explore_reported"
+  | "explore_blocked";
 
 export type Properties = Record<string, string | number | boolean | null>;
 

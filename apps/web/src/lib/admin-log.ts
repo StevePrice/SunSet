@@ -20,7 +20,10 @@ export type AdminAction =
   | "fill_titles"
   | "check_moments"
   // Claim your sunsets (Phase 4g): "None of these are mine" on the check screen.
-  | "claim_declined";
+  | "claim_declined"
+  // Explore (PRD 6.14): a reported or held-back post kept (or put live) or hidden.
+  | "explore_keep"
+  | "explore_hide";
 
 /** Adds a row to the activity log. `adminId` is null when the system acted (ADMIN_EMAILS). */
 export async function logAdminAction(

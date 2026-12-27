@@ -9,6 +9,7 @@ import { AppHeader } from "@/components/app-nav";
 import { BottomBar } from "@/components/bottom-bar";
 import { buttonClass } from "@/components/button";
 import { ExploreCard, NewSunsetPrompt } from "@/components/explore-card";
+import { noticeClass } from "@/components/styles";
 
 export const metadata = { title: "Explore · Sunset Soul" };
 
@@ -17,7 +18,8 @@ export const metadata = { title: "Explore · Sunset Soul" };
 export default async function ExplorePage(props: PageProps<"/explore">) {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in");
-  const show = parseShow((await props.searchParams).show);
+  const params = await props.searchParams;
+  const show = parseShow(params.show);
   const found = await withDrizzle(async (db) => ((await canSeeExplore(db, user.id)) ? listExplore(db, user.id, show) : null));
   if (!found) notFound();
   const { items, more } = found;
@@ -30,6 +32,11 @@ export default async function ExplorePage(props: PageProps<"/explore">) {
         <h1 className="font-serif text-title-1">Explore</h1>
         <p>Sunsets people chose to post, and the stories behind them.</p>
       </div>
+      {params.blocked === "1" && (
+        <p role="status" className={noticeClass}>
+          Done. You won&apos;t see each other&apos;s sunsets on Explore.
+        </p>
+      )}
 
       {items.length > 0 && (
         <ul className="flex flex-col gap-10">

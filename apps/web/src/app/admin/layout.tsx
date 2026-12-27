@@ -13,6 +13,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         <Link href="/admin" className="underline">
           Users
         </Link>
+        <Link href="/admin/explore" className="underline">
+          Explore reports
+        </Link>
         <Link href="/admin/calibrate" className="underline">
           Rate photos
         </Link>

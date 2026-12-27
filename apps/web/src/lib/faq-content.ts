@@ -229,11 +229,34 @@ export function plainText(paragraphs: string[]): string {
 }
 
 /** FAQPage structured data (Build Spec SEO and AEO, section 5): every question and answer, word for word. */
-export function faqStructuredData() {
+/**
+ * The answers that change on the day Explore opens to everyone (sunset-soul-plan-explore.md,
+ * "Before friends see Explore"). Until then the FAQ describes the app without it.
+ */
+export const EXPLORE_ANSWERS: Record<string, string[]> = {
+  "Is Sunset Soul a social network?": [
+    "No. Sunset Soul has no followers and no comments from strangers. Your sunsets are private unless you choose to share them. You can also post one for everyone on Sunset Soul to see.",
+  ],
+  "Who can see my sunsets?": [
+    "Only you, until you share one or post it on Explore. When you share a sunset, anyone with its link can see it, so send it only to the people you want to have it. You can stop sharing at any time, and shared sunsets aren't listed in Google or other search engines.",
+    "When you post a sunset on Explore, everyone signed in to Sunset Soul can see the photo, its title and date, your first name and the town, and your story only if you choose to include it. Never your exact location or the names you added. You can remove it at any time, and it stays in your Journal.",
+  ],
+};
+
+/** The FAQ as it reads now: with the Explore answers once Explore is open to everyone. */
+export function faqGroups(exploreOpen: boolean): FaqGroup[] {
+  if (!exploreOpen) return FAQ_GROUPS;
+  return FAQ_GROUPS.map((group) => ({
+    ...group,
+    questions: group.questions.map((q) => ({ ...q, answer: EXPLORE_ANSWERS[q.question] ?? q.answer })),
+  }));
+}
+
+export function faqStructuredData(groups: FaqGroup[] = FAQ_GROUPS) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: FAQ_GROUPS.flatMap((group) =>
+    mainEntity: groups.flatMap((group) =>
       group.questions.map((q) => ({
         "@type": "Question",
         name: q.question,

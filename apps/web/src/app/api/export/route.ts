@@ -97,7 +97,7 @@ export async function GET() {
         for (const { clip, path } of recordings) if (await addObject(path, clip.r2Key)) files.push(path);
         records.push({ ...record, photo: hasPhoto ? photo : null, recordings: record.recordings.filter((r) => files.includes(r.file)) });
       }
-      addText("journal.json", JSON.stringify({ exportedAt: new Date().toISOString(), name: user.name, email: user.email, sunsets: records, sharedSets: exportSets(sets, photoOf), explore: exportExplore(explore.given) }, null, 2));
+      addText("journal.json", JSON.stringify({ exportedAt: new Date().toISOString(), name: user.name, email: user.email, sunsets: records, sharedSets: exportSets(sets, photoOf), explore: exportExplore(explore) }, null, 2));
       zip.end();
     } catch (error) {
       console.error(`Export for ${user.id} failed:`, error);

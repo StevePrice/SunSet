@@ -587,6 +587,19 @@ test("post a sunset to Explore, see it there, then remove it (PRD 6.14)", async 
   expect((await page.request.get(photo.url())).status()).toBe(404);
 });
 
+// The privacy policy, terms and FAQ describe Explore only once it's open to everyone
+// (sunset-soul-privacy-updates.md, Part 2). It's open in the e2e config, not yet on staging.
+test("the privacy policy, terms and FAQ describe Explore once it's open (PRD 6.14)", async ({ page }) => {
+  test.skip(deployed, "Explore is admins-only on staging, so these parts aren't shown there yet.");
+  await page.goto("/privacy");
+  await expect(page.getByRole("heading", { name: "What people see when you post on Explore" })).toBeVisible();
+  await expect(page.getByText("To email you when family or friends respond to a sunset you shared, only if you said yes.")).toBeVisible();
+  await page.goto("/terms");
+  await expect(page.getByRole("heading", { name: "Posting on Explore" })).toBeVisible();
+  await page.goto("/faq");
+  await expect(page.locator("#is-sunset-soul-a-social-network")).toContainText("You can also post one for everyone on Sunset Soul to see.");
+});
+
 test("delete the test entry", core, async ({ page, context }) => {
   await context.addCookies(session);
   page.on("dialog", (dialog) => dialog.accept());

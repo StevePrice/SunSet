@@ -8,7 +8,12 @@ import * as schema from "@/db/schema";
 import { createEntry, deleteEntry } from "./entries";
 import {
   askToLookAgain,
+  blockPoster,
   closeExploreReactionCard,
+  hidePost,
+  keepPost,
+  listForReview,
+  reportPost,
   explorePhoto,
   getExplorePost,
   getOwnPost,
@@ -65,7 +70,7 @@ describe.skipIf(!url)("Explore (PRD 6.14)", () => {
   };
 
   const noChild = vi.fn(async (): Promise<ChildCheckResult> => "none");
-  const post = (userId: string, entryId: string, options: Partial<{ withStory: boolean; noChildren: boolean }> = {}, check = noChild) =>
+  const post = (userId: string, entryId: string, options: Partial<{ withStory: boolean; noChildren: boolean }> = {}, check: () => Promise<ChildCheckResult> = noChild) =>
     postToExplore(db, userId, entryId, { withStory: true, noChildren: false, ...options }, check);
 
   afterAll(async () => {
@@ -236,6 +241,88 @@ describe.skipIf(!url)("Explore (PRD 6.14)", () => {
     expect((await listResponseNotices(db, louise))[0].cardOpen).toBe(false);
     await markExploreReactionsSeen(db, louise, entryId);
     expect(await listResponseNotices(db, louise)).toEqual([]);
+  });
+
+  const live = async (userId: string) => {
+    const entryId = await sunset(userId);
+    const result = await post(userId, entryId);
+    if (result.status !== "posted") throw new Error(result.status);
+    return { entryId, postId: result.postId };
+  };
+  const seesIt = async (viewerId: string, postId: string) =>
+    (await getExplorePost(db, viewerId, postId)) !== null &&
+    (await explorePhoto(db, viewerId, postId)) !== null &&
+    (await listExplore(db, viewerId, 500)).items.some((i) => i.id === postId);
+
+  it("hides a reported sunset from the person who reported it at once, and lists it for Louise and Steve", async () => {
+    const maria = await person("Maria");
+    const david = await person("David");
+    const ana = await person("Ana");
+    const { entryId, postId } = await live(maria);
+    expect(await reportPost(db, maria, postId, "unkind")).toBe(false); // not your own
+    expect(await reportPost(db, david, postId, "not_theirs")).toBe(true);
+    expect(await reportPost(db, david, postId, "other")).toBe(false); // can't see it anymore
+    expect(await seesIt(david, postId)).toBe(false);
+    expect(await seesIt(ana, postId)).toBe(true);
+
+    const item = (await listForReview(db)).find((i) => i.postId === postId);
+    expect(item).toMatchObject({ entryId, ownerId: maria, status: "live", reports: [{ reason: "not_theirs" }] });
+
+    // Keep: the report closes and it stays up, still hidden from David.
+    expect(await keepPost(db, postId)).toEqual({ ownerId: maria, entryId });
+    expect((await listForReview(db)).some((i) => i.postId === postId)).toBe(false);
+    expect(await seesIt(ana, postId)).toBe(true);
+    expect(await seesIt(david, postId)).toBe(false);
+  });
+
+  it("hides a post for good when Louise and Steve hide it", async () => {
+    const maria = await person("Maria");
+    const ana = await person("Ana");
+    const { entryId, postId } = await live(maria);
+    await reportPost(db, ana, postId, "child");
+    expect(await hidePost(db, postId)).toEqual({ ownerId: maria, entryId });
+    expect((await listForReview(db)).some((i) => i.postId === postId)).toBe(false);
+    expect((await getOwnPost(db, maria, entryId))?.status).toBe("hidden");
+    expect((await listExplore(db, maria, 500)).items.some((i) => i.id === postId)).toBe(false);
+  });
+
+  it("lists a held photo once the owner asks to look again, and Put on Explore clears a child hold", async () => {
+    const louise = await person("Louise");
+    const viewer = await person("Maria");
+    const entryId = await sunset(louise, { hasPeople: true });
+    await post(louise, entryId, {}, async () => "possible");
+    const held = await getOwnPost(db, louise, entryId);
+    expect((await listForReview(db)).some((i) => i.postId === held!.id)).toBe(false);
+    await askToLookAgain(db, louise, entryId);
+    expect((await listForReview(db)).find((i) => i.postId === held!.id)).toMatchObject({ status: "held", holdReason: "child", reports: [] });
+
+    await keepPost(db, held!.id);
+    expect(await seesIt(viewer, held!.id)).toBe(true);
+    const [row] = await db.select({ childCheck: schema.entries.childCheck }).from(schema.entries).where(eq(schema.entries.id, entryId));
+    expect(row.childCheck).toBe("cleared");
+    // Removed and posted again later, it isn't held for a child again.
+    await removeFromExplore(db, louise, entryId);
+    expect(await post(louise, entryId, { noChildren: true }, async () => "possible")).toMatchObject({ status: "posted" });
+  });
+
+  it("blocks both ways, without telling the other person, and works right after a report", async () => {
+    const maria = await person("Maria");
+    const david = await person("David");
+    const ana = await person("Ana");
+    const marias = await live(maria);
+    const davids = await live(david);
+    expect(await blockPoster(db, david, davids.postId)).toBe(false); // not yourself
+    expect(await blockPoster(db, david, marias.postId)).toBe(true);
+    expect(await seesIt(david, marias.postId)).toBe(false);
+    expect(await seesIt(maria, davids.postId)).toBe(false);
+    expect(await seesIt(ana, marias.postId)).toBe(true);
+    expect(await setExploreReaction(db, maria, davids.postId, "love", true)).toBeNull();
+
+    // "Block Maria too" after reporting: the post is already hidden from him.
+    const anas = await live(ana);
+    await reportPost(db, david, anas.postId, "unkind");
+    expect(await blockPoster(db, david, anas.postId)).toBe(true);
+    expect(await seesIt(ana, davids.postId)).toBe(false);
   });
 
   it("goes when the sunset is deleted", async () => {

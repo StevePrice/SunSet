@@ -9,7 +9,7 @@
 // - Reactions show how many, never who, to everyone (the owner too).
 import { SCORER_VERSION } from "@sunset/scoring";
 import { and, count, desc, eq, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
-import { entries, entryScores, explorePosts, exploreReactions, users } from "@/db/schema";
+import { entries, entryScores, exploreBlocks, explorePosts, exploreReactions, exploreReports, users } from "@/db/schema";
 import type { Db } from "@/lib/db";
 import { namesForEntry } from "@/lib/people";
 import { emptyCounts, REACTION_KINDS, type ReactionCounts, type ReactionKind } from "@/lib/reaction-input";
@@ -243,8 +243,17 @@ const itemColumns = {
   postedAt: explorePosts.postedAt,
 };
 
-/** What a viewer may see: live posts by accounts that aren't disabled. */
-const visible = () => and(eq(explorePosts.status, "live"), isNull(users.disabledAt));
+/**
+ * What a viewer may see: live posts by accounts that aren't disabled, except ones they reported
+ * (hidden from them at once, K15) and anyone they blocked or who blocked them (both ways, K13).
+ */
+const visible = (viewerId: string) =>
+  and(
+    eq(explorePosts.status, "live"),
+    isNull(users.disabledAt),
+    sql`not exists (select 1 from ${exploreReports} where ${exploreReports.postId} = ${explorePosts.id} and ${exploreReports.reporterId} = ${viewerId})`,
+    sql`not exists (select 1 from ${exploreBlocks} where (${exploreBlocks.blockerId} = ${viewerId} and ${exploreBlocks.blockedId} = ${explorePosts.userId}) or (${exploreBlocks.blockerId} = ${explorePosts.userId} and ${exploreBlocks.blockedId} = ${viewerId}))`,
+  );
 
 const firstWord = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 
@@ -257,13 +266,13 @@ async function withCounts(db: Db, rows: (Omit<ExploreItem, "reactionCount" | "po
 }
 
 /** Explore, newest first (K1, K10): the first `limit`, and whether there are more. */
-export async function listExplore(db: Db, _viewerId: string, limit: number): Promise<{ items: ExploreItem[]; more: boolean }> {
+export async function listExplore(db: Db, viewerId: string, limit: number): Promise<{ items: ExploreItem[]; more: boolean }> {
   const rows = await db
     .select(itemColumns)
     .from(explorePosts)
     .innerJoin(entries, eq(entries.id, explorePosts.entryId))
     .innerJoin(users, eq(users.id, explorePosts.userId))
-    .where(visible())
+    .where(visible(viewerId))
     .orderBy(desc(explorePosts.postedAt), desc(explorePosts.id))
     .limit(limit + 1);
   return { items: await withCounts(db, rows.slice(0, limit)), more: rows.length > limit };
@@ -283,7 +292,7 @@ export async function getExplorePost(db: Db, viewerId: string, postId: string): 
     .from(explorePosts)
     .innerJoin(entries, eq(entries.id, explorePosts.entryId))
     .innerJoin(users, eq(users.id, explorePosts.userId))
-    .where(and(eq(explorePosts.id, postId), visible()));
+    .where(and(eq(explorePosts.id, postId), visible(viewerId)));
   if (!row) return null;
   const [[item], counts, mine] = await Promise.all([
     withCounts(db, [row]),
@@ -302,12 +311,12 @@ export async function getExplorePost(db: Db, viewerId: string, postId: string): 
 }
 
 /** Where a live post's photo is, for the Explore photo route. */
-export async function explorePhoto(db: Db, _viewerId: string, postId: string): Promise<{ ownerId: string; entryId: string } | null> {
+export async function explorePhoto(db: Db, viewerId: string, postId: string): Promise<{ ownerId: string; entryId: string } | null> {
   const [row] = await db
     .select({ ownerId: explorePosts.userId, entryId: explorePosts.entryId })
     .from(explorePosts)
     .innerJoin(users, eq(users.id, explorePosts.userId))
-    .where(and(eq(explorePosts.id, postId), visible()));
+    .where(and(eq(explorePosts.id, postId), visible(viewerId)));
   return row ?? null;
 }
 
@@ -331,6 +340,151 @@ export async function setExploreReaction(
       .where(and(eq(exploreReactions.postId, postId), eq(exploreReactions.userId, viewerId), eq(exploreReactions.kind, kind)));
   const detail = await getExplorePost(db, viewerId, postId);
   return detail && { counts: detail.counts, mine: detail.mine };
+}
+
+// ---- Report and Block (K13 to K15) ----------------------------------------------------------
+
+export const REPORT_REASONS = ["child", "unkind", "not_sunset", "not_theirs", "other"] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+/**
+ * Report this sunset (K14). It's hidden from the reporter at once; Louise and Steve look within a
+ * day. Not your own. Reporting twice keeps the first report. False if the post isn't visible.
+ */
+export async function reportPost(db: Db, viewerId: string, postId: string, reason: ReportReason): Promise<boolean> {
+  const post = await explorePhoto(db, viewerId, postId);
+  if (!post || post.ownerId === viewerId) return false;
+  await db.insert(exploreReports).values({ id: newShareId(), postId, reporterId: viewerId, reason }).onConflictDoNothing();
+  return true;
+}
+
+/**
+ * Block the person who posted it (K13, or "Block Maria too" after a report, K15). Works on a post
+ * the viewer just reported, which they can no longer see. Not yourself.
+ */
+export async function blockPoster(db: Db, viewerId: string, postId: string): Promise<boolean> {
+  const [post] = await db
+    .select({ ownerId: explorePosts.userId })
+    .from(explorePosts)
+    .where(
+      and(
+        eq(explorePosts.id, postId),
+        or(
+          eq(explorePosts.status, "live"),
+          sql`exists (select 1 from ${exploreReports} where ${exploreReports.postId} = ${explorePosts.id} and ${exploreReports.reporterId} = ${viewerId})`,
+        ),
+      ),
+    );
+  if (!post || post.ownerId === viewerId) return false;
+  await db.insert(exploreBlocks).values({ blockerId: viewerId, blockedId: post.ownerId }).onConflictDoNothing();
+  return true;
+}
+
+/** The first name of the person who posted it, for "Block Maria too" after a report (K15). */
+export async function posterName(db: Db, postId: string): Promise<string | null> {
+  const [row] = await db
+    .select({ name: users.name })
+    .from(explorePosts)
+    .innerJoin(users, eq(users.id, explorePosts.userId))
+    .where(eq(explorePosts.id, postId));
+  return row ? firstWord(row.name) : null;
+}
+
+// ---- Louise and Steve's list (admins only; callers check) ------------------------------------
+
+export type ReviewItem = {
+  postId: string;
+  entryId: string;
+  ownerId: string;
+  ownerName: string;
+  ownerEmail: string;
+  title: string | null;
+  status: PostStatus;
+  holdReason: HoldReason | null;
+  lookAgainAt: Date | null;
+  /** Open reports, by reason. */
+  reports: { reason: ReportReason; at: Date }[];
+  /** When it first needed a look: the first open report, or the request to look again. */
+  since: Date;
+};
+
+/** Everything waiting for a look: posts with open reports, and held photos with a request to look again. Oldest first. */
+export async function listForReview(db: Db): Promise<ReviewItem[]> {
+  const [reports, held] = await Promise.all([
+    db
+      .select({ postId: exploreReports.postId, reason: exploreReports.reason, at: exploreReports.createdAt })
+      .from(exploreReports)
+      .where(isNull(exploreReports.resolvedAt)),
+    db
+      .select({ postId: explorePosts.id })
+      .from(explorePosts)
+      .where(and(eq(explorePosts.status, "held"), sql`${explorePosts.lookAgainAt} is not null`)),
+  ]);
+  const ids = [...new Set([...reports.map((r) => r.postId), ...held.map((h) => h.postId)])];
+  if (!ids.length) return [];
+  const posts = await db
+    .select({
+      postId: explorePosts.id,
+      entryId: explorePosts.entryId,
+      ownerId: explorePosts.userId,
+      ownerName: users.name,
+      ownerEmail: users.email,
+      title: entries.title,
+      status: explorePosts.status,
+      holdReason: explorePosts.holdReason,
+      lookAgainAt: explorePosts.lookAgainAt,
+    })
+    .from(explorePosts)
+    .innerJoin(entries, eq(entries.id, explorePosts.entryId))
+    .innerJoin(users, eq(users.id, explorePosts.userId))
+    .where(inArray(explorePosts.id, ids));
+  return posts
+    .map((p) => {
+      const open = reports.filter((r) => r.postId === p.postId).map((r) => ({ reason: r.reason as ReportReason, at: r.at }));
+      const times = [...open.map((r) => r.at.getTime()), ...(p.status === "held" && p.lookAgainAt ? [p.lookAgainAt.getTime()] : [])];
+      return {
+        ...p,
+        status: p.status as PostStatus,
+        holdReason: p.holdReason as HoldReason | null,
+        reports: open,
+        since: new Date(Math.min(...times)),
+      };
+    })
+    .filter((p) => p.reports.length > 0 || (p.status === "held" && p.lookAgainAt))
+    .sort((a, b) => a.since.getTime() - b.since.getTime());
+}
+
+/**
+ * Keep: the post stays (or, if it was held back, goes live) and its reports close. A photo held
+ * for a possible child is cleared, so it isn't held again. Returns the owner, for the log.
+ */
+export async function keepPost(db: Db, postId: string, now = new Date()): Promise<{ ownerId: string; entryId: string } | null> {
+  const [post] = await db
+    .select({ ownerId: explorePosts.userId, entryId: explorePosts.entryId, status: explorePosts.status, holdReason: explorePosts.holdReason })
+    .from(explorePosts)
+    .where(eq(explorePosts.id, postId));
+  if (!post) return null;
+  await db.update(exploreReports).set({ resolvedAt: now, resolution: "kept" }).where(and(eq(exploreReports.postId, postId), isNull(exploreReports.resolvedAt)));
+  if (post.status !== "live") {
+    await db
+      .update(explorePosts)
+      .set({ status: "live", holdReason: null, lookAgainAt: null, postedAt: now, updatedAt: now })
+      .where(eq(explorePosts.id, postId));
+    if (post.holdReason === "child") await db.update(entries).set({ childCheck: "cleared", childCheckedAt: now }).where(eq(entries.id, post.entryId));
+  }
+  return { ownerId: post.ownerId, entryId: post.entryId };
+}
+
+/** Hide: off Explore for good (the owner can't post it again), and its reports close. */
+export async function hidePost(db: Db, postId: string, now = new Date()): Promise<{ ownerId: string; entryId: string } | null> {
+  const [post] = await db
+    .update(explorePosts)
+    .set({ status: "hidden", lookAgainAt: null, updatedAt: now })
+    .where(eq(explorePosts.id, postId))
+    .returning({ ownerId: explorePosts.userId, entryId: explorePosts.entryId });
+  if (!post) return null;
+  await db.update(exploreReports).set({ resolvedAt: now, resolution: "hidden" }).where(and(eq(exploreReports.postId, postId), isNull(exploreReports.resolvedAt)));
+  return post;
 }
 
 // ---- Knowing when someone responds (6.9b) ----------------------------------------------------
@@ -381,7 +535,7 @@ export async function closeExploreReactionCard(db: Db, ownerId: string, postId: 
 
 /** The owner's posts and the reactions they gave on Explore, for the ZIP. */
 export async function exploreForExport(db: Db, userId: string) {
-  const [posts, given] = await Promise.all([
+  const [posts, given, reported, blocked] = await Promise.all([
     db
       .select({ entryId: explorePosts.entryId, status: explorePosts.status, withStory: explorePosts.withStory, postedAt: explorePosts.postedAt })
       .from(explorePosts)
@@ -392,6 +546,20 @@ export async function exploreForExport(db: Db, userId: string) {
       .innerJoin(explorePosts, eq(explorePosts.id, exploreReactions.postId))
       .innerJoin(entries, eq(entries.id, explorePosts.entryId))
       .where(eq(exploreReactions.userId, userId)),
+    db
+      .select({ reason: exploreReports.reason, at: exploreReports.createdAt })
+      .from(exploreReports)
+      .where(eq(exploreReports.reporterId, userId)),
+    db
+      .select({ name: users.name, at: exploreBlocks.createdAt })
+      .from(exploreBlocks)
+      .innerJoin(users, eq(users.id, exploreBlocks.blockedId))
+      .where(eq(exploreBlocks.blockerId, userId)),
   ]);
-  return { posts: new Map(posts.map((p) => [p.entryId, p])), given };
+  return {
+    posts: new Map(posts.map((p) => [p.entryId, p])),
+    given,
+    reported,
+    blocked: blocked.map((b) => ({ name: firstWord(b.name), at: b.at })),
+  };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FAQ_GROUPS, faqStructuredData, parseInline, plainText, questionId } from "./faq-content";
+import { EXPLORE_ANSWERS, FAQ_GROUPS, faqGroups, faqStructuredData, parseInline, plainText, questionId } from "./faq-content";
 
 describe("FAQ content", () => {
   it("reads bold words and links in an answer", () => {
@@ -36,5 +36,15 @@ describe("FAQ content", () => {
 
   it("follows the page's style rule: no long dashes", () => {
     expect(JSON.stringify(FAQ_GROUPS)).not.toMatch(/[—–]/);
+  });
+
+  it("answers about Explore only once it's open to everyone", () => {
+    const questions = FAQ_GROUPS.flatMap((g) => g.questions.map((q) => q.question));
+    for (const question of Object.keys(EXPLORE_ANSWERS)) expect(questions).toContain(question);
+    expect(faqGroups(false)).toBe(FAQ_GROUPS);
+    const open = faqGroups(true).flatMap((g) => g.questions);
+    expect(open.find((q) => q.question === "Is Sunset Soul a social network?")?.answer[0]).toMatch(/^No\. Sunset Soul has no followers and no comments from strangers\./);
+    expect(open).toHaveLength(questions.length);
+    expect(JSON.stringify(faqStructuredData(faqGroups(true)))).toContain("post it on Explore");
   });
 });

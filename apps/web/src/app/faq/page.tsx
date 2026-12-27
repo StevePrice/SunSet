@@ -6,8 +6,9 @@ import { publicContainer as container, PublicFooter, PublicHeader, StartButton }
 import { StructuredData } from "@/components/structured-data";
 import { getCurrentUser } from "@/lib/auth";
 import { colors } from "@/lib/design-tokens.generated";
-import { ABOUT, FAQ_GROUPS, faqStructuredData, parseInline, QUESTIONS_INTRO, questionId } from "@/lib/faq-content";
+import { ABOUT, faqGroups, faqStructuredData, parseInline, QUESTIONS_INTRO, questionId } from "@/lib/faq-content";
 import { PUBLIC_ROBOTS } from "@/lib/site";
+import { exploreIsOpen } from "@/lib/explore-access";
 
 // The FAQ page, starting with About Sunset Soul (MVP PRD 6.13b; Build Spec SEO and AEO, section 6;
 // words in lib/faq-content.ts). Public and listed in search; signed-in people see it too, with Your
@@ -67,10 +68,11 @@ function Chevron() {
 
 export default async function FaqPage() {
   const signedIn = Boolean(await getCurrentUser().catch(() => null));
+  const groups = faqGroups(await exploreIsOpen());
   return (
     <div data-homepage className="ss-theme-dark flex flex-1 flex-col bg-surface text-ink">
       <PageVisit />
-      <StructuredData data={faqStructuredData()} />
+      <StructuredData data={faqStructuredData(groups)} />
       <PublicHeader signedIn={signedIn} logoHref="/" />
 
       <main className="flex flex-1 flex-col">
@@ -109,7 +111,7 @@ export default async function FaqPage() {
                 Jump to
               </p>
               <ul className="mt-1 flex flex-col divide-y divide-divider">
-                {FAQ_GROUPS.map((group) => (
+                {groups.map((group) => (
                   <li key={group.id}>
                     <a href={`#${group.id}`} className="flex min-h-12 items-center justify-between gap-4 py-2 text-body">
                       {group.title}
@@ -120,7 +122,7 @@ export default async function FaqPage() {
               </ul>
             </nav>
 
-            {FAQ_GROUPS.map((group) => (
+            {groups.map((group) => (
               <section key={group.id} id={group.id} aria-labelledby={`${group.id}-heading`} className="scroll-mt-4 pt-6">
                 <h2 id={`${group.id}-heading`} className="text-title-1">
                   {group.title}
