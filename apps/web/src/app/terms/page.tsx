@@ -8,7 +8,7 @@ export default function TermsPage() {
   return (
     <LegalPage title="Terms">
       <p>
-        These terms are the agreement between you and {OPERATOR} (&ldquo;we&rdquo;) for using Sunset Soul. By creating an
+        These terms are the agreement between you and us, {OPERATOR} (&ldquo;we&rdquo;), for using Sunset Soul. By creating an
         account, you agree to them. Please also read the <Link href="/privacy" className="underline">Privacy policy</Link>.
       </p>
 
