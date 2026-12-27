@@ -187,3 +187,22 @@ export function responseEmail(
     footerLink: { label: "Turn off these emails", url: email.offUrl },
   });
 }
+
+/**
+ * "Steve started a Journal with 8 of your sunsets together." (Phase 4g, Build Spec 2.11): to the
+ * owner, once per claim, unless they turned the friend emails off.
+ */
+export function friendJoinedEmail(
+  to: string,
+  email: { headline: string; subject: string; imageUrl: string | null; url: string; offUrl: string },
+): EmailMessage {
+  return linkEmail(to, email.subject, {
+    heading: email.headline,
+    ...(email.imageUrl && { image: { url: email.imageUrl, alt: "One of your sunsets" } }),
+    paragraphs: ["Each one has your story, and what they added to the story. The copies are theirs to keep."],
+    action: "See your sunsets",
+    url: email.url,
+    footer: "You're getting this because a friend started a Journal from a sunset you shared on Sunset Soul.",
+    footerLink: { label: "Turn off these emails", url: email.offUrl },
+  });
+}

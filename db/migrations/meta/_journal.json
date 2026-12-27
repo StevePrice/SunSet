@@ -169,6 +169,13 @@
       "when": 1798408284197,
       "tag": "0023_explore_report_and_block",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798409226861,
+      "tag": "0024_friend_joined_notices",
+      "breakpoints": true
     }
   ]
 }

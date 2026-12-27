@@ -7,6 +7,7 @@ import * as schema from "@/db/schema";
 import { claimSunsets, declineClaim, findClaimable, latestClaim, listCopiedClips, type ClaimBucket, type ClaimRef } from "./claims";
 import { createEntry, deleteEntry, getEntry, photoKey } from "./entries";
 import { setEntryNames } from "./people";
+import { buildFriendJoinedEmail, dismissFriendNotice, listFriendNotices, notThem, savedBy, setFriendEmails } from "./friend-notices";
 import { shareSet } from "./share-sets";
 import { applyShareChoice, createShare, deleteShare, linkRecipientVisitor } from "./shares";
 
@@ -83,7 +84,7 @@ describe.skipIf(!url)("Claim your sunsets (Phase 4g)", () => {
     for (const id of [louise, other, steve, bob]) await pool.query("delete from users where id = $1", [id]);
     if (visitors.length) await pool.query("delete from reaction_visitors where id = any($1)", [visitors]);
     await pool.query("delete from places where id = $1", [placeId]);
-    await pool.query("delete from admin_log where target_user_id = any($1)", [[steve, bob]]);
+    await pool.query("delete from admin_log where target_user_id = any($1)", [[steve, bob, louise]]);
     await pool.end();
   });
 
@@ -119,7 +120,7 @@ describe.skipIf(!url)("Claim your sunsets (Phase 4g)", () => {
     await personalLink(three, "Steve2");
 
     const result = await claimSunsets(db, bucket, steve, link, [one, three]);
-    expect(result).toEqual({ added: 2, ownerName: "Louise", offered: 3 });
+    expect(result).toMatchObject({ added: 2, ownerName: "Louise", offered: 3, ownerId: louise });
 
     const copies = await db.select().from(schema.entries).where(and(eq(schema.entries.userId, steve), eq(schema.entries.copiedFromEntryId, one)));
     expect(copies).toHaveLength(1);
@@ -238,5 +239,58 @@ describe.skipIf(!url)("Claim your sunsets (Phase 4g)", () => {
     const [row] = await db.select().from(schema.adminLog).where(and(eq(schema.adminLog.action, "claim_declined"), eq(schema.adminLog.targetUserId, bob)));
     expect(row.details).toEqual({ ownerId: louise, personName: "Steve8", sunsets: 1 });
     expect((await findClaimable(db, link, bob))?.items).toHaveLength(1);
+  });
+
+  it("tells the owner when someone starts a Journal with her sunsets: a card, \"saved it\", and one email", async () => {
+    const maria = await (async () => {
+      const id = `maria-${crypto.randomUUID()}`;
+      await db.insert(schema.users).values({ id, name: "Maria Lopez", email: `${id}@example.com` });
+      return id;
+    })();
+    try {
+      const a = await sunset();
+      const b = await sunset();
+      const link = await personalLink(a, "Mari");
+      await personalLink(b, "Mari");
+      const result = await claimSunsets(db, bucket, maria, link, [a, b]);
+      // The account's first name, not the name on the links; the links' name for Sunsets with.
+      expect(result?.notice).toMatchObject({ friendName: "Maria Lopez", personName: "Mari", count: 2 });
+      const cards = await listFriendNotices(db, louise);
+      const card = cards.find((n) => n.id === result!.notice!.id);
+      expect(card).toMatchObject({ friendName: "Maria Lopez", count: 2 });
+      expect([a, b]).toContain(card!.photoEntryId);
+
+      const saved = await savedBy(db, louise);
+      expect(saved.get(a)).toEqual(["Maria Lopez"]);
+      expect(saved.get(b)).toEqual(["Maria Lopez"]);
+
+      const email = await buildFriendJoinedEmail(db, louise, card!, "https://example.com", "secret");
+      expect(email?.subject).toBe("Maria Lopez started a Journal with your sunsets");
+      expect(email?.text).toContain("Maria Lopez started a Journal with 2 of your sunsets together.");
+      expect(email?.text).toContain("https://example.com/journal/people/Mari");
+      expect(email?.text).toContain("/emails/off?u=");
+      await setFriendEmails(db, louise, false);
+      expect(await buildFriendJoinedEmail(db, louise, card!, "https://example.com", "secret")).toBeNull();
+      await setFriendEmails(db, louise, true);
+
+      // Not Maria?: the card goes and the team is told; the copies stay hers.
+      expect(await notThem(db, louise, card!.id)).toBe(true);
+      expect((await listFriendNotices(db, louise)).some((n) => n.id === card!.id)).toBe(false);
+      const [log] = await db.select().from(schema.adminLog).where(and(eq(schema.adminLog.action, "claim_not_them"), eq(schema.adminLog.targetUserId, louise)));
+      expect(log.details).toMatchObject({ friendUserId: maria, personName: "Mari", sunsets: 2 });
+      expect((await savedBy(db, louise)).get(a)).toEqual(["Maria Lopez"]);
+      // Someone else can't close her cards.
+      expect(await dismissFriendNotice(db, steve, card!.id)).toBe(false);
+    } finally {
+      await pool.query("delete from users where id = $1", [maria]);
+    }
+  });
+
+  it("makes no card when nothing was copied", async () => {
+    const lone = await sunset();
+    const link = await personalLink(lone, "Nobody9");
+    const before = (await listFriendNotices(db, louise)).length;
+    expect((await claimSunsets(db, bucket, bob, link, []))?.notice).toBeNull();
+    expect(await listFriendNotices(db, louise)).toHaveLength(before);
   });
 });

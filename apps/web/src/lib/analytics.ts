@@ -59,6 +59,11 @@ export type AnalyticsEvent =
   | "claim_invite_shown"
   | "claim_completed"
   | "copy_opened"
+  // Louise is told (Phase 4g, Build Spec 1.3, 1.5): the card's ×, "Not Steve?", and the email.
+  | "notice_dismissed"
+  | "notice_not_them"
+  | "friend_email_sent"
+  | "friend_emails_turned_off"
   // Knowing when someone responds (MVP PRD 6.9b).
   | "response_card_opened"
   | "response_card_closed"

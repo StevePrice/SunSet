@@ -8,6 +8,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { withDrizzle } from "@/lib/db";
 import { inviteLink } from "@/lib/invite-message";
 import { getResponseEmailSettings } from "@/lib/response-emails";
+import { getFriendEmails } from "@/lib/friend-notices";
 import { getStorySettings } from "@/lib/settings";
 import { countRecordings } from "@/lib/story/clips";
 import { AboutAndHelp } from "./about-and-help";
@@ -36,10 +37,11 @@ export default function AccountPage() {
 async function AccountDetails() {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in");
-  const { settings, recordings, emails } = await withDrizzle(async (db) => ({
+  const { settings, recordings, emails, friendEmails } = await withDrizzle(async (db) => ({
     settings: await getStorySettings(db, user.id),
     recordings: await countRecordings(db, user.id),
     emails: await getResponseEmailSettings(db, user.id),
+    friendEmails: await getFriendEmails(db, user.id),
   }));
   const { env } = await getCloudflareContext({ async: true });
   return (
@@ -56,7 +58,7 @@ async function AccountDetails() {
         link={inviteLink(env.BETTER_AUTH_URL)}
       />
       <AboutAndHelp />
-      <SettingsPanel aiStoryHelp={settings?.aiStoryHelp ?? true} recordings={recordings} responseEmails={emails?.on ?? false} />
+      <SettingsPanel aiStoryHelp={settings?.aiStoryHelp ?? true} recordings={recordings} responseEmails={emails?.on ?? false} friendEmails={friendEmails} />
       <SignOutButton />
       <YourData />
       {/* Attribution required by the GeoNames licence (CC BY 4.0) for the town names. */}

@@ -38,6 +38,8 @@ function describe(row: ActivityRow): string {
       return `checked ${Number(d.tried ?? 0)} old stories for a moment (${Number(d.lifted ?? 0)} moved up)`;
     case "claim_declined":
       return `${who} said none of the ${Number(d.sunsets ?? 0)} sunsets shared with "${String(d.personName ?? "")}" were theirs`;
+    case "claim_not_them":
+      return `${who} said the person who joined with ${Number(d.sunsets ?? 0)} of their sunsets (shared with "${String(d.personName ?? "")}") isn't who they meant`;
     case "explore_keep":
       return `kept a sunset by ${who} on Explore${d.wasHeld ? " (it was held back, and is now live)" : ""}`;
     case "explore_hide":

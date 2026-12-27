@@ -23,6 +23,8 @@ import { newTag } from "@/lib/response-notice-text";
 import { listResponseNotices, responseTags } from "@/lib/responses";
 import { listSharedEntryIds } from "@/lib/shares";
 import { canSeeExplore } from "@/lib/explore-access";
+import { listFriendNotices, savedBy, savedLine } from "@/lib/friend-notices";
+import { FriendNoticeCard } from "@/components/friend-notice-card";
 import { ButtonLink } from "@/components/button";
 import { LevelBadge } from "@/components/level-mark";
 import { Logo } from "@/components/logo";
@@ -55,7 +57,7 @@ export default async function JournalPage(props: PageProps<"/journal">) {
   if (claim && !claim.offered) redirect("/claim");
   const view = parseJournalView(params.view, cookieStore.get(JOURNAL_VIEW_COOKIE)?.value);
   const show = parseJournalShow(params.show, cookieStore.get(JOURNAL_SHOW_COOKIE)?.value);
-  const [all, reactions, shared, names, chips, notices, explore] = await withDrizzle((db) =>
+  const [all, reactions, shared, names, chips, notices, explore, friendNotices, saved] = await withDrizzle((db) =>
     Promise.all([
       listEntries(db, user.id),
       reactionTotals(db, user.id),
@@ -64,6 +66,8 @@ export default async function JournalPage(props: PageProps<"/journal">) {
       nameChips(db, user.id),
       listResponseNotices(db, user.id),
       canSeeExplore(db, user.id),
+      listFriendNotices(db, user.id),
+      savedBy(db, user.id),
     ]),
   );
   // Knowing when someone responds (PRD 6.9b, K6): cards at the top, and a tag on each sunset.
@@ -90,8 +94,12 @@ export default async function JournalPage(props: PageProps<"/journal">) {
           <h1 className="font-serif text-title-1">Your Journal</h1>
           {all.length > 0 && view === "photos" && <p className="text-caption text-ink-muted">{photosCount(entries)}</p>}
         </div>
-        {cards.length > 0 && (
+        {cards.length + friendNotices.length > 0 && (
           <ul aria-label="New from friends" className="flex flex-col gap-4">
+            {/* Phase 4g, 2.8: "Steve started a Journal with 8 of your sunsets together." */}
+            {friendNotices.map((notice) => (
+              <FriendNoticeCard key={notice.id} notice={notice} />
+            ))}
             {cards.map((notice) => (
               <ResponseCard key={`${notice.target.kind}-${notice.target.kind === "set" ? notice.target.setId : notice.target.entryId}`} notice={notice} />
             ))}
@@ -188,6 +196,7 @@ export default async function JournalPage(props: PageProps<"/journal">) {
             const status = [
               entry.copy && copyStatus(entry.copy),
               shared.has(entry.id) ? ["Shared", reactionText].filter(Boolean).join(" · ") : reactionText,
+              savedLine(saved.get(entry.id) ?? []),
             ]
               .filter(Boolean)
               .join(" · ");

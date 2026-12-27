@@ -9,7 +9,7 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
 import { strFromU8, unzipSync } from "fflate";
 import { Client } from "pg";
-import { deployed, emailCount, emailedLink, gotoSignIn, signIn, signUp, submitAuth } from "./helpers";
+import { deployed, emailCount, emailedLink, emailedSubject, gotoSignIn, signIn, signUp, submitAuth } from "./helpers";
 
 const email = deployed ? (process.env.E2E_USER_EMAIL ?? "") : `smoke-${Date.now()}@example.com`;
 const password = deployed ? (process.env.E2E_USER_PASSWORD ?? "") : `Smoke-${crypto.randomUUID()}`;
@@ -304,6 +304,7 @@ test("the person in the photo starts a Journal from their link and finds the sun
   await expect(friendPage).toHaveURL(/\/welcome$/);
   await expect(friendPage.getByText("A sunset from Smoke Tester is coming with you.")).toBeVisible();
   await expect(friendPage.getByLabel("First name")).toHaveValue("Smoke Friend");
+  const ownerEmails = emailCount(email);
   await friendPage.getByRole("button", { name: "Continue" }).click();
 
   // One sunset: no check screen, straight to Arrival, then the Journal.
@@ -317,6 +318,16 @@ test("the person in the photo starts a Journal from their link and finds the sun
   await expect(friendPage.getByRole("button", { name: "Delete from my Journal" })).toBeVisible();
   await expect(friendPage.getByText("Score details")).toHaveCount(0);
   await friend.close();
+
+  // Louise is told (Build Spec 2.8, 1.5): a card in her Journal, "saved it", and one email.
+  expect(await emailedSubject(email, ownerEmails)).toBe("Smoke Friend started a Journal with your sunsets");
+  await page.goto("/journal?view=stories");
+  const card = page.getByRole("list", { name: "New from friends" }).locator("li", { hasText: "Smoke Friend started a Journal with your sunset." });
+  await expect(card).toBeVisible();
+  await expect(card.getByRole("link", { name: "Sunsets with Smoke Friend" })).toBeVisible();
+  await expect(page.locator(`a[href="${entryUrl}"]`)).toContainText("Smoke Friend saved it");
+  await card.getByRole("button", { name: /^Close: / }).click();
+  await expect(card).toHaveCount(0);
 
   // Back on the link, it's claimed: the footer is the usual one.
   const later = await browser.newContext();
