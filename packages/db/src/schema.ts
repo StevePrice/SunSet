@@ -695,3 +695,40 @@ export const exploreReactions = pgTable(
   },
   (table) => [primaryKey({ columns: [table.postId, table.userId, table.kind] })],
 );
+
+// Report this sunset (MVP PRD 6.14, K13 to K15): one per person per post. A reported post is
+// hidden from the person who reported it at once; Louise and Steve look within a day and keep it
+// (resolution "kept") or hide it ("hidden"). The owner is never told who reported it.
+export const exploreReports = pgTable(
+  "explore_reports",
+  {
+    id: text("id").primaryKey(),
+    postId: text("post_id")
+      .notNull()
+      .references(() => explorePosts.id, { onDelete: "cascade" }),
+    reporterId: text("reporter_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // child | unkind | not_sunset | not_theirs | other
+    reason: text("reason").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    resolution: text("resolution"),
+  },
+  (table) => [uniqueIndex("explore_reports_post_reporter_idx").on(table.postId, table.reporterId)],
+);
+
+// Block (K13): neither person sees the other's sunsets on Explore. The blocked person isn't told.
+export const exploreBlocks = pgTable(
+  "explore_blocks",
+  {
+    blockerId: text("blocker_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    blockedId: text("blocked_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.blockerId, table.blockedId] }), index("explore_blocks_blocked_idx").on(table.blockedId)],
+);

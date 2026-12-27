@@ -5,7 +5,7 @@ import { BackLink } from "@/components/app-nav";
 // The privacy policy and terms (Phase 7a). Drafted by Claude from what the app actually does; the
 // owners (and ideally a lawyer) review them before the beta. Set LEGAL_DRAFT to false once approved.
 export const LEGAL_DRAFT = true;
-export const LEGAL_UPDATED = "December 26, 2026";
+export const LEGAL_UPDATED = "December 27, 2026";
 // Who runs Sunset Soul (Louise, December 26, 2026).
 export const OPERATOR = "Steve and Louise";
 export { CONTACT_EMAIL } from "@/lib/site";

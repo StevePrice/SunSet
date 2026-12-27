@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import { PUBLIC_ROBOTS } from "@/lib/site";
 import Link from "next/link";
 import { CONTACT_EMAIL, GOVERNING_LAW, LegalPage, List, OPERATOR, Section } from "@/components/legal-page";
+import { exploreIsOpen } from "@/lib/explore-access";
 
 export const metadata: Metadata = { title: "Terms · Sunset Soul", robots: PUBLIC_ROBOTS, alternates: { canonical: "/terms" } };
 
-export default function TermsPage() {
+// The Explore parts (sunset-soul-privacy-updates.md, Part 2) show once Explore is open to everyone.
+export default async function TermsPage() {
+  const explore = await exploreIsOpen();
   return (
     <LegalPage title="Terms">
       <p>
@@ -25,7 +28,9 @@ export default function TermsPage() {
         <p>
           You own the photos, stories and recordings you add. You give us permission to store, process and show them only
           as needed to run Sunset Soul for you: keeping your Journal, scoring your photos, story help when you ask for it,
-          and showing a sunset to the people you send its link to. This permission ends when you delete them, apart from
+          {explore ? "" : "and "}showing a sunset to the people you send its link to
+          {explore && ", and showing a sunset you post on Explore to people signed in to Sunset Soul"}. This permission ends
+          when you delete them, apart from
           copies in backups, which are gone within 30 days.
         </p>
         <p>Only add photos and recordings you have the right to use.</p>
@@ -38,6 +43,16 @@ export default function TermsPage() {
           remove anything that isn&apos;t.
         </p>
       </Section>
+
+      {explore && (
+        <Section title="Posting on Explore">
+          <p>
+            Post only your own photos and stories. Don&apos;t post photos of children. If other people are in the photo,
+            make sure they&apos;re okay with it. Anyone can report a post, and we may hide or remove one that breaks these
+            rules.
+          </p>
+        </Section>
+      )}
 
       <Section title="Please don't">
         <List>

@@ -103,12 +103,18 @@ export function exportSets(sets: Awaited<ReturnType<typeof listSetsForExport>>, 
   }));
 }
 
-/** The reactions you gave on other people's sunsets on Explore (PRD 6.14). */
-export function exportExplore(given: { title: string | null; takenAt: Date; kind: string; at: Date }[]) {
+/** What you did on Explore (PRD 6.14): reactions you gave, reports you sent, and who you blocked. */
+export function exportExplore(explore: {
+  given: { title: string | null; takenAt: Date; kind: string; at: Date }[];
+  reported: { reason: string; at: Date }[];
+  blocked: { name: string; at: Date }[];
+}) {
   return {
-    reactionsYouGave: given.flatMap((g) =>
+    reactionsYouGave: explore.given.flatMap((g) =>
       isReactionKind(g.kind) ? [{ sunset: g.title, sunsetDate: g.takenAt.toISOString(), reaction: REACTION_LABELS[g.kind], at: g.at.toISOString() }] : [],
     ),
+    reportsYouSent: explore.reported.map((r) => ({ reason: r.reason, at: r.at.toISOString() })),
+    peopleYouBlocked: explore.blocked.map((b) => ({ name: b.name, at: b.at.toISOString() })),
   };
 }
 
@@ -119,7 +125,7 @@ recordings/  your voice recordings, where you told a story out loud
 journal.json every sunset's title, date, place, who was there, story, your original words, its level and score, and what
              friends sent (reactions, notes and what they added to the story), linked to its photo and recordings by file name,
              and the sunsets you sent someone together as one link, with their replies, which sunsets you posted on
-             Explore, and the reactions you gave there
+             Explore, and the reactions, reports and blocks you made there
 
 journal.json is plain text: any text editor opens it, and spreadsheet apps can import it.
 `;

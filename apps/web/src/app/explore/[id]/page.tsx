@@ -4,12 +4,13 @@ import { getCurrentUser } from "@/lib/auth";
 import { withDrizzle } from "@/lib/db";
 import { EXPLORE_PAGE_SIZE, getExplorePost, parseShow } from "@/lib/explore";
 import { canSeeExplore } from "@/lib/explore-access";
-import { AppHeader } from "@/components/app-nav";
+import { AppHeader, BackLink } from "@/components/app-nav";
 import { BottomBar } from "@/components/bottom-bar";
 import { NewSunsetPrompt, reactionSummary } from "@/components/explore-card";
 import { LocalDate } from "@/components/local-date";
 import { PhotoCard } from "@/components/photo-card";
 import { ExploreReactions } from "./explore-reactions";
+import { PostMenu } from "./post-menu";
 
 export const metadata = { title: "Explore · Sunset Soul" };
 
@@ -29,7 +30,15 @@ export default async function ExplorePostPage(props: PageProps<"/explore/[id]">)
   return (
     <main className="flex w-full flex-1 flex-col pb-8">
       <div className="mx-auto w-full max-w-2xl px-4 pt-2 pb-2">
-        <AppHeader back={{ href: back, label: "Explore" }} />
+        {post.own ? (
+          <AppHeader back={{ href: back, label: "Explore" }} />
+        ) : (
+          // The three dots take the place of New sunset (K2): it's under the story instead.
+          <header className="flex items-center justify-between gap-3">
+            <BackLink href={back} label="Explore" />
+            <PostMenu postId={post.id} owner={post.firstName} />
+          </header>
+        )}
       </div>
       <PhotoCard src={`/api/explore/${post.id}/display`} alt={post.title ?? post.story ?? "A sunset on Explore"} width={post.photoWidth} height={post.photoHeight} bleed />
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-5">
