@@ -9,8 +9,8 @@ export const LEGAL_UPDATED = "December 26, 2026";
 // Who runs Sunset Soul (Louise, December 26, 2026).
 export const OPERATOR = "Steve and Louise";
 export { CONTACT_EMAIL } from "@/lib/site";
-// Owner decision, shown in brackets until filled in.
-export const GOVERNING_LAW = "[country or state]";
+// Chosen by Louise, December 26, 2026.
+export const GOVERNING_LAW = "the State of California";
 
 export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
