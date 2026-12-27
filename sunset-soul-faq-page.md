@@ -70,6 +70,8 @@ Over time, your sunset Journal becomes more than a collection of beautiful photo
 #### Is Sunset Soul a social network?
 No. Sunset Soul has no public feed, no followers and no likes from strangers. Your sunsets are private until you choose to share one, and you decide exactly who gets it.
 
+*(Change this answer in the same release as Explore: "No. Sunset Soul has no followers and no comments from strangers. Your sunsets are private unless you choose to share them. You can also post one for everyone on Sunset Soul to see." Update "Who can see my sunsets?" at the same time.)*
+
 #### Who is Sunset Soul for?
 Sunset Soul is for anyone who has stopped to watch a sunset and wanted to remember it. You don't need to be a photographer or good with technology.
 

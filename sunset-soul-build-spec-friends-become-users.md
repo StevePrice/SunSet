@@ -205,6 +205,6 @@ This spec builds on Phase 4f (`sunset-soul-build-spec-sunsets-together.md`). It 
 - Louise deletes a sunset Steve claimed: Steve's copy and any sunset sent back for it remain.
 
 ## Open questions
-- [ ] When Steve shares his copy, does the Share Page show his own story, Louise's story, or both? (Suggested: his story if he wrote one, otherwise Louise's labelled "Louise's story". Louise to confirm.)
+- [x] When Steve shares his copy, the Share Page shows his own story if he wrote one, otherwise Louise's story, labelled "Louise's story". **Confirmed by Louise, December 26, 2026** (already built this way).
 - [x] Phase number for this release: **Phase 4g** (Steve, November 27).
-- [ ] Later links offer Add to my Journal instead of going straight in (decision 2). Louise to confirm.
+- [x] Later links offer Add to my Journal instead of going straight in (decision 2). **Confirmed by Louise, November 29, 2026.**
