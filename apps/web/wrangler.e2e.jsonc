@@ -5,7 +5,8 @@
   // bindings the smoke path uses in step with wrangler.jsonc.
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "sunset-e2e",
-  "main": ".open-next/worker.js",
+  // The same entry as wrangler.jsonc, so the smoke tests run the Worker that's deployed.
+  "main": "worker.ts",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {

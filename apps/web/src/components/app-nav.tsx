@@ -5,12 +5,13 @@ import { Logo } from "@/components/logo";
 // App navigation (Phase 4e, Build Spec 2.1), on the Journal, Entry Detail, Afterglow and You:
 // - AppHeader: the logo (or a Back link) on the left and the New sunset button on the right, the
 //   only place to start a new sunset;
-// - BottomBar: two tabs, Journal and You, fixed to the bottom of the screen.
+// - BottomBar (bottom-bar.tsx, kept apart because it reads the database): two tabs, Journal and
+//   You, fixed to the bottom of the screen.
 // Not on Welcome, New sunset, the story screens or recording (they keep Back or Cancel), and never
-// on the Share Page. When Live Map ships the bar becomes Journal · Map · You.
+// on the Share Page. When Explore ships the bar becomes Journal · Explore · You.
 
 // Line icons, 24×24, drawn in currentColor. Shapes from Lucide (https://lucide.dev), ISC licence.
-function Icon({ children, size = 24 }: { children: ReactNode; size?: number }) {
+export function Icon({ children, size = 24 }: { children: ReactNode; size?: number }) {
   return (
     <svg
       aria-hidden
@@ -35,7 +36,7 @@ const camera = (
     <circle cx="12" cy="13" r="3" />
   </>
 );
-const grid = (
+export const grid = (
   <>
     <rect width="7" height="7" x="3" y="3" rx="1.5" />
     <rect width="7" height="7" x="14" y="3" rx="1.5" />
@@ -43,7 +44,7 @@ const grid = (
     <rect width="7" height="7" x="14" y="14" rx="1.5" />
   </>
 );
-const person = (
+export const person = (
   <>
     <circle cx="12" cy="8" r="4" />
     <path d="M4 21a8 8 0 0 1 16 0" />
@@ -101,44 +102,5 @@ export function AppHeader({ back }: { back?: { href: string; label: string } }) 
       )}
       <NewSunsetButton />
     </header>
-  );
-}
-
-export type Tab = "journal" | "you";
-
-/**
- * The bottom bar: Journal and You, each with its word under the icon. The current tab is ink and
- * bold, the other muted. Pages with the bar get bottom padding from globals.css, so the copyright
- * line ends above it.
- */
-export function BottomBar({ current }: { current: Tab }) {
-  const tabs: { tab: Tab; href: string; label: string; icon: ReactNode }[] = [
-    { tab: "journal", href: "/journal", label: "Journal", icon: grid },
-    { tab: "you", href: "/account", label: "You", icon: person },
-  ];
-  return (
-    <nav
-      aria-label="Main"
-      data-bottom-bar
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-divider bg-surface pb-[env(safe-area-inset-bottom)]"
-    >
-      <ul className="mx-auto flex max-w-2xl">
-        {tabs.map(({ tab, href, label, icon }) => {
-          const selected = tab === current;
-          return (
-            <li key={tab} className="flex-1">
-              <Link
-                href={href}
-                aria-current={selected ? "page" : undefined}
-                className={`flex min-h-16 flex-col items-center justify-center gap-1 py-2 text-caption ${selected ? "font-bold text-ink" : "text-ink-muted"}`}
-              >
-                <Icon>{icon}</Icon>
-                {label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
   );
 }

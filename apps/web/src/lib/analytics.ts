@@ -58,7 +58,13 @@ export type AnalyticsEvent =
   // Claim your sunsets (Phase 4g, Build Spec 1.6).
   | "claim_invite_shown"
   | "claim_completed"
-  | "copy_opened";
+  | "copy_opened"
+  // Knowing when someone responds (MVP PRD 6.9b).
+  | "response_card_opened"
+  | "response_card_closed"
+  | "response_email_answered"
+  | "response_email_sent"
+  | "response_email_turned_off";
 
 export type Properties = Record<string, string | number | boolean | null>;
 

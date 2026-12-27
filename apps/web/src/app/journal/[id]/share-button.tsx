@@ -5,6 +5,7 @@ import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { createShareAction } from "../actions";
 import type { ShareChoice } from "@/lib/shares";
 import { Button, type ButtonVariant } from "@/components/button";
+import { useResponseEmailQuestion } from "@/components/response-email-question";
 import { noticeClass } from "@/components/styles";
 import { shareMessage } from "@/lib/share-message";
 
@@ -51,6 +52,8 @@ export function ShareButton({
   const url = made?.key === choiceKey ? made.url : null;
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const canShare = useBrowserCheck(() => typeof navigator.share === "function");
+  // After the first share that goes through: "Want an email when someone responds?" (K7).
+  const emailQuestion = useResponseEmailQuestion();
 
   async function share() {
     setStatus({ kind: "working" });
@@ -67,6 +70,7 @@ export function ShareButton({
     if (!canShare) {
       await navigator.clipboard.writeText(link).catch(() => {});
       setStatus({ kind: "copied" });
+      emailQuestion.afterShare();
       if (created) router.refresh();
       return;
     }
@@ -74,6 +78,7 @@ export function ShareButton({
     try {
       await navigator.share({ title: SHARE_TITLE, text: shareMessage(hasStory), url: link });
       setStatus({ kind: "idle" });
+      emailQuestion.afterShare();
     } catch (error) {
       // NotAllowedError: the tap "expired" while the link was being made. AbortError: closed the menu.
       setStatus(error instanceof DOMException && error.name === "NotAllowedError" ? { kind: "again" } : { kind: "idle" });
@@ -101,6 +106,7 @@ export function ShareButton({
           {status.message}
         </p>
       )}
+      {emailQuestion.sheet}
     </div>
   );
 }
