@@ -8,6 +8,7 @@
 // skip sign-up and verification.
 import { expect, test, type BrowserContext } from "@playwright/test";
 import { strFromU8, unzipSync } from "fflate";
+import { Client } from "pg";
 import { deployed, emailCount, emailedLink, gotoSignIn, signIn, signUp, submitAuth } from "./helpers";
 
 const email = deployed ? (process.env.E2E_USER_EMAIL ?? "") : `smoke-${Date.now()}@example.com`;
@@ -522,6 +523,70 @@ test("download your sunsets as a ZIP (Phase 7a)", async ({ context }) => {
 });
 
 // Leaves a shared account's Journal as it was (matters on staging, where the account is reused).
+// Explore (PRD 6.14). Nothing scores photos here and no AI runs, so the test stands in for them:
+// after the first try ("still checking"), it marks the photo as scored and safe, and the child
+// check as done, straight in the database. Not on staging, where Explore is admins-only for now.
+test("post a sunset to Explore, see it there, then remove it (PRD 6.14)", async ({ page, context }) => {
+  const database = process.env.WRANGLER_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE;
+  test.skip(deployed || !database, "Needs the local database to stand in for the scorer.");
+  await context.addCookies(session);
+  const entryId = entryUrl.split("/").pop()!;
+
+  await page.goto("/journal");
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Explore" })).toBeVisible();
+
+  await page.goto(entryUrl);
+  await page.getByRole("link", { name: "Post to Sunset Soul" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Before you post" })).toBeVisible();
+  // Nothing is chosen to start, so Post waits for the choice.
+  const postButton = page.getByRole("button", { name: "Post", exact: true });
+  await expect(postButton).toBeDisabled();
+  await page.getByLabel(/Yes, include my story/).check();
+  await expect(page.getByText("The sky went gold, then pink, over the water.")).toBeVisible();
+  await postButton.click();
+  await expect(page.getByText("We're still checking this photo. Try again in a minute.")).toBeVisible();
+
+  const client = new Client({ connectionString: database });
+  await client.connect();
+  try {
+    const scored = await client.query(`update entry_scores set status = 'done', details = '{"scene":{"content_flag":"none"}}' where entry_id = $1`, [entryId]);
+    expect(scored.rowCount).toBeGreaterThan(0);
+    await client.query(`update entries set child_check = 'none' where id = $1`, [entryId]);
+  } finally {
+    await client.end();
+  }
+
+  // The photo has a name on it (Smoke Friend), so there's one more check, unchecked to start.
+  await postButton.click();
+  await expect(page.getByRole("heading", { level: 1, name: "There are people in this photo" })).toBeVisible();
+  await expect(postButton).toBeDisabled();
+  await page.getByLabel(/There are no children in this photo/).check();
+  await postButton.click();
+
+  await expect(page).toHaveURL(new RegExp(`${entryUrl}$`));
+  const onExplore = page.getByRole("region", { name: "On Explore" });
+  await expect(onExplore).toContainText("No reactions yet");
+  await expect(onExplore).toContainText("Everyone on Sunset Soul can see it, with your story.");
+
+  // On Explore: first name and town only, never the names in the photo.
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Explore" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Explore" })).toBeVisible();
+  const card = page.locator("li", { hasText: "The sky went gold, then pink, over the water." }).first();
+  await expect(card).toBeVisible();
+  await expect(card).not.toContainText("Smoke Friend");
+  await card.getByRole("link").click();
+  await expect(page.getByRole("heading", { name: "Your sunset on Explore" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What did your sunset look like this week?" })).toBeVisible();
+  const photo = await page.request.get(`${new URL(page.url()).pathname.replace("/explore/", "/api/explore/")}/display`);
+  expect(photo.status()).toBe(200);
+
+  // Remove from Explore: it stays in the Journal, and the Post button comes back.
+  await page.goto(entryUrl);
+  await page.getByRole("button", { name: "Remove from Explore" }).click();
+  await expect(page.getByRole("link", { name: "Post to Sunset Soul" })).toBeVisible();
+  expect((await page.request.get(photo.url())).status()).toBe(404);
+});
+
 test("delete the test entry", core, async ({ page, context }) => {
   await context.addCookies(session);
   page.on("dialog", (dialog) => dialog.accept());

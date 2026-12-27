@@ -12,6 +12,7 @@ import { entries, reactionNotes, reactions, reactionVisitors, shares, storyAddit
 import type { Db } from "@/lib/db";
 import type { ReactionKind } from "@/lib/reaction-input";
 import { afterSeen, windowed, type ResponseWindow } from "@/lib/response-window";
+import { newExploreReactions } from "@/lib/explore";
 import { newSetReplies } from "@/lib/share-sets";
 import type { Responder, Thing } from "@/lib/response-notice-text";
 import type { SkyMoment } from "@/lib/sky-moment";
@@ -24,7 +25,11 @@ export type ResponseRow = { targetId: string; visitorId: string; name: string | 
 
 export type ResponseNotice = {
   /** Where "See it" goes, and what the card's × closes. */
-  target: { kind: "entry"; entryId: string } | { kind: "set"; setId: string; personName: string };
+  target:
+    | { kind: "entry"; entryId: string }
+    | { kind: "set"; setId: string; personName: string }
+    // Reactions from Explore (PRD 6.14): how many people, never who. Never emailed.
+    | { kind: "explore"; entryId: string; postId: string };
   /** The photo on the card and in the email. */
   photoEntryId: string;
   /** The live share link the email's photo comes from (the owner's photos are private), if any. */
@@ -102,11 +107,25 @@ function byTarget(rows: ResponseRow[]): Map<string, ResponseRow[]> {
   return groups;
 }
 
-/** Every sunset and set with new responses, newest first (the Journal cards and the daily email). */
-export async function listResponseNotices(db: Db, userId: string, window: ResponseWindow = {}): Promise<ResponseNotice[]> {
-  const [entryRows, sets] = await Promise.all([newEntryResponses(db, userId, window), newSetReplies(db, userId, window)]);
+/**
+ * Every sunset and set with new responses, newest first (the Journal cards and the daily email).
+ * Explore reactions are in the Journal only (`explore: false` for the email, PRD 6.14).
+ */
+export async function listResponseNotices(
+  db: Db,
+  userId: string,
+  window: ResponseWindow = {},
+  options: { explore?: boolean } = {},
+): Promise<ResponseNotice[]> {
+  const [entryRows, sets, exploreRows] = await Promise.all([
+    newEntryResponses(db, userId, window),
+    newSetReplies(db, userId, window),
+    options.explore === false ? [] : newExploreReactions(db, userId),
+  ]);
   const entryGroups = byTarget(entryRows);
-  const ids = [...entryGroups.keys()];
+  const exploreGroups = new Map<string, typeof exploreRows>();
+  for (const row of exploreRows) exploreGroups.set(row.entryId, [...(exploreGroups.get(row.entryId) ?? []), row]);
+  const ids = [...new Set([...entryGroups.keys(), ...exploreGroups.keys()])];
   const info = ids.length
     ? await db
         .select({
@@ -123,10 +142,37 @@ export async function listResponseNotices(db: Db, userId: string, window: Respon
         .where(and(eq(entries.userId, userId), inArray(entries.id, ids)))
     : [];
 
-  const notices: ResponseNotice[] = info.map((entry) => {
-    const rows = entryGroups.get(entry.id)!;
+  const notices: ResponseNotice[] = [];
+  for (const entry of info) {
+    const rows = exploreGroups.get(entry.id);
+    if (!rows) continue;
+    // One responder per person, with no name: the card says how many people, never who.
+    const byPerson = new Map<string, Responder>();
+    for (const row of rows) {
+      const r = byPerson.get(row.userId) ?? { name: null, kinds: [], added: false, noted: false };
+      if (!r.kinds.includes(row.kind)) r.kinds.push(row.kind);
+      byPerson.set(row.userId, r);
+    }
+    const latestAt = new Date(Math.max(...rows.map((r) => r.at.getTime())));
+    notices.push({
+      target: { kind: "explore", entryId: entry.id, postId: rows[0].postId },
+      photoEntryId: entry.id,
+      photoPath: null,
+      title: entry.title,
+      takenAt: entry.takenAt,
+      timeZone: entry.timeZone,
+      thing: (entry.skyMoment as SkyMoment) === "sunrise" ? "sunrise" : "sunset",
+      responders: [...byPerson.values()],
+      latestAt,
+      cardOpen: !rows[0].closedAt || latestAt > rows[0].closedAt,
+    });
+  }
+
+  for (const entry of info) {
+    const rows = entryGroups.get(entry.id);
+    if (!rows) continue;
     const latestAt = latest(rows);
-    return {
+    notices.push({
       target: { kind: "entry", entryId: entry.id },
       photoEntryId: entry.id,
       photoPath: entry.shareId ? `/s/${entry.shareId}/photo` : null,
@@ -137,8 +183,8 @@ export async function listResponseNotices(db: Db, userId: string, window: Respon
       responders: groupResponders(rows),
       latestAt,
       cardOpen: !entry.closedAt || latestAt > entry.closedAt,
-    };
-  });
+    });
+  }
 
   for (const set of sets) {
     const latestAt = latest(set.rows);
@@ -160,14 +206,18 @@ export async function listResponseNotices(db: Db, userId: string, window: Respon
 
 /** Where See it and the email's button go: From your friends, or Sunsets with [Name] for a set. */
 export function noticePath(notice: Pick<ResponseNotice, "target">): string {
-  return notice.target.kind === "entry"
-    ? `/journal/${notice.target.entryId}/afterglow`
-    : `/journal/people/${encodeURIComponent(notice.target.personName)}`;
+  const { target } = notice;
+  if (target.kind === "entry") return `/journal/${target.entryId}/afterglow`;
+  // Explore reactions: the sunset's page, where "On Explore" shows them (K5).
+  if (target.kind === "explore") return `/journal/${target.entryId}`;
+  return `/journal/people/${encodeURIComponent(target.personName)}`;
 }
 
 /** The tag in the Journal: each sunset with new responses, and what they were. */
 export function responseTags(notices: ResponseNotice[]): Map<string, Responder[]> {
-  return new Map(notices.flatMap((n) => (n.target.kind === "entry" ? [[n.target.entryId, n.responders] as const] : [])));
+  const tags = new Map<string, Responder[]>();
+  for (const n of notices) if (n.target.kind !== "set") tags.set(n.target.entryId, [...(tags.get(n.target.entryId) ?? []), ...n.responders]);
+  return tags;
 }
 
 /** The dot on the Journal tab: anything new at all. */

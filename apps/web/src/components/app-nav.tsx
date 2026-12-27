@@ -5,10 +5,10 @@ import { Logo } from "@/components/logo";
 // App navigation (Phase 4e, Build Spec 2.1), on the Journal, Entry Detail, Afterglow and You:
 // - AppHeader: the logo (or a Back link) on the left and the New sunset button on the right, the
 //   only place to start a new sunset;
-// - BottomBar (bottom-bar.tsx, kept apart because it reads the database): two tabs, Journal and
-//   You, fixed to the bottom of the screen.
+// - BottomBar (bottom-bar.tsx, kept apart because it reads the database): Journal · Explore · You,
+//   fixed to the bottom of the screen.
 // Not on Welcome, New sunset, the story screens or recording (they keep Back or Cancel), and never
-// on the Share Page. When Explore ships the bar becomes Journal · Explore · You.
+// on the Share Page.
 
 // Line icons, 24×24, drawn in currentColor. Shapes from Lucide (https://lucide.dev), ISC licence.
 export function Icon({ children, size = 24 }: { children: ReactNode; size?: number }) {
@@ -30,7 +30,7 @@ export function Icon({ children, size = 24 }: { children: ReactNode; size?: numb
   );
 }
 
-const camera = (
+export const camera = (
   <>
     <path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" />
     <circle cx="12" cy="13" r="3" />
@@ -48,6 +48,12 @@ export const person = (
   <>
     <circle cx="12" cy="8" r="4" />
     <path d="M4 21a8 8 0 0 1 16 0" />
+  </>
+);
+export const compass = (
+  <>
+    <circle cx="12" cy="12" r="10" />
+    <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" />
   </>
 );
 const chevronLeft = <path d="m15 18-6-6 6-6" />;

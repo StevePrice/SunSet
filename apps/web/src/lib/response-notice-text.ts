@@ -60,3 +60,8 @@ export function seeWhatSent(responders: Responder[]): string {
 export function newTag(responders: Responder[]): string {
   return responders.some((r) => r.kinds.length > 0) ? "New reaction" : "New reply";
 }
+
+/** The Journal card for reactions from Explore (PRD 6.14): "3 people on Explore reacted". Never who. */
+export function exploreHeadline(people: number): string {
+  return `${people === 1 ? "1 person" : `${people} people`} on Explore reacted`;
+}

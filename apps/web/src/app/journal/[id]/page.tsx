@@ -14,9 +14,12 @@ import { getScore } from "@/lib/scores";
 import { getShareForEntry } from "@/lib/shares";
 import { entryHasStory } from "@/lib/share-message";
 import { markEntryResponsesSeen } from "@/lib/responses";
+import { getOwnPost, markExploreReactionsSeen } from "@/lib/explore";
+import { canSeeExplore } from "@/lib/explore-access";
 import { listClips } from "@/lib/story/clips";
 import { formatDuration } from "@/lib/story/voice";
-import { AppHeader } from "@/components/app-nav";
+import { AppHeader, compass, Icon } from "@/components/app-nav";
+import { reactionSummary } from "@/components/explore-card";
 import { BottomBar } from "@/components/bottom-bar";
 import { buttonClass, ButtonLink } from "@/components/button";
 import { LocalDate } from "@/components/local-date";
@@ -33,6 +36,7 @@ import { DeleteEntryButton } from "./entry-controls";
 import { FillTitle } from "./fill-title";
 import { LevelCard, ScoreDetails } from "./level-card";
 import { HearYourVoice } from "./recording";
+import { RemoveFromExplore } from "./remove-from-explore";
 import { ShareButton } from "./share-button";
 
 export const metadata = { title: "Sunset · Sunset Soul" };
@@ -49,7 +53,7 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
   const found = await withDrizzle(async (db) => {
     const entry = await getEntry(db, user.id, id);
     if (!entry) return null;
-    const [score, levels, onceNumber, quietLink, settings, share, totals, clips, names, additions, copiedClips] = await Promise.all([
+    const [score, levels, onceNumber, quietLink, settings, share, totals, clips, names, additions, copiedClips, explore, post] = await Promise.all([
       getScore(db, user.id, id),
       getLevel(db, user.id, id),
       nextOnceNumber(db, user.id, id),
@@ -61,8 +65,12 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
       namesForEntry(db, user.id, id),
       listAdditions(db, user.id, id),
       entry.copy ? listCopiedClips(db, user.id, id) : [],
-      // Opening the sunset sees what friends sent so far (PRD 6.9b): its tag and card go.
+      // Explore (PRD 6.14): copies of a friend's sunset can't be posted.
+      entry.copy ? false : canSeeExplore(db, user.id),
+      getOwnPost(db, user.id, id),
+      // Opening the sunset sees what friends sent so far, and Explore reactions (PRD 6.9b): its tag and card go.
       markEntryResponsesSeen(db, user.id, id),
+      markExploreReactionsSeen(db, user.id, id),
     ]);
     return {
       entry,
@@ -77,10 +85,12 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
       names,
       additions,
       copiedClips,
+      explore,
+      post,
     };
   });
   if (!found) notFound();
-  const { entry, score, levels, onceText, quietLink, voice, share, reactionCount, clips, names, additions, copiedClips } = found;
+  const { entry, score, levels, onceText, quietLink, voice, share, reactionCount, clips, names, additions, copiedClips, explore, post } = found;
   // A copy (Phase 4g, Build Spec 2.7): the sharer's story and what he added; no level or score.
   const copy = entry.copy;
   if (copy) await track("copy_opened", user.id, { added: copy.added, voice: copiedClips.some((c) => c.role === "owner") });
@@ -192,6 +202,30 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
           ) : (
             <ShareButton entryId={entry.id} initialUrl={share && `${env.BETTER_AUTH_URL}/s/${share.id}`} hasStory={entryHasStory(entry)} />
           )}
+
+          {/* Post to Sunset Soul (PRD 6.14, K4): quieter, under Share. Once live, "On Explore" (K5). */}
+          {explore &&
+            (post?.status === "live" ? (
+              <section aria-labelledby="on-explore" className="flex flex-col gap-2 rounded-ss-lg border-[1.5px] border-border-subtle px-5 py-4">
+                <h2 id="on-explore" className="flex items-center gap-2 font-serif text-title-3">
+                  <Icon>{compass}</Icon>
+                  On Explore
+                </h2>
+                <p>{reactionSummary(post.counts)}</p>
+                <p className="text-caption text-ink-muted">
+                  Everyone on Sunset Soul can see it, {post.withStory ? "with your story" : "without your story"}.
+                </p>
+                <RemoveFromExplore entryId={entry.id} />
+              </section>
+            ) : (
+              <div className="flex flex-col gap-2">
+                <ButtonLink href={`/journal/${entry.id}/post`} className="w-full gap-2">
+                  <Icon>{compass}</Icon>
+                  Post to Sunset Soul
+                </ButtonLink>
+                <p className="text-center text-caption text-ink-muted">Everyone on Sunset Soul can see it.</p>
+              </div>
+            ))}
 
           <Link
             href={`/journal/${entry.id}/afterglow`}

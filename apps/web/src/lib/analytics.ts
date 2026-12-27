@@ -67,7 +67,19 @@ export type AnalyticsEvent =
   | "response_email_turned_off"
   // Public pages (Build Spec SEO and AEO, sections 6.1 and 8).
   | "page_viewed"
-  | "faq_link_tapped";
+  | "faq_link_tapped"
+  // Explore (MVP PRD 6.14): opened, a sunset opened, Show more, posted (with or without the story,
+  // with people or not), held back (with the reason), removed, ask to look again, a reaction given,
+  // and a new sunset started from Explore.
+  | "explore_opened"
+  | "explore_show_more"
+  | "explore_sunset_opened"
+  | "explore_reaction_given"
+  | "explore_new_sunset_started"
+  | "explore_posted"
+  | "explore_held"
+  | "explore_removed"
+  | "explore_look_again_asked";
 
 export type Properties = Record<string, string | number | boolean | null>;
 

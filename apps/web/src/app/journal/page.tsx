@@ -22,6 +22,7 @@ import { reactionTotals } from "@/lib/reactions";
 import { newTag } from "@/lib/response-notice-text";
 import { listResponseNotices, responseTags } from "@/lib/responses";
 import { listSharedEntryIds } from "@/lib/shares";
+import { canSeeExplore } from "@/lib/explore-access";
 import { ButtonLink } from "@/components/button";
 import { LevelBadge } from "@/components/level-mark";
 import { Logo } from "@/components/logo";
@@ -54,7 +55,7 @@ export default async function JournalPage(props: PageProps<"/journal">) {
   if (claim && !claim.offered) redirect("/claim");
   const view = parseJournalView(params.view, cookieStore.get(JOURNAL_VIEW_COOKIE)?.value);
   const show = parseJournalShow(params.show, cookieStore.get(JOURNAL_SHOW_COOKIE)?.value);
-  const [all, reactions, shared, names, chips, notices] = await withDrizzle((db) =>
+  const [all, reactions, shared, names, chips, notices, explore] = await withDrizzle((db) =>
     Promise.all([
       listEntries(db, user.id),
       reactionTotals(db, user.id),
@@ -62,6 +63,7 @@ export default async function JournalPage(props: PageProps<"/journal">) {
       namesByEntry(db, user.id),
       nameChips(db, user.id),
       listResponseNotices(db, user.id),
+      canSeeExplore(db, user.id),
     ]),
   );
   // Knowing when someone responds (PRD 6.9b, K6): cards at the top, and a tag on each sunset.
@@ -91,7 +93,7 @@ export default async function JournalPage(props: PageProps<"/journal">) {
         {cards.length > 0 && (
           <ul aria-label="New from friends" className="flex flex-col gap-4">
             {cards.map((notice) => (
-              <ResponseCard key={notice.target.kind === "entry" ? notice.target.entryId : notice.target.setId} notice={notice} />
+              <ResponseCard key={`${notice.target.kind}-${notice.target.kind === "set" ? notice.target.setId : notice.target.entryId}`} notice={notice} />
             ))}
           </ul>
         )}
@@ -159,7 +161,14 @@ export default async function JournalPage(props: PageProps<"/journal">) {
           </ButtonLink>
           <p className="text-caption text-ink-muted">A photo you took earlier works too.</p>
         </section>
-      ) : view === "photos" ? (
+      ) : null}
+      {/* A new person's empty Journal (PRD 6.14, K16). */}
+      {all.length === 0 && explore && (
+        <Link href="/explore" className="inline-flex min-h-12 items-center self-center text-label font-bold underline">
+          See sunsets from other people
+        </Link>
+      )}
+      {entries.length === 0 ? null : view === "photos" ? (
         <PhotoGrid
           photos={entries.map((entry) => ({
             id: entry.id,
