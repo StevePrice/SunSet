@@ -23,7 +23,8 @@ If a picture and this spec disagree, follow this spec and ask Louise.
 
 ## 1. Rules for the whole page
 - **Anyone can see it without signing in.**
-- **Signed-in people go straight to their Journal** (redirect `/` to `/journal` when there's a session). The homepage is for new visitors. *(Suggested; check with Louise if you see a reason not to.)*
+- **Signed-in people go straight to their Journal** (redirect `/` to `/journal` when there's a session). The homepage is for new visitors.
+- **Signed-in people can still open it from the app (added December 26, 2026).** **About Sunset Soul** on the You screen and **Home page** at the bottom of the app's screens open the homepage without that redirect (for example `/?from=app`, or a separate route). Signed-in people then see **Your Journal** in the header in place of Sign in, and **Go to your Journal** in place of both Start your own Journal buttons, without the line "Free during beta. Nothing to download." Don't count these visits as `home_viewed`. Pictures: L1 and L2 in `design/screens/`.
 - **Keep the "account deleted" message** from today's page: after You → Delete my account (`/?deleted=1`), show "Your account and all your sunsets have been deleted." at the top, as now.
 - **Always dark** (Twilight Navy page, one cream section). The homepage doesn't switch to light mode with the phone's setting.
 - Build from the design system tokens and components already in `apps/web` (`ButtonLink` with `variant="action"`, `Logo`, Fraunces for headings, Atkinson Hyperlegible for everything else). Ocean blue is the only button color. Apricot and peach blush don't appear on this page.
@@ -119,7 +120,7 @@ Pricing, testimonials, app store buttons, a public feed, rarity levels or scores
 
 ## Done when
 - `sunsetsoul.app/` shows this page instead of "Coming soon", on phones and desktop, matching the pictures.
-- A signed-in person who opens `/` lands in their Journal.
+- A signed-in person who opens `/` lands in their Journal, and one who taps About Sunset Soul or Home page in the app sees the homepage, with Your Journal to get back.
 - Start your own Journal opens the sign-up screen; Sign in opens the sign-in screen.
 - Texting the link shows the ocean photo preview with the title and description above.
 - The live line shows a real place where the sun is setting now.
