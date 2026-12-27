@@ -128,7 +128,6 @@ test("share in one tap, open the link signed out, then stop sharing from From yo
     navigator.share = async (data?: ShareData) => {
       w.shared = data;
     };
-    navigator.canShare = () => false;
   });
   await page.goto(entryUrl);
   await expect(page.getByRole("link", { name: /See what friends sent/ })).toContainText("Not shared yet");
@@ -139,8 +138,12 @@ test("share in one tap, open the link signed out, then stop sharing from From yo
   await page.getByRole("radio", { name: /Someone else/ }).check();
   await page.getByRole("button", { name: "Share", exact: true }).click();
   const shared = await page.waitForFunction(() => (window as unknown as { shared?: ShareData }).shared);
-  const link = (await shared.jsonValue())!.url!;
+  const sent = (await shared.jsonValue())!;
+  const link = sent.url!;
   expect(link).toMatch(/\/s\/[\w-]+$/);
+  // Only the link and a short message, no picture (PRD 6.6, December 26, 2026).
+  expect(sent.files).toBeUndefined();
+  expect(sent.text).toMatch(/^I wanted to share this with you\. Tap to (read the story and )?respond:$/);
   await page.goto(entryUrl);
   await expect(page.getByRole("link", { name: /See what friends sent/ })).toContainText("No reactions yet");
 

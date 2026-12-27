@@ -21,6 +21,7 @@ export function BeforeYouShareForm({
   names,
   voiceMs,
   shareUrl,
+  hasStory,
 }: {
   entryId: string;
   ownerName: string | null;
@@ -29,8 +30,10 @@ export function BeforeYouShareForm({
   names: string[];
   /** Total length of the recordings; 0 when the story wasn't spoken. */
   voiceMs: number;
-  /** The normal link, if the sunset is shared already (to get the Stories card ready). */
+  /** The normal link, if the sunset is shared already. */
   shareUrl: string | null;
+  /** Whether the Share Page shows a story, for the share message's wording. */
+  hasStory: boolean;
 }) {
   // The first named person is picked to start (Build Spec 2.7).
   const [recipient, setRecipient] = useState(names[0] ?? SOMEONE_ELSE);
@@ -73,6 +76,7 @@ export function BeforeYouShareForm({
         initialUrl={shareUrl}
         choice={{ recipient: recipient || null, includeVoice: voiceMs > 0 && story === "voice" }}
         icon={<ShareIcon />}
+        hasStory={hasStory}
       />
       <p className="text-caption text-ink-muted">
         Next, your phone&apos;s share menu opens. This step only appears when a photo has names or a spoken story.
