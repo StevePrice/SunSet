@@ -5,12 +5,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { track } from "@/lib/analytics";
 import { getCurrentUser } from "@/lib/auth";
+import { childCheckFor } from "@/lib/child-check";
 import { withDrizzle } from "@/lib/db";
-import { photoKey } from "@/lib/entries";
 import { askToLookAgain, postToExplore, removeFromExplore, type PostResult } from "@/lib/explore";
 import { canSeeExplore } from "@/lib/explore-access";
-import { checkForChildren } from "@/lib/story/ai";
-import { recordAiCall } from "@/lib/story/sessions";
 
 // Posting to Explore (MVP PRD 6.14, K3 to K5, K11, K12).
 
@@ -22,19 +20,7 @@ export async function postAction(entryId: string, withStory: boolean, noChildren
   const { env } = await getCloudflareContext({ async: true });
   const result = await withDrizzle(async (db) => {
     if (!(await canSeeExplore(db, user.id))) return { status: "not_found" } as const;
-    return postToExplore(db, user.id, entryId, { withStory, noChildren }, async () => {
-      const object = await env.PHOTOS.get(photoKey(user.id, entryId, "display"));
-      if (!object) throw new Error("Photo not found.");
-      try {
-        const { result, usage } = await checkForChildren(env, await object.arrayBuffer());
-        await recordAiCall(db, user.id, "child_check", usage);
-        return result;
-      } catch (error) {
-        console.error("Child check failed:", error);
-        await recordAiCall(db, user.id, "child_check", null);
-        throw error;
-      }
-    });
+    return postToExplore(db, user.id, entryId, { withStory, noChildren }, () => childCheckFor(env, db, user.id, entryId));
   });
   if (result.status === "posted") await track("explore_posted", user.id, { story: withStory, people: result.people });
   if (result.status === "held") await track("explore_held", user.id, { reason: result.reason });

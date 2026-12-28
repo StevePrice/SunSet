@@ -177,27 +177,32 @@ export async function checkMoment(env: AiEnv, input: { story: string; names: str
 // Explore (MVP PRD 6.14): photos of children are never allowed. The child check runs once, when
 // the owner first taps Post, and anything but a clear "no" holds the photo back. It isn't story
 // help, so it runs even with AI story help off (the privacy policy says every posted photo is checked).
+// The child check before a photo goes on Explore (PRD 6.14, beta fix #95). It holds a photo only
+// when there is a person who is, or may be, a child. A shape too unclear to call a person passes:
+// "when in doubt, say possible" held back photos with nobody in them. An adult-only photo passes
+// here, and its owner still confirms there are no children (K11).
 export const CHILD_CHECK_PROMPT = `You check photos before they are shown to other people on Sunset Soul, an app for sunset photos. Photos of children are never allowed.
 
-Report whether a child (anyone who may be under 18) could be in the photo.
-- "none": nobody is visible, or everyone visible is clearly an adult.
-- "possible": anyone visible could be a child, or you can't tell: small, distant or partly hidden figures, silhouettes of a smaller person, a stroller, a child's hand. When in doubt, say "possible".
-- "yes": a child is clearly visible.
+Report one of:
+- "none": no people are visible. Trees, rocks, posts, birds, boats, buildings and shadows are not people.
+- "unclear": there is a shape you can't tell is a person at all, because it is too small, too far away, too dark or too blurry.
+- "adults": every person visible is clearly an adult.
+- "child": a person is clearly a child, or is recognizably a person who could be a child (a small figure next to adults, a child's hand, or a person whose age you can't tell).
 
-Never identify anyone, guess who they are, or describe how they look.`;
+Only choose "child" when you can see a person. Never identify anyone, guess who they are, or describe how they look.`;
 
-const childCheckSchema = z.object({ children: z.enum(["none", "possible", "yes"]) });
+const childCheckSchema = z.object({ people: z.enum(["none", "unclear", "adults", "child"]) });
 
-/** "none", or "possible" (it may show a child). Throws when the check couldn't run. */
+/** "none" (it can go on Explore), or "child" (it is held back). Throws when the check couldn't run. */
 export async function checkForChildren(env: AiEnv, photo: ArrayBuffer) {
   const { output, usage } = await ask(env, {
     model: QUESTION_MODEL,
     system: CHILD_CHECK_PROMPT,
-    content: [image(photo), { type: "text", text: "Could a child be in this photo?" }],
+    content: [image(photo), { type: "text", text: "Who is in this photo?" }],
     schema: childCheckSchema,
     fast: true,
   });
-  return { result: output.children === "none" ? ("none" as const) : ("possible" as const), usage };
+  return { result: output.people === "child" ? ("child" as const) : ("none" as const), usage };
 }
 
 // Send Louise a sunset (Phase 4g, Build Spec 1.4): the scorer's "is this a sunset, is it safe"

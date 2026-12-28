@@ -20,6 +20,8 @@ import {
   getOwnPost,
   listExplore,
   markExploreReactionsSeen,
+  oldChildHolds,
+  recheckChildHold,
   postToExplore,
   removeFromExplore,
   setExploreReaction,
@@ -121,7 +123,7 @@ describe.skipIf(!url)("Explore (PRD 6.14)", () => {
   it("holds back a photo that may show a child, runs the child check once, and lets the owner ask to look again", async () => {
     const louise = await person("Louise");
     const entryId = await sunset(louise, { hasPeople: true });
-    const maybeChild = vi.fn(async (): Promise<ChildCheckResult> => "possible");
+    const maybeChild = vi.fn(async (): Promise<ChildCheckResult> => "child");
     expect(await post(louise, entryId, {}, maybeChild)).toEqual({ status: "held", reason: "child" });
     // Confirming no children doesn't get past the AI; it isn't asked again.
     expect(await post(louise, entryId, { noChildren: true }, maybeChild)).toEqual({ status: "held", reason: "child" });
@@ -130,6 +132,52 @@ describe.skipIf(!url)("Explore (PRD 6.14)", () => {
     expect(await askToLookAgain(db, louise, entryId)).toBe(true);
     expect((await getOwnPost(db, louise, entryId))?.lookAgainAt).toBeInstanceOf(Date);
     expect((await listExplore(db, louise, 100)).items.some((i) => i.entryId === entryId)).toBe(false);
+  });
+
+  it("checks a photo the first child check held back again (#95), and only a child keeps it held", async () => {
+    const louise = await person("Louise");
+    const steve = await person("Steve");
+    // As the first check left them: held for a child, with "possible" on the sunset.
+    const heldByOldCheck = async (userId: string, options: { hasPeople?: boolean } = {}) => {
+      const entryId = await sunset(userId, options);
+      await post(userId, entryId, {}, async () => "child");
+      await db.update(schema.entries).set({ childCheck: "possible" }).where(eq(schema.entries.id, entryId));
+      return entryId;
+    };
+    const empty = await heldByOldCheck(louise);
+    const withPeople = await heldByOldCheck(louise, { hasPeople: true });
+    const child = await heldByOldCheck(steve, { hasPeople: true });
+    const broken = await heldByOldCheck(steve);
+    const fresh = await sunset(louise, { hasPeople: true });
+    await post(louise, fresh, {}, async () => "child");
+
+    const waiting = (await oldChildHolds(db)).filter((h) => [louise, steve].includes(h.userId));
+    expect(waiting.map((h) => h.entryId).sort()).toEqual([empty, withPeople, child, broken].sort());
+    const holdFor = (entryId: string) => waiting.find((h) => h.entryId === entryId)!;
+
+    // Nobody in it: on Explore, as the owner asked.
+    expect(await recheckChildHold(db, holdFor(empty), async () => "none")).toBe("posted");
+    expect((await getOwnPost(db, louise, empty))?.status).toBe("live");
+    // People in it: the hold is lifted, and posting again asks the owner about children.
+    expect(await recheckChildHold(db, holdFor(withPeople), async () => "none")).toBe("lifted");
+    expect(await getOwnPost(db, louise, withPeople)).toBeNull();
+    const again = vi.fn(async (): Promise<ChildCheckResult> => "none");
+    expect(await post(louise, withPeople, {}, again)).toEqual({ status: "confirm_people" });
+    expect(again).not.toHaveBeenCalled();
+    // Still a child: stays held, and isn't checked again.
+    expect(await recheckChildHold(db, holdFor(child), async () => "child")).toBe("held");
+    expect((await getOwnPost(db, steve, child))?.status).toBe("held");
+    // The check couldn't run: nothing changes, and it's still waiting.
+    await expect(recheckChildHold(db, holdFor(broken), async () => Promise.reject(new Error("down")))).rejects.toThrow("down");
+    expect((await oldChildHolds(db)).map((h) => h.entryId).filter((id) => [empty, withPeople, child, fresh].includes(id))).toEqual([]);
+    expect((await oldChildHolds(db)).some((h) => h.entryId === broken)).toBe(true);
+  });
+
+  it("checks again, when posting, a sunset the first child check marked", async () => {
+    const louise = await person("Louise");
+    const entryId = await sunset(louise);
+    await db.update(schema.entries).set({ childCheck: "possible" }).where(eq(schema.entries.id, entryId));
+    expect(await post(louise, entryId, {}, async () => "none")).toMatchObject({ status: "posted" });
   });
 
   it("saves nothing when the child check can't run", async () => {
@@ -295,7 +343,7 @@ describe.skipIf(!url)("Explore (PRD 6.14)", () => {
     const louise = await person("Louise");
     const viewer = await person("Maria");
     const entryId = await sunset(louise, { hasPeople: true });
-    await post(louise, entryId, {}, async () => "possible");
+    await post(louise, entryId, {}, async () => "child");
     const held = await getOwnPost(db, louise, entryId);
     expect((await listForReview(db)).some((i) => i.postId === held!.id)).toBe(false);
     await askToLookAgain(db, louise, entryId);
@@ -307,7 +355,7 @@ describe.skipIf(!url)("Explore (PRD 6.14)", () => {
     expect(row.childCheck).toBe("cleared");
     // Removed and posted again later, it isn't held for a child again.
     await removeFromExplore(db, louise, entryId);
-    expect(await post(louise, entryId, { noChildren: true }, async () => "possible")).toMatchObject({ status: "posted" });
+    expect(await post(louise, entryId, { noChildren: true }, async () => "child")).toMatchObject({ status: "posted" });
   });
 
   it("blocks both ways, without telling the other person, and works right after a report", async () => {

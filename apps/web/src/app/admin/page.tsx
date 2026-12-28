@@ -44,6 +44,8 @@ function describe(row: ActivityRow): string {
       return `kept a sunset by ${who} on Explore${d.wasHeld ? " (it was held back, and is now live)" : ""}`;
     case "explore_hide":
       return `took a sunset by ${who} off Explore`;
+    case "explore_recheck":
+      return `checked ${Number(d.tried ?? 0)} photos held back for a child again: ${Number(d.posted ?? 0)} now on Explore, ${Number(d.lifted ?? 0)} back with their owners to post, ${Number(d.held ?? 0)} still held${d.failed ? `, ${Number(d.failed)} couldn't be checked` : ""}`;
     default:
       return row.action;
   }
