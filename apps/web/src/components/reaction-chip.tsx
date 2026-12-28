@@ -16,7 +16,8 @@ export function ReactionChip({
 }: {
   kind: ReactionKind;
   label: string;
-  count: number;
+  /** Left out where there's no count to show (the owner's own reactions to a sunset sent back). */
+  count?: number;
   selected: boolean;
   animate?: boolean;
   disabled?: boolean;
@@ -37,7 +38,7 @@ export function ReactionChip({
       <ReactionIcon kind={kind} animate={animate} />
       <span className="leading-tight">{label}</span>
       <span className={`flex items-center gap-1 tabular-nums ${selected ? "" : "font-normal"}`}>
-        <span aria-label={`, ${count} so far`}>{count}</span>
+        {count !== undefined && <span aria-label={`, ${count} so far`}>{count}</span>}
         {selected && <CheckIcon />}
       </span>
     </button>

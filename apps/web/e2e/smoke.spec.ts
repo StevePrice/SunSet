@@ -299,6 +299,53 @@ test("a personal link greets the person in the photo, who taps I was there! with
   // The owner sees it as "I was there!" from Smoke Friend.
   await page.goto(`${entryUrl}/afterglow`);
   await expect(page.getByRole("listitem").filter({ hasText: "Smoke Friend" }).getByText("I was there!")).toBeVisible();
+
+  // Receiving a sunset sent back (Phase 4g, Build Spec 2.8–2.10). The safety check needs the AI,
+  // so the sunset is put in the database directly, as if it had passed.
+  if (!database) return;
+  const sentId = `smoke${Date.now()}`;
+  const db = new Client({ connectionString: database });
+  await db.connect();
+  try {
+    await db.query("insert into reaction_visitors (id, name) values ($1, 'Smoke Sender')", [sentId]);
+    const inserted = await db.query(
+      `insert into sent_backs (id, owner_user_id, share_id, entry_id, visitor_id, name, photo_r2_key, photo_width, photo_height, story_text, sent_at)
+       select $1, user_id, id, entry_id, $1, 'Smoke Sender', 'entries/none/display.jpg', 800, 600, 'From the pier, after work.', now() from shares where id = $2`,
+      [sentId, url.pathname.split("/")[2]],
+    );
+    expect(inserted.rowCount).toBe(1);
+  } finally {
+    await db.end();
+  }
+  // A card at the top of the Journal; See it goes to From your friends.
+  await page.goto("/journal?view=stories");
+  const sentCard = page.getByRole("list", { name: "New from friends" }).getByRole("listitem").filter({ hasText: "Smoke Sender sent you a sunset" });
+  await expect(sentCard).toBeVisible();
+  await sentCard.getByRole("link", { name: "See it" }).click();
+  await expect(page).toHaveURL(new RegExp(`${entryUrl}/afterglow#sent-${sentId}$`));
+  const sentBack = page.getByRole("region", { name: "Smoke Sender sent one back" });
+  await expect(sentBack.getByText("From the pier, after work.")).toBeVisible();
+  await expect(sentBack.getByText(/· Private to you$/)).toBeVisible();
+  // The owner's reactions: peach with a check, and they stay.
+  await sentBack.getByRole("button", { name: /Love this!/ }).click();
+  await expect(sentBack.getByRole("button", { name: /Love this!/ })).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Smoke Sender sent one back" }).getByRole("button", { name: /Love this!/ })).toHaveAttribute("aria-pressed", "true");
+  // Opened, so the card is gone.
+  await page.goto("/journal?view=stories");
+  await expect(page.getByText("Smoke Sender sent you a sunset")).toHaveCount(0);
+  // Sent to you, from the You screen; then Delete.
+  await page.goto("/account");
+  await page.getByRole("link", { name: /Sent to you/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Sent to you" })).toBeVisible();
+  const row = page.getByRole("list", { name: "Sunsets sent to you" }).getByRole("link").filter({ hasText: "Smoke Sender" });
+  await expect(row).toContainText("From the pier, after work.");
+  await row.click();
+  await expect(page.getByRole("heading", { level: 1, name: "Smoke Sender sent one back" })).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Delete Smoke Sender's sunset" }).click();
+  await expect(page).toHaveURL(/\/account\/sent-to-you$/);
+  await expect(page.getByText("When friends send you a sunset, it shows up here.")).toBeVisible();
 });
 
 test("the person in the photo starts a Journal from their link and finds the sunset in it (Phase 4g, Claim your sunsets)", async ({ page, context, browser }) => {

@@ -25,7 +25,7 @@ export function TurnOffForm({ userId, signature, kind = "responses" }: { userId:
     <div className="flex flex-col gap-4">
       <p>
         {kind === "friends"
-          ? "You'll still see it in your Journal when a friend starts a Journal with your sunsets."
+          ? "You'll still see it in your Journal when a friend starts a Journal with your sunsets or sends you one."
           : "You'll still see what family and friends send in your Journal."}
       </p>
       <Button

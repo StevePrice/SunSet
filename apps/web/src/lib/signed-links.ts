@@ -66,3 +66,20 @@ export function jobToken(secret: string, job: string): Promise<string> {
 export async function checkJobToken(secret: string, job: string, token: string): Promise<boolean> {
   return same(await jobToken(secret, job), token);
 }
+
+// The photo in "Steve sent you a sunset" (Phase 4g, 2.11): email apps load images without signing
+// in, so the email links to the photo with a signature for that one sunset. It stops working once
+// the owner deletes it.
+export function sentBackPhotoSignature(secret: string, sentBackId: string): Promise<string> {
+  return hmac(secret, `sent-back-photo:${sentBackId}`);
+}
+
+export async function checkSentBackPhotoSignature(secret: string, sentBackId: string, signature: string): Promise<boolean> {
+  return same(await sentBackPhotoSignature(secret, sentBackId), signature);
+}
+
+export async function sentBackPhotoUrl(origin: string, secret: string, sentBackId: string): Promise<string> {
+  const url = new URL(`/api/sent-backs/${sentBackId}/email`, origin);
+  url.searchParams.set("s", await sentBackPhotoSignature(secret, sentBackId));
+  return url.toString();
+}

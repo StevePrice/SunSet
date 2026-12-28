@@ -67,10 +67,10 @@ export function SettingsPanel({
       </div>
 
       <div className="flex flex-col gap-2">
-        <h3 className="text-label font-bold">Email when a friend starts a Journal</h3>
+        <h3 className="text-label font-bold">Email about friends&apos; sunsets</h3>
         <p className="text-ink-muted">
           {friendEmails
-            ? "On. When someone starts a Journal with sunsets you shared, we email you."
+            ? "On. We email you when someone starts a Journal with sunsets you shared, or sends you a sunset."
             : "Off. You'll see it in your Journal."}
         </p>
         <button

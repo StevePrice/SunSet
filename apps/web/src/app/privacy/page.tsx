@@ -98,8 +98,8 @@ export default async function PrivacyPage() {
             day at most, and you can turn it off at any time.
           </li>
           <li>
-            To email you when someone starts their own Journal with sunsets you shared with them. You can turn this off at
-            any time.
+            To email you when someone starts their own Journal with sunsets you shared with them, or sends you a sunset (one
+            email a day at most). You can turn this off at any time.
           </li>
           <li>To sign you in and send account emails (sign-in links, verification, password reset).</li>
           <li>To keep the service safe, fix problems and decide what to improve.</li>

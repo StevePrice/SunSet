@@ -206,3 +206,22 @@ export function friendJoinedEmail(
     footerLink: { label: "Turn off these emails", url: email.offUrl },
   });
 }
+
+/** "Steve sent you a sunset" (Phase 4g, Build Spec 2.11, picture 37): one a day, however many came. */
+export function sentBackEmail(
+  to: string,
+  email: { headline: string; imageUrl: string | null; firstLine: string | null; inReplyTo: string | null; action: string; url: string; offUrl: string },
+): EmailMessage {
+  const paragraphs = [email.firstLine && `\u201c${email.firstLine}\u201d`, email.inReplyTo && `In reply to your sunset ${email.inReplyTo}`].filter(
+    (p): p is string => Boolean(p),
+  );
+  return linkEmail(to, email.headline, {
+    heading: email.headline,
+    ...(email.imageUrl && { image: { url: email.imageUrl, alt: "The sunset your friend sent" } }),
+    paragraphs,
+    action: email.action,
+    url: email.url,
+    footer: "You're getting this because a friend sent you a sunset on Sunset Soul. One email per day, however many they send.",
+    footerLink: { label: "Turn off these emails", url: email.offUrl },
+  });
+}

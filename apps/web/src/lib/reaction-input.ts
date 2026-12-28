@@ -5,6 +5,10 @@ import { z } from "zod";
 export const REACTION_KINDS = ["wow", "wish", "love", "hugs"] as const;
 export type ReactionKind = (typeof REACTION_KINDS)[number];
 
+export function isReactionKind(value: unknown): value is ReactionKind {
+  return typeof value === "string" && (REACTION_KINDS as readonly string[]).includes(value);
+}
+
 /** Positive only (PRD 6.9). In the order the Share Page shows them. */
 export const REACTION_LABELS: Record<ReactionKind, string> = {
   wow: "Wow",
