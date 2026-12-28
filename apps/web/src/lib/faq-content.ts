@@ -139,7 +139,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: "How can I share photos with family members who don't use apps?",
         answer: [
-          "With Sunset Soul, you tap **Share** and send a link by text, email or any app on your phone. Your family opens the link in their web browser and sees the photo and the story. They don't need an app, an account or a password.",
+          "Tap **Share with family and friends** and send a link by text, email or any app on your phone. Your family opens the link in their web browser and sees the photo and the story. They don't need an app, an account or a password.",
         ],
       },
       {
@@ -243,12 +243,29 @@ export const EXPLORE_ANSWERS: Record<string, string[]> = {
   ],
 };
 
-/** The FAQ as it reads now: with the Explore answers once Explore is open to everyone. */
+/** Questions that only make sense once Explore is open to everyone, first in their group (#97, M6). */
+export const EXPLORE_QUESTIONS: Record<string, FaqQuestion[]> = {
+  sharing: [
+    {
+      question: "What's the difference between sharing and posting?",
+      answer: [
+        "**Share with family and friends** sends a private link by text or email. Only people with the link can see your sunset.",
+        "**Post to Explore** shows it to everyone on Sunset Soul.",
+        "Until then, only you can see it.",
+      ],
+    },
+  ],
+};
+
+/** The FAQ as it reads now: with the Explore answers and questions once Explore is open to everyone. */
 export function faqGroups(exploreOpen: boolean): FaqGroup[] {
   if (!exploreOpen) return FAQ_GROUPS;
   return FAQ_GROUPS.map((group) => ({
     ...group,
-    questions: group.questions.map((q) => ({ ...q, answer: EXPLORE_ANSWERS[q.question] ?? q.answer })),
+    questions: [
+      ...(EXPLORE_QUESTIONS[group.id] ?? []),
+      ...group.questions.map((q) => ({ ...q, answer: EXPLORE_ANSWERS[q.question] ?? q.answer })),
+    ],
   }));
 }
 

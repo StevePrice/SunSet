@@ -138,7 +138,7 @@ async function savePost(
 }
 
 /**
- * Post to Sunset Soul (K3 to K5, K11, K12). The checks, in order: the sunset and safety check
+ * Post to Explore (K3 to K5, K11, K12). The checks, in order: the sunset and safety check
  * (from the score), the AI child check (run once, the first time, and kept on the sunset), and
  * then, when the AI saw people or the owner named anyone, the owner's "There are no children in
  * this photo". A photo that doesn't pass is held back with its reason. Posting again with the

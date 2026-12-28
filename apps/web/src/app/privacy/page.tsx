@@ -178,7 +178,7 @@ export default async function PrivacyPage() {
         <Section title="What people see when you post on Explore">
           <p>
             Explore is a page where people signed in to Sunset Soul can see sunsets that others chose to post. Nothing
-            appears there unless you tap Post to Sunset Soul.
+            appears there unless you tap Post to Explore.
           </p>
           <p>
             A post shows the photo, its title and date, your first name and the town. It shows your written story only if

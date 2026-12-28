@@ -28,6 +28,7 @@ import { NameLink } from "@/components/people";
 import { PhotoCard } from "@/components/photo-card";
 import { ScoreProvider } from "@/components/score-card";
 import { SharedBy } from "@/components/shared-by";
+import { ShareIcon } from "@/components/share-icon";
 import { track } from "@/lib/analytics";
 import { listCopiedClips } from "@/lib/claims";
 import { AddedToStory } from "./added-to-story";
@@ -220,16 +221,27 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
             </section>
           )}
 
-          {/* Before you share (4f-3) only when there's something to ask: names, or a spoken story. */}
-          {names.length > 0 || clips.length > 0 ? (
-            <ButtonLink href={`/journal/${entry.id}/share`} variant="action" className="w-full">
-              Share
-            </ButtonLink>
-          ) : (
-            <ShareButton entryId={entry.id} initialUrl={share && `${env.BETTER_AUTH_URL}/s/${share.id}`} hasStory={entryHasStory(entry)} />
-          )}
+          {/* Share with family and friends, and Post to Explore, each with what it does under it (#97, M5).
+              Before you share (4f-3) only when there's something to ask: names, or a spoken story. */}
+          <div className="flex flex-col gap-2">
+            {names.length > 0 || clips.length > 0 ? (
+              <ButtonLink href={`/journal/${entry.id}/share`} variant="action" className="w-full">
+                <ShareIcon />
+                Share with family and friends
+              </ButtonLink>
+            ) : (
+              <ShareButton
+                entryId={entry.id}
+                initialUrl={share && `${env.BETTER_AUTH_URL}/s/${share.id}`}
+                label="Share with family and friends"
+                icon={<ShareIcon />}
+                hasStory={entryHasStory(entry)}
+              />
+            )}
+            <p className="text-center text-caption text-ink-muted">Send a private link by text or email. Only people with the link can see it.</p>
+          </div>
 
-          {/* Post to Sunset Soul (PRD 6.14, K4): quieter, under Share. Once live, "On Explore" (K5). */}
+          {/* Post to Explore (PRD 6.14, K4): quieter, under Share. Once live, "On Explore" (K5). */}
           {explore &&
             (post?.status === "live" ? (
               <section aria-labelledby="on-explore" className="flex flex-col gap-2 rounded-ss-lg border-[1.5px] border-border-subtle px-5 py-4">
@@ -247,9 +259,9 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
               <div className="flex flex-col gap-2">
                 <ButtonLink href={`/journal/${entry.id}/post`} className="w-full gap-2">
                   <Icon>{compass}</Icon>
-                  Post to Sunset Soul
+                  Post to Explore
                 </ButtonLink>
-                <p className="text-center text-caption text-ink-muted">Everyone on Sunset Soul can see it.</p>
+                <p className="text-center text-caption text-ink-muted">Everyone on Sunset Soul can see it in Explore.</p>
               </div>
             ))}
 

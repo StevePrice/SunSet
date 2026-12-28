@@ -138,7 +138,9 @@ test("share in one tap, open the link signed out, then stop sharing from From yo
   await page.goto(entryUrl);
   await expect(page.getByRole("link", { name: /See what friends sent/ })).toContainText("Not shared yet");
   // The sunset has a name on it (the test above), so Share asks who it's for first (4f-3).
-  await page.getByRole("link", { name: "Share", exact: true }).click();
+  // Share and Post each say what they do (#97, M5).
+  await expect(page.getByText("Send a private link by text or email. Only people with the link can see it.")).toBeVisible();
+  await page.getByRole("link", { name: "Share with family and friends" }).click();
   await expect(page.getByRole("heading", { name: "Before you share" })).toBeVisible();
   await expect(page.getByRole("radio", { name: /Smoke Friend/ })).toBeChecked();
   await page.getByRole("radio", { name: /Someone else/ }).check();
@@ -426,7 +428,7 @@ test("the person in the photo starts a Journal from their link and finds the sun
   await page.getByRole("button", { name: "Save for now" }).click();
   await expect(page).toHaveURL(/\/journal\/(?!new$)[\w-]+$/);
   await page.evaluate(() => delete (window as unknown as { shared?: ShareData }).shared);
-  await page.getByRole("button", { name: "Share", exact: true }).click();
+  await page.getByRole("button", { name: "Share with family and friends" }).click();
   const second = await page.waitForFunction(() => (window as unknown as { shared?: ShareData }).shared);
   const secondPath = new URL((await second.jsonValue())!.url!).pathname;
   await friendPage.goto(secondPath);
@@ -671,7 +673,8 @@ test("post a sunset to Explore, see it there, then remove it (PRD 6.14)", async 
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Explore" })).toBeVisible();
 
   await page.goto(entryUrl);
-  await page.getByRole("link", { name: "Post to Sunset Soul" }).click();
+  await expect(page.getByText("Everyone on Sunset Soul can see it in Explore.")).toBeVisible();
+  await page.getByRole("link", { name: "Post to Explore" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Before you post" })).toBeVisible();
   // Nothing is chosen to start, so Post waits for the choice.
   const postButton = page.getByRole("button", { name: "Post", exact: true });
@@ -718,7 +721,7 @@ test("post a sunset to Explore, see it there, then remove it (PRD 6.14)", async 
   // Remove from Explore: it stays in the Journal, and the Post button comes back.
   await page.goto(entryUrl);
   await page.getByRole("button", { name: "Remove from Explore" }).click();
-  await expect(page.getByRole("link", { name: "Post to Sunset Soul" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Post to Explore" })).toBeVisible();
   expect((await page.request.get(photo.url())).status()).toBe(404);
 });
 
@@ -733,6 +736,7 @@ test("the privacy policy, terms and FAQ describe Explore once it's open (PRD 6.1
   await expect(page.getByRole("heading", { name: "Posting on Explore" })).toBeVisible();
   await page.goto("/faq");
   await expect(page.locator("#is-sunset-soul-a-social-network")).toContainText("You can also post one for everyone on Sunset Soul to see.");
+  await expect(page.locator("#what-s-the-difference-between-sharing-and-posting")).toContainText("Post to Explore shows it to everyone on Sunset Soul.");
 });
 
 test("delete the test entry", core, async ({ page, context }) => {

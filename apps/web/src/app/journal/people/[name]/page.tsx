@@ -52,7 +52,7 @@ export default async function SunsetsWithPage(props: PageProps<"/journal/people/
           {entries.length === 1 ? `Send ${name} your sunset together` : `Send ${name} all your sunsets together`}
         </ButtonLink>
         <p className="text-caption text-ink-muted">
-          Sends one link with your sunsets together. You can leave any out first. To share just one sunset, open it and tap Share.
+          Sends one link with your sunsets together. You can leave any out first. To share just one sunset, open it and tap Share with family and friends.
         </p>
       </div>
 
