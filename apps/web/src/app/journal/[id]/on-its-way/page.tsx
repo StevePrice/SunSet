@@ -38,7 +38,8 @@ export default async function OnItsWayPage(props: PageProps<"/journal/[id]/on-it
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pt-8 pb-8">
       <div className="flex flex-1 flex-col items-center gap-6 text-center">
-        <figure aria-hidden className="relative w-full max-w-72 -rotate-3 rounded-ss-sm bg-white p-3 pb-4 shadow-lg">
+        {/* A white print in both themes, as in M4: on-action is the one white role. */}
+        <figure aria-hidden className="relative w-full max-w-72 -rotate-3 rounded-ss-sm bg-on-action p-3 pb-4 shadow-lg">
           <img src={`/api/photos/${id}/display`} alt="" className="aspect-square w-full rounded-[2px] object-cover" />
           {entry.title && <figcaption className="pt-3 font-serif text-title-3 text-on-reaction italic">{entry.title}</figcaption>}
           <span className="absolute -top-5 -right-5 flex size-14 items-center justify-center rounded-full bg-reaction-selected text-on-reaction">
