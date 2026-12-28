@@ -2,6 +2,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fragment } from "react";
 import { PageVisit } from "@/components/page-visit";
+import { BackToQuestions } from "./back-to-questions";
 import { publicContainer as container, PublicFooter, PublicHeader, StartButton } from "@/components/public-page";
 import { StructuredData } from "@/components/structured-data";
 import { getCurrentUser } from "@/lib/auth";
@@ -14,6 +15,7 @@ import { exploreIsOpen } from "@/lib/explore-access";
 // words in lib/faq-content.ts). Public and listed in search; signed-in people see it too, with Your
 // Journal in place of Sign in. Every answer is in the HTML from the start, open, so search engines
 // and AI tools can read it. Always dark, with the About section in the homepage's cream style.
+// The top bar stays in view, and Back to questions waits at the bottom once past Jump to (#98).
 
 const TITLE = "About Sunset Soul and FAQ · Keeping and sharing your sunsets";
 const DESCRIPTION =
@@ -73,10 +75,10 @@ export default async function FaqPage() {
     <div data-homepage className="ss-theme-dark flex flex-1 flex-col bg-surface text-ink">
       <PageVisit />
       <StructuredData data={faqStructuredData(groups)} />
-      <PublicHeader signedIn={signedIn} logoHref="/" />
+      <PublicHeader signedIn={signedIn} logoHref="/" sticky />
 
       <main className="flex flex-1 flex-col">
-        <section id="about" aria-labelledby="about-heading" className="ss-theme-light scroll-mt-4 bg-surface py-12 min-[900px]:py-20">
+        <section id="about" aria-labelledby="about-heading" className="ss-theme-light scroll-mt-22 min-[900px]:scroll-mt-28 bg-surface py-12 min-[900px]:py-20">
           <div className={`${container} grid gap-8 min-[900px]:grid-cols-[minmax(0,22rem)_1fr] min-[900px]:items-center min-[900px]:gap-16`}>
             <img
               src={ABOUT.photo.src}
@@ -99,14 +101,14 @@ export default async function FaqPage() {
           </div>
         </section>
 
-        <section id="questions" aria-labelledby="questions-heading" className="scroll-mt-4 py-12 min-[900px]:py-20">
+        <section id="questions" aria-labelledby="questions-heading" className="scroll-mt-22 min-[900px]:scroll-mt-28 py-12 min-[900px]:py-20">
           <div className={`${container} flex max-w-[48rem] flex-col gap-6`}>
             <h2 id="questions-heading" className="text-title-1 min-[900px]:text-[3rem] min-[900px]:leading-[1.15]">
               Questions about Sunset Soul
             </h2>
             <p className="text-body text-ink-story">{QUESTIONS_INTRO}</p>
 
-            <nav aria-labelledby="jump-to" className="rounded-ss-lg bg-surface-raised px-5 py-4">
+            <nav id="jump-to-list" aria-labelledby="jump-to" className="rounded-ss-lg bg-surface-raised px-5 py-4">
               <p id="jump-to" className="text-caption font-bold text-ink-muted">
                 Jump to
               </p>
@@ -123,7 +125,7 @@ export default async function FaqPage() {
             </nav>
 
             {groups.map((group) => (
-              <section key={group.id} id={group.id} aria-labelledby={`${group.id}-heading`} className="scroll-mt-4 pt-6">
+              <section key={group.id} id={group.id} aria-labelledby={`${group.id}-heading`} className="scroll-mt-22 min-[900px]:scroll-mt-28 pt-6">
                 <h2 id={`${group.id}-heading`} className="text-title-1">
                   {group.title}
                 </h2>
@@ -131,7 +133,7 @@ export default async function FaqPage() {
                   {group.questions.map((q) => {
                     const id = questionId(q.question);
                     return (
-                      <article key={id} id={id} aria-labelledby={`${id}-q`} className="flex scroll-mt-4 flex-col gap-3 py-6">
+                      <article key={id} id={id} aria-labelledby={`${id}-q`} className="flex scroll-mt-22 min-[900px]:scroll-mt-28 flex-col gap-3 py-6">
                         <h3 id={`${id}-q`} className="text-title-3">
                           {q.question}
                         </h3>
@@ -158,7 +160,10 @@ export default async function FaqPage() {
         </section>
       </main>
 
-      <PublicFooter />
+      <div id="faq-footer">
+        <PublicFooter />
+      </div>
+      <BackToQuestions />
     </div>
   );
 }
