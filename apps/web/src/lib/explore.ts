@@ -409,6 +409,11 @@ export type ReviewItem = {
 };
 
 /** Everything waiting for a look: posts with open reports, and held photos with a request to look again. Oldest first. */
+/** How many sunsets wait on Admin → Explore reports (open reports and look-again requests). */
+export async function reviewCount(db: Db): Promise<number> {
+  return (await listForReview(db)).length;
+}
+
 export async function listForReview(db: Db): Promise<ReviewItem[]> {
   const [reports, held] = await Promise.all([
     db
