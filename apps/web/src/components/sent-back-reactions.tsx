@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { ReactionChip } from "@/components/reaction-chip";
-import { REACTION_KINDS, reactionLabel, type ReactionKind } from "@/lib/reaction-input";
+import { FRIEND_REACTIONS, REACTION_LABELS, type ReactionKind } from "@/lib/reaction-input";
 import { toggleSentBackReactionAction } from "@/app/account/sent-to-you/actions";
 
 /** "Let Steve know you loved it" (Build Spec 2.9): the owner's four reactions, peach with a check when on. */
@@ -12,11 +12,11 @@ export function SentBackReactions({ id, initial }: { id: string; initial: Reacti
   const [pending, start] = useTransition();
   return (
     <div className="grid grid-cols-4 gap-2">
-      {REACTION_KINDS.map((kind) => (
+      {FRIEND_REACTIONS.map((kind) => (
         <ReactionChip
           key={kind}
           kind={kind}
-          label={reactionLabel(kind)}
+          label={REACTION_LABELS[kind]}
           selected={on.includes(kind)}
           animate={justTapped === kind && on.includes(kind)}
           disabled={pending}

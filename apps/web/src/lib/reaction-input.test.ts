@@ -3,10 +3,12 @@ import { MAX_NOTE_LENGTH, parseReactionRequest, parseVisitorId } from "./reactio
 import { newShareId } from "./shares";
 
 describe("parseReactionRequest", () => {
-  it("accepts the four positive reactions only", () => {
-    for (const kind of ["wow", "wish", "love", "hugs"]) {
+  it("accepts the four reactions friends can tap only (#99)", () => {
+    for (const kind of ["great", "love", "wow", "hugs"]) {
       expect(parseReactionRequest({ action: "toggle", kind })).toEqual({ ok: true, value: { action: "toggle", kind } });
     }
+    // Wish I was there is retired: the ones already sent stay, but no new ones.
+    expect(parseReactionRequest({ action: "toggle", kind: "wish" }).ok).toBe(false);
     expect(parseReactionRequest({ action: "toggle", kind: "meh" }).ok).toBe(false);
     expect(parseReactionRequest({ action: "toggle" }).ok).toBe(false);
     expect(parseReactionRequest({ action: "delete", kind: "wow" }).ok).toBe(false);
@@ -61,7 +63,25 @@ describe("personal links (4f-3)", () => {
 
   it("accepts only a well-formed personal link token", async () => {
     const { parseReactionRequest } = await import("./reaction-input");
-    expect(parseReactionRequest({ action: "toggle", kind: "wish", recipient: "A".repeat(22) }).ok).toBe(true);
-    expect(parseReactionRequest({ action: "toggle", kind: "wish", recipient: "short" }).ok).toBe(false);
+    expect(parseReactionRequest({ action: "toggle", kind: "great", recipient: "A".repeat(22) }).ok).toBe(true);
+    expect(parseReactionRequest({ action: "toggle", kind: "great", recipient: "short" }).ok).toBe(false);
+  });
+});
+
+describe("the reactions offered (#99)", () => {
+  it("offers four to family and friends and three on Explore, with the new words and emoji", async () => {
+    const { EXPLORE_REACTIONS, FRIEND_REACTIONS, REACTION_LABELS } = await import("./reaction-input");
+    const { REACTION_EMOJI } = await import("@/components/reaction-icons");
+    expect(FRIEND_REACTIONS.map((k) => `${REACTION_EMOJI[k]} ${REACTION_LABELS[k]}`)).toEqual(["👍 Great shot!", "❤️ Love this!", "👏 Wow!", "🤗 Sending hugs"]);
+    expect([...EXPLORE_REACTIONS]).toEqual(["great", "love", "wow"]);
+    const offered = [...FRIEND_REACTIONS, ...EXPLORE_REACTIONS].map((k) => REACTION_EMOJI[k]);
+    expect(offered).not.toContain("😮");
+    expect(offered).not.toContain("🌅");
+  });
+
+  it("still shows a Wish I was there someone sent, and only then", async () => {
+    const { emptyCounts, FRIEND_REACTIONS, shownKinds } = await import("./reaction-input");
+    expect(shownKinds(FRIEND_REACTIONS, emptyCounts())).toEqual(["great", "love", "wow", "hugs"]);
+    expect(shownKinds(FRIEND_REACTIONS, { ...emptyCounts(), wish: 2 })).toEqual(["great", "love", "wow", "hugs", "wish"]);
   });
 });

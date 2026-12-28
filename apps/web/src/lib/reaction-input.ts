@@ -2,27 +2,54 @@
 // Kept free of database code so the client and the tests can import it.
 import { z } from "zod";
 
-export const REACTION_KINDS = ["wow", "wish", "love", "hugs"] as const;
+/**
+ * Every reaction that can be stored, in the order they're shown (beta fix #99). "wish" (Wish I was
+ * there) is no longer offered, but the ones friends already sent stay and still show. "wow" keeps
+ * its kind, with new words and emoji (Wow!, 👏), so past Wows carry over.
+ */
+export const REACTION_KINDS = ["great", "love", "wow", "hugs", "wish"] as const;
 export type ReactionKind = (typeof REACTION_KINDS)[number];
+
+/** What family and friends can tap: the Share Page, shared sets, and sunsets sent back (M9). */
+export const FRIEND_REACTIONS = ["great", "love", "wow", "hugs"] as const satisfies readonly ReactionKind[];
+export type FriendReaction = (typeof FRIEND_REACTIONS)[number];
+
+/** What people on Explore can tap (M7, M8): no Sending hugs, as they may not know each other. */
+export const EXPLORE_REACTIONS = ["great", "love", "wow"] as const satisfies readonly ReactionKind[];
+export type ExploreReaction = (typeof EXPLORE_REACTIONS)[number];
 
 export function isReactionKind(value: unknown): value is ReactionKind {
   return typeof value === "string" && (REACTION_KINDS as readonly string[]).includes(value);
 }
 
-/** Positive only (PRD 6.9). In the order the Share Page shows them. */
+export function isFriendReaction(value: unknown): value is FriendReaction {
+  return typeof value === "string" && (FRIEND_REACTIONS as readonly string[]).includes(value);
+}
+
+export function isExploreReaction(value: unknown): value is ExploreReaction {
+  return typeof value === "string" && (EXPLORE_REACTIONS as readonly string[]).includes(value);
+}
+
+/** Positive only (PRD 6.9). */
 export const REACTION_LABELS: Record<ReactionKind, string> = {
-  wow: "Wow",
-  wish: "Wish I was there",
+  great: "Great shot!",
   love: "Love this!",
+  wow: "Wow!",
   hugs: "Sending hugs",
+  wish: "Wish I was there",
 };
 
 /**
- * On a personal link (4f-3) the person is in the photo, so "Wish I was there" becomes "I was there!"
- * (the same wish reaction and icon; only the words change).
+ * On a personal link (4f-3) the person was in the photo, so a "Wish I was there" they sent reads
+ * "I was there!" (the same reaction; only the words change). Both are retired, kept for old ones.
  */
 export function reactionLabel(kind: ReactionKind, inThePhoto = false): string {
   return inThePhoto && kind === "wish" ? "I was there!" : REACTION_LABELS[kind];
+}
+
+/** The kinds to show for some counts: the ones offered here, and any retired one that was sent. */
+export function shownKinds(offered: readonly ReactionKind[], counts: Partial<Record<ReactionKind, number>>): ReactionKind[] {
+  return REACTION_KINDS.filter((k) => offered.includes(k) || (counts[k] ?? 0) > 0);
 }
 
 /** A personal link's token: 22 base62 characters. */
@@ -57,7 +84,7 @@ export const freshVisitorSchema = z.literal(true).optional();
 export const reactionRequestSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("toggle"),
-    kind: z.enum(REACTION_KINDS),
+    kind: z.enum(FRIEND_REACTIONS),
     name: visitorNameSchema.optional(),
     recipient: recipientTokenSchema.optional(),
     fresh: freshVisitorSchema,
@@ -100,5 +127,5 @@ export type PublicReactions = {
 };
 
 export function emptyCounts(): ReactionCounts {
-  return { wow: 0, wish: 0, love: 0, hugs: 0 };
+  return { great: 0, love: 0, wow: 0, hugs: 0, wish: 0 };
 }

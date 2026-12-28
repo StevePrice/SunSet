@@ -7,7 +7,8 @@ const maria: Responder = { name: "Maria", kinds: ["wow"], added: false, noted: f
 describe("noticeHeadline", () => {
   it("names one friend's warmest reaction, with its emoji", () => {
     expect(noticeHeadline([steve], "sunset")).toEqual({ text: "Steve loved your sunset", emoji: "❤️" });
-    expect(noticeHeadline([{ ...steve, kinds: ["wish", "wow"] }], "sunrise")).toEqual({ text: "Steve said Wow to your sunrise", emoji: "😮" });
+    expect(noticeHeadline([{ ...steve, kinds: ["wish", "wow"] }], "sunrise")).toEqual({ text: "Steve said Wow! to your sunrise", emoji: "👏" });
+    expect(noticeHeadline([{ ...steve, kinds: ["wow", "great"] }], "sunset")).toEqual({ text: "Steve said Great shot! to your sunset", emoji: "👍" });
     expect(noticeHeadline([{ ...steve, kinds: ["hugs"] }], "sunsets")).toEqual({ text: "Steve sent you hugs", emoji: "🤗" });
     expect(noticeHeadline([{ ...steve, kinds: ["wish"] }], "sunset")).toEqual({ text: "Steve reacted to your sunset", emoji: "🌅" });
   });

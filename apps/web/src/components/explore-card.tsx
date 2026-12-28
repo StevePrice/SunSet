@@ -68,7 +68,7 @@ export function NewSunsetPrompt({ heading }: { heading?: string }) {
   );
 }
 
-/** "3 reactions: 😮 1 · ❤️ 2" (K5): how many, then each kind that has any. */
+/** "3 reactions: 👍 1 · ❤️ 2" (K5, M10): how many, then each kind that has any. */
 export function reactionSummary(counts: ReactionCounts): string {
   const n = REACTION_KINDS.reduce((sum, k) => sum + counts[k], 0);
   if (!n) return "No reactions yet";

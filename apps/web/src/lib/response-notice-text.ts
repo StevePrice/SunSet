@@ -11,12 +11,13 @@ export type Responder = { name: string | null; kinds: ReactionKind[]; added: boo
 export type Thing = "sunset" | "sunrise" | "sunsets";
 
 // The reaction a one-person headline names, when a friend chose several: the warmest first.
-const PRIORITY: ReactionKind[] = ["love", "wow", "hugs", "wish"];
+const PRIORITY: ReactionKind[] = ["love", "great", "wow", "hugs", "wish"];
 
 // The emoji follow the reactions on the Share Page (6.9a).
 const PHRASES: Record<ReactionKind, { words: (thing: Thing) => string; emoji: string }> = {
   love: { words: (thing) => `loved your ${thing}`, emoji: "❤️" },
-  wow: { words: (thing) => `said Wow to your ${thing}`, emoji: "😮" },
+  great: { words: (thing) => `said Great shot! to your ${thing}`, emoji: "👍" },
+  wow: { words: (thing) => `said Wow! to your ${thing}`, emoji: "👏" },
   hugs: { words: () => "sent you hugs", emoji: "🤗" },
   // "Wish I was there" (or "I was there!" on personal links) doesn't read well about someone else.
   wish: { words: (thing) => `reacted to your ${thing}`, emoji: "🌅" },

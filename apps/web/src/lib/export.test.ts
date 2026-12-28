@@ -40,7 +40,7 @@ describe("export record", () => {
       entry,
       score: null,
       afterglow: {
-        counts: { wow: 1, wish: 0, love: 0, hugs: 1 },
+        counts: { great: 0, love: 0, wow: 1, hugs: 1, wish: 0 },
         people: [{ visitorId: "v", name: "Maria", reactions: [{ id: "r1", kind: "wow" }, { id: "r2", kind: "hugs" }], note: { id: "n", body: "Beautiful" } }],
       },
       clips: [
@@ -61,7 +61,7 @@ describe("export record", () => {
       people: ["Steve"],
       score: null,
       recordings: [{ seconds: 42, transcript: "We walked out" }, { seconds: 10, transcript: null }],
-      fromFriends: [{ name: "Maria", reactions: ["Wow", "Sending hugs"], note: "Beautiful" }],
+      fromFriends: [{ name: "Maria", reactions: ["Wow!", "Sending hugs"], note: "Beautiful" }],
     });
   });
 });

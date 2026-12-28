@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { ReactionChip } from "@/components/reaction-chip";
-import { REACTION_KINDS, REACTION_LABELS, type ReactionCounts, type ReactionKind } from "@/lib/reaction-input";
+import { EXPLORE_REACTIONS, REACTION_LABELS, type ReactionCounts, type ReactionKind } from "@/lib/reaction-input";
 import { exploreReactAction } from "../actions";
 
 /**
@@ -54,8 +54,9 @@ export function ExploreReactions({
         </h2>
         <p className="text-caption text-ink-muted">Choose one or more.</p>
       </div>
-      <div className="grid grid-cols-4 gap-2">
-        {REACTION_KINDS.map((kind) => (
+      {/* Three on Explore (#99, M8): no Sending hugs, as people may not know each other. */}
+      <div className="grid grid-cols-3 gap-2">
+        {EXPLORE_REACTIONS.map((kind) => (
           <ReactionChip
             key={kind}
             kind={kind}

@@ -7,8 +7,8 @@ import { fieldClass, noticeClass } from "@/components/styles";
 import type { MyAddition } from "@/lib/addition-input";
 import {
   MAX_VISITOR_NAME_LENGTH,
-  REACTION_KINDS,
-  reactionLabel,
+  FRIEND_REACTIONS,
+  REACTION_LABELS,
   visitorNameSchema,
   type PublicReactions,
   type ReactionKind,
@@ -189,7 +189,7 @@ export function Reactions({
     !set &&
     (spoken || additionText !== "" ? !addition?.sent || additionText !== (addition.text ?? "") || spoken !== addition.spoken : addition !== null);
   // The held taps that differ from what the server has.
-  const heldChanges = holding ? REACTION_KINDS.filter((k) => held.includes(k) !== state.mine.includes(k)) : [];
+  const heldChanges = holding ? FRIEND_REACTIONS.filter((k) => held.includes(k) !== state.mine.includes(k)) : [];
 
   async function sendAll() {
     setBusy(true);
@@ -272,13 +272,13 @@ export function Reactions({
           </h2>
           <p className="text-caption text-ink-muted">{set ? "One reply for the whole set. Choose one or more." : "Choose one or more."}</p>
         </div>
-        {/* One row of four (PRD 6.9a, decided November 28, 2026). */}
+        {/* One row of four (PRD 6.9a, decided November 28, 2026), the same four everywhere (#99, M9). */}
         <div className="grid grid-cols-4 gap-2">
-          {REACTION_KINDS.map((kind) => (
+          {FRIEND_REACTIONS.map((kind) => (
             <ReactionChip
               key={kind}
               kind={kind}
-              label={reactionLabel(kind, set || recipientToken !== null)}
+              label={REACTION_LABELS[kind]}
               count={shownCount(kind)}
               selected={isOn(kind)}
               animate={justTapped === kind && isOn(kind)}
@@ -288,7 +288,7 @@ export function Reactions({
           ))}
         </div>
         {/* Friends still tap Send (K9); once the reply has folded away, taps are saved as made. */}
-        {tapped && !sent && REACTION_KINDS.some(isOn) && (
+        {tapped && !sent && FRIEND_REACTIONS.some(isOn) && (
           <p role="status">
             Got it. Now tap <strong>Send</strong> below.
           </p>

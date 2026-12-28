@@ -20,8 +20,9 @@ describe("Explore (PRD 6.14)", () => {
     expect(reactionsText(0)).toBeNull();
     expect(reactionsText(1)).toBe("1 reaction");
     expect(reactionsText(7)).toBe("7 reactions");
-    expect(reactionSummary({ wow: 1, wish: 0, love: 2, hugs: 0 })).toBe("3 reactions: 😮 1 · ❤️ 2");
-    expect(reactionSummary({ wow: 0, wish: 0, love: 0, hugs: 0 })).toBe("No reactions yet");
+    expect(reactionSummary({ great: 1, love: 2, wow: 0, hugs: 0, wish: 0 })).toBe("3 reactions: 👍 1 · ❤️ 2");
+    expect(reactionSummary({ great: 0, love: 0, wow: 1, hugs: 0, wish: 0 })).toBe("1 reaction: 👏 1");
+    expect(reactionSummary({ great: 0, love: 0, wow: 0, hugs: 0, wish: 0 })).toBe("No reactions yet");
     expect(exploreHeadline(1)).toBe("1 person on Explore reacted");
     expect(exploreHeadline(3)).toBe("3 people on Explore reacted");
   });

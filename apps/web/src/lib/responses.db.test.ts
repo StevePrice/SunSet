@@ -205,7 +205,7 @@ describe.skipIf(!url)("knowing when someone responds (PRD 6.9b)", () => {
       expect(to(await run(), louise)).toEqual([]);
       await passes(louise, DAY_MS);
       const [next] = to(await run(), louise);
-      expect(next.subject).toBe("Maria said Wow to your sunset");
+      expect(next.subject).toBe("Maria said Wow! to your sunset");
 
       // Seen in the app before the email was due: nothing to send.
       await toggleReaction(db, shareId, await visitor("Ana"), "hugs");
