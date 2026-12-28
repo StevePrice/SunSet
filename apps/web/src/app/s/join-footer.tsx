@@ -2,8 +2,8 @@ import { headers } from "next/headers";
 import { Logo } from "@/components/logo";
 import { anonymous, isBot, track } from "@/lib/analytics";
 import { getCurrentUser } from "@/lib/auth";
-import { addableShare, findClaimable, formatClaimRef, type ClaimRef } from "@/lib/claims";
-import { AddToJournalButton } from "./add-to-journal-button";
+import { addableShare, findClaimable, formatClaimRef, sharedCopy, type ClaimRef } from "@/lib/claims";
+import { AddToJournalButton, InYourJournal } from "./add-to-journal-button";
 import { withDrizzle } from "@/lib/db";
 
 // The Share Page and set page footer. On a personal or set link with sunsets still to claim
@@ -18,12 +18,21 @@ export async function JoinFooter({ joinHref, claim, shareId = null }: { joinHref
   // Later links (Phase 4g, decision 2): someone signed in can keep this one with one tap. Nothing
   // is copied without it.
   const addable = viewer && shareId && items.length === 0 ? await withDrizzle((db) => addableShare(db, shareId, viewer.id)) : null;
-  if (addable && shareId) {
+  // Already theirs (added here, or claimed): say so, never "Start your own sunset Journal". Adding
+  // refreshes this page, so this is also what replaces the button straight after the tap.
+  const copy = viewer && shareId && items.length === 0 && !addable ? await withDrizzle((db) => sharedCopy(db, shareId, viewer.id)) : null;
+  if ((addable || copy) && shareId) {
     return (
       <footer className="mt-4 flex flex-col items-start gap-3 border-t border-divider pt-5">
         <h2 className="font-serif text-title-3">Keep it in your Journal</h2>
-        <p>{addable.ownerName ? `With ${addable.ownerName}'s story. It's yours to keep.` : "With its story. It's yours to keep."}</p>
-        <AddToJournalButton shareId={shareId} />
+        {addable ? (
+          <>
+            <p>{addable.ownerName ? `With ${addable.ownerName}'s story. It's yours to keep.` : "With its story. It's yours to keep."}</p>
+            <AddToJournalButton shareId={shareId} />
+          </>
+        ) : (
+          <InYourJournal entryId={copy!} />
+        )}
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-2">
           <span className="text-caption text-ink-muted">Shared from</span>
           <Logo width={110} />

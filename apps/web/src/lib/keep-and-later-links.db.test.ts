@@ -4,7 +4,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as schema from "@/db/schema";
-import { addableShare, addSharedSunset, type ClaimBucket } from "./claims";
+import { addableShare, addSharedSunset, sharedCopy, type ClaimBucket } from "./claims";
 import { createEntry, getEntry, photoKey } from "./entries";
 import { createVisitor } from "./reactions";
 import { canKeepSentBack, keepSentBack, planSendBack, planSentBackClip, reactionsOnKept, saveSentBack, saveSentBackClip, toggleSentBackReaction } from "./sent-backs";
@@ -111,6 +111,7 @@ describe.skipIf(!url)("Keeping a sunset sent back, and Add to my Journal on late
     const { entryId, shareId } = await sharedEntry(true);
     expect(await addableShare(db, shareId, louise)).toBeNull();
     expect(await addableShare(db, shareId, steve)).toMatchObject({ ownerName: "Louise", entryId });
+    expect(await sharedCopy(db, shareId, steve)).toBeNull();
     const visitor = await createVisitor(db, "Steve");
     visitors.push(visitor);
     await db.insert(schema.storyAdditions).values({ id: crypto.randomUUID().replace(/-/g, "").slice(0, 22), entryId, shareId, visitorId: visitor, body: "I remember this one.", sentAt: new Date() });
@@ -121,6 +122,9 @@ describe.skipIf(!url)("Keeping a sunset sent back, and Add to my Journal on late
     expect(copy.copy?.sharedStory).toBe("Gold over the bay");
     expect(copy.copy?.addedStory).toBe("I remember this one.");
     expect(await addableShare(db, shareId, steve)).toBeNull();
+    // The link then says where it is.
+    expect(await sharedCopy(db, shareId, steve)).toBe(copyId);
+    expect(await sharedCopy(db, shareId, louise)).toBeNull();
     expect(await addSharedSunset(db, bucket, steve, shareId, visitor)).toBeNull();
   });
 });

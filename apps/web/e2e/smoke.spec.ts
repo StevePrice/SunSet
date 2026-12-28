@@ -411,11 +411,14 @@ test("the person in the photo starts a Journal from their link and finds the sun
   const keep = friendPage.locator("main footer");
   await expect(keep.getByRole("heading", { name: "Keep it in your Journal" })).toBeVisible();
   await keep.getByRole("button", { name: "Add to my Journal" }).click();
-  await expect(keep.getByRole("status")).toContainText("Added to your Journal.");
+  // Adding refreshes the page; what replaces the button says where it is (never "Start your own").
+  await expect(keep.getByRole("status")).toContainText("It's in your Journal.");
   await keep.getByRole("link", { name: "See it" }).click();
   await expect(friendPage.getByText("Shared by Smoke Tester")).toBeVisible();
   await friendPage.goto(secondPath);
+  await expect(keep.getByRole("status")).toContainText("It's in your Journal.");
   await expect(friendPage.getByRole("button", { name: "Add to my Journal" })).toHaveCount(0);
+  await expect(friendPage.getByRole("link", { name: "Start your own sunset Journal" })).toHaveCount(0);
   await friend.close();
 
   // Louise is told (Build Spec 2.8, 1.5): a card in her Journal, "saved it", and one email.

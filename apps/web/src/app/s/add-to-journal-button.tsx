@@ -10,16 +10,7 @@ export function AddToJournalButton({ shareId }: { shareId: string }) {
   const [pending, start] = useTransition();
   const [added, setAdded] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
-  if (added) {
-    return (
-      <p role="status" className="flex flex-wrap items-center gap-x-2">
-        Added to your Journal.
-        <Link href={`/journal/${added}`} className="inline-flex min-h-12 items-center text-label underline">
-          See it
-        </Link>
-      </p>
-    );
-  }
+  if (added) return <InYourJournal entryId={added} />;
   return (
     <>
       <Button
@@ -42,5 +33,17 @@ export function AddToJournalButton({ shareId }: { shareId: string }) {
         </p>
       )}
     </>
+  );
+}
+
+/** After Add to my Journal, and on the link once it's theirs: where the copy is. */
+export function InYourJournal({ entryId }: { entryId: string }) {
+  return (
+    <p role="status" className="flex flex-wrap items-center gap-x-2">
+      It&apos;s in your Journal.
+      <Link href={`/journal/${entryId}`} className="inline-flex min-h-12 items-center text-label underline">
+        See it
+      </Link>
+    </p>
   );
 }
