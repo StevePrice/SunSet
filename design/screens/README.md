@@ -160,3 +160,20 @@ The reaction icon comparison picture (16) was removed on November 22: the sunset
 | L2 | Homepage when signed in: "Your Journal" and "Go to your Journal" (looks the same in both modes) | 6.13a | [dark](dark/l02-home-page-signed-in.jpg) | [light](light/l02-home-page-signed-in.jpg) |
 
 - The live line ("Right now, the sun is setting over ...") stays on the homepage; it isn't drawn in L2.
+
+**Journey M · Beta test fixes** (December 27, 2026; details are in the GitHub issues)
+
+| # | Screen | Dark | Light |
+|---|---|---|---|
+| M1 | Our own confirmation screen, for every delete and Stop sharing | [dark](dark/m01-delete-confirmation.jpg) | [light](light/m01-delete-confirmation.jpg) |
+| M2 | Delete a recording: two choices | [dark](dark/m02-delete-recording-choices.jpg) | [light](light/m02-delete-recording-choices.jpg) |
+| M3 | After "Delete recording only": the screen clearly changes | [dark](dark/m03-recording-deleted.jpg) | [light](light/m03-recording-deleted.jpg) |
+| M4 | After sharing: your sunset is on its way | [dark](dark/m04-your-sunset-is-on-its-way.jpg) | [light](light/m04-your-sunset-is-on-its-way.jpg) |
+| M5 | Your sunset's page: Share with family and friends, and Post to Explore (replaces K4) | [dark](dark/m05-share-or-post.jpg) | [light](light/m05-share-or-post.jpg) |
+| M6 | FAQ: the top bar stays, and Back to questions (looks the same in both modes) | [dark](dark/m06-faq-back-to-questions.jpg) | [light](light/m06-faq-back-to-questions.jpg) |
+| M7 | Explore: react right under each photo (replaces K1) | [dark](dark/m07-explore-react.jpg) | [light](light/m07-explore-react.jpg) |
+| M8 | One sunset, opened: the same three reactions (replaces K2) | [dark](dark/m08-one-sunset-three-reactions.jpg) | [light](light/m08-one-sunset-three-reactions.jpg) |
+| M9 | Share Page: reactions match Explore, plus Sending hugs (replaces K9) | [dark](dark/m09-share-page-reactions.jpg) | [light](light/m09-share-page-reactions.jpg) |
+| M10 | Your sunset once it is on Explore (replaces K5) | [dark](dark/m10-your-sunset-on-explore.jpg) | [light](light/m10-your-sunset-on-explore.jpg) |
+
+- Reactions are now 👍 Great shot!, ❤️ Love this! and 👏 Wow! on Explore, and the same three plus 🤗 Sending hugs on the Share Page. Older pictures that show other reactions are out of date on that point.
