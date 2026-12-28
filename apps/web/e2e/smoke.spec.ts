@@ -219,15 +219,22 @@ test("share in one tap, open the link signed out, then stop sharing from From yo
   await expect(page.getByRole("list", { name: "Reactions and notes" }).getByText("Maria", { exact: true })).toBeVisible();
   await expect(page.getByText("“You sent me a photo from that same trip.”")).toBeVisible();
   await expect(page.getByText("Written · Private to you")).toBeVisible();
-  page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Remove what Maria added" }).click();
+  await page.getByRole("dialog", { name: "Remove what Maria added?" }).getByRole("button", { name: "Remove" }).click();
   await expect(page.getByRole("heading", { name: "Maria added to the story" })).toHaveCount(0);
   await expect(page.getByRole("term").filter({ hasText: "Sending hugs" })).toBeVisible();
   // A link to Before you share, since this sunset has a name on it (4f-3).
   await expect(page.getByRole("link", { name: "Share again" })).toHaveAttribute("href", `${entryUrl}/share`);
   await expect(page.getByRole("heading", { name: "Link settings" })).toBeVisible();
-  page.once("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: "Stop sharing" }).click();
+  // Stop sharing asks first, in a sheet (#94); Keep sharing leaves the link alone.
+  await page.getByRole("button", { name: "Stop sharing", exact: true }).click();
+  const stopSheet = page.getByRole("dialog", { name: "Stop sharing?" });
+  await expect(stopSheet).toContainText("The link will stop working, for good.");
+  await stopSheet.getByRole("button", { name: "Keep sharing" }).click();
+  await expect(stopSheet).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Link settings" })).toBeVisible();
+  await page.getByRole("button", { name: "Stop sharing", exact: true }).click();
+  await stopSheet.getByRole("button", { name: "Stop sharing" }).click();
   await expect(page.getByText(/^Not shared/)).toBeVisible();
   expect((await friendPage.goto(path))?.status()).toBe(404);
   await friend.close();
@@ -342,8 +349,8 @@ test("a personal link greets the person in the photo, who taps I was there! with
   await expect(row).toContainText("From the pier, after work.");
   await row.click();
   await expect(page.getByRole("heading", { level: 1, name: "Smoke Sender sent one back" })).toBeVisible();
-  page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Delete Smoke Sender's sunset" }).click();
+  await page.getByRole("dialog", { name: "Delete Smoke Sender's sunset?" }).getByRole("button", { name: "Delete sunset" }).click();
   await expect(page).toHaveURL(/\/account\/sent-to-you$/);
   await expect(page.getByText("When friends send you a sunset, it shows up here.")).toBeVisible();
 });
@@ -499,8 +506,8 @@ test("send someone all your sunsets together as one link, and they reply once fo
   const reply = replies.getByRole("listitem").filter({ hasText: note });
   await expect(reply.getByText("I was there!")).toBeVisible();
   await expect(reply.getByText(`“${note}”`)).toBeVisible();
-  page.once("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: "Stop sharing" }).click();
+  await page.getByRole("button", { name: "Stop sharing", exact: true }).click();
+  await page.getByRole("dialog", { name: "Stop sharing?" }).getByRole("button", { name: "Stop sharing" }).click();
   await expect(page.getByRole("heading", { name: "Shared with Smoke Friend" })).toHaveCount(0);
   // The reply stays with the owner.
   await expect(replies.getByText(`“${note}”`)).toBeVisible();
@@ -715,9 +722,9 @@ test("the privacy policy, terms and FAQ describe Explore once it's open (PRD 6.1
 
 test("delete the test entry", core, async ({ page, context }) => {
   await context.addCookies(session);
-  page.on("dialog", (dialog) => dialog.accept());
   await page.goto(entryUrl);
   await page.getByRole("button", { name: "Delete this sunset" }).click();
+  await page.getByRole("dialog", { name: "Delete this sunset?" }).getByRole("button", { name: "Delete sunset" }).click();
   await expect(page).toHaveURL(/\/journal$/);
   await expect(page.locator(`a[href="${entryUrl}"]`)).toHaveCount(0);
 });

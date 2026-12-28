@@ -3,15 +3,17 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { buttonClass } from "@/components/button";
+import { ConfirmSheet } from "@/components/confirm-sheet";
 import { noticeClass } from "@/components/styles";
 import { deleteMyAccountAction } from "./actions";
 
 /**
  * You → Your data (Phase 7a user rights): download everything as a ZIP, or delete the account.
- * Delete asks twice: a confirm, then typing DELETE, since it can't be undone.
+ * Delete asks twice: "Are you sure?", then typing DELETE, since it can't be undone.
  */
 export function YourData() {
   const [confirming, setConfirming] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [typed, setTyped] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -70,13 +72,20 @@ export function YourData() {
           </button>
         </div>
       ) : (
-        <button
-          type="button"
-          onClick={() => confirm("Delete your account and all your sunsets? You'll be asked to confirm again.") && setConfirming(true)}
-          className="inline-flex min-h-12 items-center self-start text-label text-ink-muted underline"
-        >
+        <button type="button" onClick={() => setAsking(true)} className="inline-flex min-h-12 items-center self-start text-label text-ink-muted underline">
           Delete my account
         </button>
+      )}
+      {asking && (
+        <ConfirmSheet
+          title="Delete your account?"
+          confirmLabel="Continue"
+          cancelLabel="Keep my account"
+          onConfirm={async () => setConfirming(true)}
+          onClose={() => setAsking(false)}
+        >
+          <p>Your account and all your sunsets will be deleted. You&apos;ll be asked to confirm once more.</p>
+        </ConfirmSheet>
       )}
     </section>
   );

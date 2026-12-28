@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/button";
+import { ConfirmSheet } from "@/components/confirm-sheet";
 import { panelClass } from "@/components/styles";
 import { deleteSetReplyAction, stopSetAction } from "../actions";
 
@@ -10,14 +11,7 @@ import { deleteSetReplyAction, stopSetAction } from "../actions";
 export function SetLinkPanel({ personName, setId, url, count, voice }: { personName: string; setId: string; url: string; count: number; voice: boolean }) {
   const router = useRouter();
   const [copied, setCopied] = useState(false);
-  const [stopping, setStopping] = useState(false);
-
-  async function stop() {
-    if (!confirm(`Stop sharing? ${personName}'s link will stop working, for good. You keep any replies here.`)) return;
-    setStopping(true);
-    await stopSetAction(personName, setId);
-    router.refresh();
-  }
+  const [asking, setAsking] = useState(false);
 
   return (
     <section className={panelClass} aria-labelledby="set-link">
@@ -38,31 +32,49 @@ export function SetLinkPanel({ personName, setId, url, count, voice }: { personN
         >
           {copied ? "Copied" : "Copy link"}
         </Button>
-        <Button onClick={stop} disabled={stopping}>
-          Stop sharing
-        </Button>
+        <Button onClick={() => setAsking(true)}>Stop sharing</Button>
       </div>
+      {asking && (
+        <ConfirmSheet
+          title="Stop sharing?"
+          icon={false}
+          confirmLabel="Stop sharing"
+          pendingLabel="Stopping…"
+          cancelLabel="Keep sharing"
+          onConfirm={() => stopSetAction(personName, setId)}
+          onClose={() => setAsking(false)}
+          onDone={() => {
+            setAsking(false);
+            router.refresh();
+          }}
+        >
+          <p>{personName}&apos;s link will stop working, for good. You keep any replies here.</p>
+        </ConfirmSheet>
+      )}
     </section>
   );
 }
 
-/** Remove, on a friend's reaction or note to a set, after a confirm. */
+/** Remove, on a friend's reaction or note to a set, after "Are you sure?". */
 export function RemoveSetReply({ personName, target, label }: { personName: string; target: { reactionId: string } | { noteId: string }; label: string }) {
-  const [pending, setPending] = useState(false);
+  const [asking, setAsking] = useState(false);
   return (
-    <button
-      type="button"
-      disabled={pending}
-      aria-label={label}
-      className="min-h-12 px-2 text-label text-ink-muted underline disabled:opacity-50"
-      onClick={async () => {
-        if (!confirm(`${label}? This can't be undone.`)) return;
-        setPending(true);
-        await deleteSetReplyAction(personName, target);
-        setPending(false);
-      }}
-    >
-      Remove
-    </button>
+    <>
+      <button type="button" aria-label={label} className="min-h-12 px-2 text-label text-ink-muted underline" onClick={() => setAsking(true)}>
+        Remove
+      </button>
+      {asking && (
+        <ConfirmSheet
+          title={`${label}?`}
+          confirmLabel="Remove"
+          pendingLabel="Removing…"
+          cancelLabel="Keep it"
+          onConfirm={() => deleteSetReplyAction(personName, target)}
+          onClose={() => setAsking(false)}
+        >
+          <p>This can&apos;t be undone.</p>
+        </ConfirmSheet>
+      )}
+    </>
   );
 }

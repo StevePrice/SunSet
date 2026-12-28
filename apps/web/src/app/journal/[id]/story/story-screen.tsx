@@ -16,7 +16,8 @@ import { fieldClass, noticeClass } from "@/components/styles";
 import type { SkyMoment } from "@/lib/sky-moment";
 import type { StoryStyle } from "@/lib/story/prompts";
 import { formatDuration } from "@/lib/story/voice";
-import { deleteRecordingAction } from "../../actions";
+import { deleteRecordingAction, deleteStoryAndRecordingAction } from "../../actions";
+import { ChoiceSheet } from "@/components/confirm-sheet";
 import { HearYourVoice } from "../recording";
 import {
   acceptAiNoticeAction,
@@ -113,6 +114,10 @@ export function StoryScreen({
   const [askWho, setAskWho] = useState(false);
   const showWho = peopleSeen || initialNames.length > 0 || askWho;
   const [message, setMessage] = useState<string | null>(null);
+  // After "Delete recording only" (M3): a note that the words are still here.
+  const [recordingDeleted, setRecordingDeleted] = useState(false);
+  // "What you said" goes with "Delete both and start over".
+  const [originalWords, setOriginalWords] = useState(original);
   const [tidying, setTidying] = useState(false);
   const [busy, startBusy] = useTransition();
   const [saving, startSaving] = useTransition();
@@ -255,7 +260,33 @@ export function StoryScreen({
               )
             }
           />
-          <DeleteRecording entryId={entryId} onDeleted={() => setClips([])} />
+          <DeleteRecording
+            entryId={entryId}
+            onRecordingDeleted={() => {
+              setClips([]);
+              setRecordingDeleted(true);
+            }}
+            onAllDeleted={() => {
+              setClips([]);
+              setStory("");
+              setNudge(null);
+              setPolishOpen(false);
+              setOriginalWords(null);
+              setRecordingDeleted(false);
+              setMessage(null);
+              box.current?.focus();
+            }}
+          />
+        </div>
+      )}
+
+      {recordingDeleted && clips.length === 0 && (
+        <div role="status" className="flex items-center gap-4 rounded-ss-lg bg-reaction-selected p-4 text-on-reaction">
+          <CheckIcon />
+          <p className="flex flex-col">
+            <strong className="text-label">Recording deleted</strong>
+            <span>Your words are still here.</span>
+          </p>
         </div>
       )}
 
@@ -347,8 +378,17 @@ export function StoryScreen({
             <MicIcon size={28} />
           </button>
           <div className="flex flex-col gap-1">
-            <p className="text-label font-bold">Rather talk than type?</p>
-            <p className="text-caption text-ink-muted">Tell it in your own voice. We&apos;ll write it down, and you can hear it again later.</p>
+            {recordingDeleted ? (
+              <>
+                <p className="text-label font-bold">Want to record it again?</p>
+                <p className="text-caption text-ink-muted">Tap the microphone. What you say is added to your words.</p>
+              </>
+            ) : (
+              <>
+                <p className="text-label font-bold">Rather talk than type?</p>
+                <p className="text-caption text-ink-muted">Tell it in your own voice. We&apos;ll write it down, and you can hear it again later.</p>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -394,10 +434,10 @@ export function StoryScreen({
         </p>
       )}
 
-      {original && (
+      {originalWords && (
         <details className="rounded-ss-lg bg-surface-raised p-4">
-          <summary className="cursor-pointer text-label font-bold">{original.label}</summary>
-          <p className="mt-3 whitespace-pre-wrap text-ink-story">{original.text}</p>
+          <summary className="cursor-pointer text-label font-bold">{originalWords.label}</summary>
+          <p className="mt-3 whitespace-pre-wrap text-ink-story">{originalWords.text}</p>
         </details>
       )}
 
@@ -592,24 +632,64 @@ function Polish({
   );
 }
 
-function DeleteRecording({ entryId, onDeleted }: { entryId: string; onDeleted: () => void }) {
-  const [pending, startPending] = useTransition();
+/** Delete recording, with two choices (M2): the recording only, or the recording and the words. */
+function DeleteRecording({
+  entryId,
+  onRecordingDeleted,
+  onAllDeleted,
+}: {
+  entryId: string;
+  onRecordingDeleted: () => void;
+  onAllDeleted: () => void;
+}) {
+  const [asking, setAsking] = useState(false);
   return (
-    <button
-      type="button"
-      disabled={pending}
-      className="inline-flex min-h-12 items-center gap-2 self-start text-caption text-ink-muted underline disabled:opacity-50"
-      onClick={() => {
-        if (!confirm("Delete your recording? Your words stay. This can't be undone.")) return;
-        startPending(async () => {
-          await deleteRecordingAction(entryId);
-          onDeleted();
-        });
-      }}
-    >
-      <TrashIcon />
-      {pending ? "Deleting…" : "Delete recording (your words stay)"}
-    </button>
+    <>
+      <button
+        type="button"
+        className="inline-flex min-h-12 items-center gap-2 self-start text-caption text-ink-muted underline"
+        onClick={() => setAsking(true)}
+      >
+        <TrashIcon />
+        Delete recording
+      </button>
+      {asking && (
+        <ChoiceSheet
+          title="Delete your recording?"
+          onClose={() => setAsking(false)}
+          choices={[
+            {
+              label: "Delete recording only",
+              hint: "Your written words stay.",
+              onChoose: () => deleteRecordingAction(entryId),
+              onDone: () => {
+                setAsking(false);
+                onRecordingDeleted();
+              },
+            },
+            {
+              label: "Delete both and start over",
+              hint: "Removes the recording and your words.",
+              onChoose: () => deleteStoryAndRecordingAction(entryId),
+              onDone: () => {
+                setAsking(false);
+                onAllDeleted();
+              },
+            },
+          ]}
+        >
+          <p>Your photo stays either way. This can&apos;t be undone.</p>
+        </ChoiceSheet>
+      )}
+    </>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg aria-hidden width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
   );
 }
 
