@@ -13,6 +13,7 @@ import {
   hidePost,
   keepPost,
   listForReview,
+  reviewCount,
   reportPost,
   explorePhoto,
   getExplorePost,
@@ -267,10 +268,14 @@ describe.skipIf(!url)("Explore (PRD 6.14)", () => {
 
     const item = (await listForReview(db)).find((i) => i.postId === postId);
     expect(item).toMatchObject({ entryId, ownerId: maria, status: "live", reports: [{ reason: "not_theirs" }] });
+    // The You screen's Admin row counts what's listed.
+    const waiting = await reviewCount(db);
+    expect(waiting).toBe((await listForReview(db)).length);
 
     // Keep: the report closes and it stays up, still hidden from David.
     expect(await keepPost(db, postId)).toEqual({ ownerId: maria, entryId });
     expect((await listForReview(db)).some((i) => i.postId === postId)).toBe(false);
+    expect(await reviewCount(db)).toBe(waiting - 1);
     expect(await seesIt(ana, postId)).toBe(true);
     expect(await seesIt(david, postId)).toBe(false);
   });

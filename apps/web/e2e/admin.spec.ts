@@ -71,6 +71,12 @@ test("an account named only by ADMIN_EMAILS signs up and becomes admin", async (
   await expect(admin.getByRole("heading", { name: /^Users/ })).toBeVisible();
   await expect(row(ADMIN_EMAIL).getByText("admin", { exact: true })).toBeVisible();
   await expectLogged("The system", `${ADMIN_EMAIL} became admin through ADMIN_EMAILS`);
+
+  // The You screen has an Admin row for admins, which opens the admin pages.
+  await admin.goto("/account");
+  await admin.getByRole("navigation", { name: "Admin" }).getByRole("link", { name: /^Admin/ }).click();
+  await expect(admin).toHaveURL(/\/admin$/);
+  await expect(admin.getByRole("heading", { name: /^Users/ })).toBeVisible();
 });
 
 test("a second test account signs up", async () => {
@@ -78,6 +84,11 @@ test("a second test account signs up", async () => {
   // An ordinary account doesn't see /admin.
   const response = await user.goto("/admin");
   expect(response?.status()).toBe(404);
+  // …and has no Admin row on the You screen.
+  await user.goto("/account");
+  await expect(user.getByRole("heading", { level: 1, name: "Your account" })).toBeVisible();
+  await expect(user.getByRole("link", { name: "Questions and help" })).toBeVisible();
+  await expect(user.getByRole("navigation", { name: "Admin" })).toHaveCount(0);
 });
 
 test("the admin can't demote, disable or delete themself", async () => {

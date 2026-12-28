@@ -31,6 +31,13 @@ const questionIcon = (
   </svg>
 );
 
+// A shield: the admin pages.
+const shieldIcon = (
+  <svg {...iconProps}>
+    <path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z" />
+  </svg>
+);
+
 // Two prints, one on the other: sunsets friends sent.
 const printsIcon = (
   <svg {...iconProps}>
@@ -75,6 +82,17 @@ export function SentToYouRow({ newCount }: { newCount: number }) {
     <nav aria-label="Sent to you">
       <ul className="overflow-hidden rounded-ss-lg bg-surface-raised">
         <Row href="/account/sent-to-you" icon={printsIcon} title="Sent to you" hint="Sunsets friends sent you" badge={newCount ? `${newCount} new` : undefined} />
+      </ul>
+    </nav>
+  );
+}
+
+/** Admin (admin accounts only): the admin pages, with how many Explore reports wait for a look. */
+export function AdminRow({ toReview }: { toReview: number }) {
+  return (
+    <nav aria-label="Admin">
+      <ul className="overflow-hidden rounded-ss-lg bg-surface-raised">
+        <Row href="/admin" icon={shieldIcon} title="Admin" hint="Users, Explore reports, Rate photos" badge={toReview ? `${toReview} to review` : undefined} />
       </ul>
     </nav>
   );
