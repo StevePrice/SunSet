@@ -19,7 +19,9 @@ import { shareMessage } from "@/lib/share-message";
 // iOS only opens the share menu straight from a tap, not after waiting on the server, so when the
 // link is created inside the tap the menu may be refused; then the button asks for one more tap
 // ("Tap again to share"), when the link is ready.
-// Without a share menu (most computers) the button copies the link instead.
+// Without a share menu (most computers) the button copies the link instead, and says so.
+// Once the menu finishes, "Your sunset is on its way" (beta fix #96, M4); closing the menu without
+// sharing stays put.
 // Direct Instagram, Snapchat, TikTok and Facebook buttons need a native app (roadmap, Phase 9).
 const SHARE_TITLE = "A sunset on Sunset Soul";
 
@@ -77,8 +79,10 @@ export function ShareButton({
 
     try {
       await navigator.share({ title: SHARE_TITLE, text: shareMessage(hasStory), url: link });
+      // On its way asks "Want an email when someone responds?" itself.
       setStatus({ kind: "idle" });
-      emailQuestion.afterShare();
+      router.push(`/journal/${entryId}/on-its-way`);
+      return;
     } catch (error) {
       // NotAllowedError: the tap "expired" while the link was being made. AbortError: closed the menu.
       setStatus(error instanceof DOMException && error.name === "NotAllowedError" ? { kind: "again" } : { kind: "idle" });

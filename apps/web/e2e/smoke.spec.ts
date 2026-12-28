@@ -123,10 +123,15 @@ test("name who's in a sunset, then find it under With people and Sunsets with (P
 
 test("share in one tap, open the link signed out, then stop sharing from From your friends", core, async ({ page, context, browser }) => {
   await context.addCookies(session);
-  // Test browsers have no share menu: stand in for it and keep what the page shared.
+  // Test browsers have no share menu: stand in for it and keep what the page shared. With
+  // `cancelNext`, it's closed without sharing, as the phone's menu reports it.
   await page.addInitScript(() => {
-    const w = window as unknown as { shared?: ShareData };
+    const w = window as unknown as { shared?: ShareData; cancelNext?: boolean };
     navigator.share = async (data?: ShareData) => {
+      if (w.cancelNext) {
+        w.cancelNext = false;
+        throw new DOMException("Share canceled", "AbortError");
+      }
       w.shared = data;
     };
   });
@@ -137,6 +142,11 @@ test("share in one tap, open the link signed out, then stop sharing from From yo
   await expect(page.getByRole("heading", { name: "Before you share" })).toBeVisible();
   await expect(page.getByRole("radio", { name: /Smoke Friend/ })).toBeChecked();
   await page.getByRole("radio", { name: /Someone else/ }).check();
+  // Closing the share menu without sharing stays on Before you share (#96).
+  await page.evaluate(() => ((window as unknown as { cancelNext?: boolean }).cancelNext = true));
+  await page.getByRole("button", { name: "Share", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Share", exact: true })).toBeEnabled();
+  await expect(page.getByRole("heading", { name: "Before you share" })).toBeVisible();
   await page.getByRole("button", { name: "Share", exact: true }).click();
   const shared = await page.waitForFunction(() => (window as unknown as { shared?: ShareData }).shared);
   const sent = (await shared.jsonValue())!;
@@ -154,7 +164,12 @@ test("share in one tap, open the link signed out, then stop sharing from From yo
     await question.getByRole("button", { name: "Yes, please" }).click();
     await expect(question).toHaveCount(0);
   }
-  await page.goto(entryUrl);
+  // …on top of "Your sunset is on its way" (#96, M4), never "sent" or "delivered".
+  await expect(page).toHaveURL(new RegExp(`${entryUrl}/on-its-way$`));
+  await expect(page.getByRole("heading", { level: 1, name: /^Your (sunset|sunrise) is on its way$/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Share with someone else" })).toHaveAttribute("href", `${entryUrl}/share`);
+  await page.getByRole("link", { name: /^Back to your (sunset|sunrise)$/ }).click();
+  await expect(page).toHaveURL(new RegExp(`${entryUrl}$`));
   await expect(page.getByRole("link", { name: /See what friends sent/ })).toContainText("No reactions yet");
 
   // A fresh browser context has no session: this is what a friend sees.
