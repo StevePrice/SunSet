@@ -15,17 +15,19 @@ export async function isAdmin(db: Db, userId: string): Promise<boolean> {
   return row?.role === "admin";
 }
 
+/** Whether this person can open the admin pages: the check requireAdmin makes, also used by the You screen's Admin row. */
+export async function checkAdmin(db: Db, userId: string, adminEmails: string | undefined): Promise<boolean> {
+  // A session that began before ADMIN_EMAILS listed this email still gets the role.
+  await promoteListedAdmin(db, userId, parseAdminEmails(adminEmails));
+  return isAdmin(db, userId);
+}
+
 /** The signed-in admin. Anyone else gets a 404, so the admin pages don't reveal they exist. */
 export async function requireAdmin() {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in");
   const { env } = await getCloudflareContext({ async: true });
-  const admin = await withDrizzle(async (db) => {
-    // A session that began before ADMIN_EMAILS listed this email still gets the role.
-    await promoteListedAdmin(db, user.id, parseAdminEmails(env.ADMIN_EMAILS));
-    return isAdmin(db, user.id);
-  });
-  if (!admin) notFound();
+  if (!(await withDrizzle((db) => checkAdmin(db, user.id, env.ADMIN_EMAILS)))) notFound();
   return user;
 }
 
