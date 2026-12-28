@@ -130,7 +130,7 @@ export default async function SharedSunsetPage(props: PageProps<"/s/[id]">) {
         recipientToken={recipient ? token : null}
         sendBack={{ href: `/s/${id}/send${voiceQuery}`, photoSrc: `/s/${id}/photo`, ownerName: share.ownerName, limited: !canSend }}
       />
-      <JoinFooter joinHref={`/s/${id}/join${voiceQuery}`} claim={recipient && token ? { kind: "share", shareId: id, token } : null} />
+      <JoinFooter joinHref={`/s/${id}/join${voiceQuery}`} claim={recipient && token ? { kind: "share", shareId: id, token } : null} shareId={id} />
     </main>
   );
 }

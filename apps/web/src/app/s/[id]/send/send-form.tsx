@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Button } from "@/components/button";
+import { Button, buttonClass } from "@/components/button";
 import { CheckIcon } from "@/components/reaction-icons";
 import { fieldClass, noticeClass } from "@/components/styles";
 import { preparePhoto, UnsupportedPhotoError, type PreparedPhoto } from "@/lib/photo-processing";
@@ -25,7 +25,7 @@ function LockIcon() {
   );
 }
 
-type Sent = { previewUrl: string; story: string | null };
+type Sent = { id: string; previewUrl: string; story: string | null };
 
 // The send screen (Build Spec 2.2, picture 28) and Sent (2.3, picture 29). The photo comes from the
 // Share Page's card (the picker opened there) or is chosen here. The browser re-encodes it (which
@@ -114,10 +114,10 @@ export function SendForm({
     const response = await fetch(`/s/${shareId}/send/submit`, { method: "POST", body }).catch(() => null);
     setBusy(false);
     if (!response) return setError(TRY_AGAIN);
-    const result = (await response.json().catch(() => ({}))) as { error?: string; needName?: boolean; limit?: boolean };
+    const result = (await response.json().catch(() => ({}))) as { error?: string; needName?: boolean; limit?: boolean; id?: string };
     if (response.ok) {
       const story = draft.text.trim() || null;
-      setSent({ previewUrl: photo.previewUrl, story });
+      setSent({ id: result.id ?? "", previewUrl: photo.previewUrl, story });
       window.scrollTo({ top: 0 });
       return;
     }
@@ -170,6 +170,16 @@ export function SendForm({
           <img src={sent.previewUrl} alt="Your sunset" className="size-16 shrink-0 rounded-ss-sm object-cover" />
           {sent.story && <p className="ss-story line-clamp-2 text-ink-story">{sent.story}</p>}
         </div>
+        {/* Keeping it (Build Spec 1.4): a plain link, so it isn't prefetched. */}
+        {sent.id && (
+          <div className="flex w-full flex-col gap-3 rounded-ss-lg border-[1.5px] border-reaction-selected-border bg-surface-raised p-5">
+            <h2 className="font-serif text-title-3">Want to keep this one?</h2>
+            <p>Save it to your own Journal, with its story. You&apos;ll also see when {ownerName ?? "they"} react{ownerName ? "s" : ""}.</p>
+            <a href={`/s/${shareId}/send/keep?b=${sent.id}`} className={buttonClass("action", "w-full")}>
+              Save it to my Journal
+            </a>
+          </div>
+        )}
         <Link href={backHref} className="inline-flex min-h-12 items-center text-label underline">
           {backLabel}
         </Link>

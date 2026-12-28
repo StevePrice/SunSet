@@ -2,17 +2,35 @@ import { headers } from "next/headers";
 import { Logo } from "@/components/logo";
 import { anonymous, isBot, track } from "@/lib/analytics";
 import { getCurrentUser } from "@/lib/auth";
-import { findClaimable, formatClaimRef, type ClaimRef } from "@/lib/claims";
+import { addableShare, findClaimable, formatClaimRef, type ClaimRef } from "@/lib/claims";
+import { AddToJournalButton } from "./add-to-journal-button";
 import { withDrizzle } from "@/lib/db";
 
 // The Share Page and set page footer. On a personal or set link with sunsets still to claim
 // (Phase 4g, Build Spec 2.1): "Steve, you're in 8 of Louise's sunsets", three small photos and
 // "+5", and Start your own sunset Journal (or "Add them to your Journal" when already signed in).
 // Otherwise the MVP footer (PRD 6.12a). A plain link, not <Link>: prefetching would count as a tap.
-export async function JoinFooter({ joinHref, claim }: { joinHref: string; claim: ClaimRef | null }) {
-  const viewer = claim ? await getCurrentUser().catch(() => null) : null;
+export async function JoinFooter({ joinHref, claim, shareId = null }: { joinHref: string; claim: ClaimRef | null; shareId?: string | null }) {
+  const viewer = claim || shareId ? await getCurrentUser().catch(() => null) : null;
   const found = claim ? await withDrizzle((db) => findClaimable(db, claim, viewer?.id ?? null)) : null;
   const items = found?.items ?? [];
+
+  // Later links (Phase 4g, decision 2): someone signed in can keep this one with one tap. Nothing
+  // is copied without it.
+  const addable = viewer && shareId && items.length === 0 ? await withDrizzle((db) => addableShare(db, shareId, viewer.id)) : null;
+  if (addable && shareId) {
+    return (
+      <footer className="mt-4 flex flex-col items-start gap-3 border-t border-divider pt-5">
+        <h2 className="font-serif text-title-3">Keep it in your Journal</h2>
+        <p>{addable.ownerName ? `With ${addable.ownerName}'s story. It's yours to keep.` : "With its story. It's yours to keep."}</p>
+        <AddToJournalButton shareId={shareId} />
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-2">
+          <span className="text-caption text-ink-muted">Shared from</span>
+          <Logo width={110} />
+        </p>
+      </footer>
+    );
+  }
 
   if (!claim || !found || items.length === 0) {
     return (

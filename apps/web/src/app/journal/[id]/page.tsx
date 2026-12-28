@@ -31,6 +31,9 @@ import { SharedBy } from "@/components/shared-by";
 import { track } from "@/lib/analytics";
 import { listCopiedClips } from "@/lib/claims";
 import { AddedToStory } from "./added-to-story";
+import { reactionsOnKept } from "@/lib/sent-backs";
+import { REACTION_LABELS } from "@/lib/reaction-input";
+import { ReactionIcon } from "@/components/reaction-icons";
 import { CopyStory } from "./copy-story";
 import { DeleteEntryButton } from "./entry-controls";
 import { FillTitle } from "./fill-title";
@@ -53,7 +56,7 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
   const found = await withDrizzle(async (db) => {
     const entry = await getEntry(db, user.id, id);
     if (!entry) return null;
-    const [score, levels, onceNumber, quietLink, settings, share, totals, clips, names, additions, copiedClips, explore, post] = await Promise.all([
+    const [score, levels, onceNumber, quietLink, settings, share, totals, clips, names, additions, copiedClips, explore, post, kept] = await Promise.all([
       getScore(db, user.id, id),
       getLevel(db, user.id, id),
       nextOnceNumber(db, user.id, id),
@@ -68,6 +71,8 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
       // Explore (PRD 6.14): copies of a friend's sunset can't be posted.
       entry.copy ? false : canSeeExplore(db, user.id),
       getOwnPost(db, user.id, id),
+      // A sunset this person sent a friend and then kept (Phase 4g, 1.4): the friend's reactions.
+      reactionsOnKept(db, user.id, id),
       // Opening the sunset sees what friends sent so far, and Explore reactions (PRD 6.9b): its tag and card go.
       markEntryResponsesSeen(db, user.id, id),
       markExploreReactionsSeen(db, user.id, id),
@@ -87,10 +92,11 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
       copiedClips,
       explore,
       post,
+      kept,
     };
   });
   if (!found) notFound();
-  const { entry, score, levels, onceText, quietLink, voice, share, reactionCount, clips, names, additions, copiedClips, explore, post } = found;
+  const { entry, score, levels, onceText, quietLink, voice, share, reactionCount, clips, names, additions, copiedClips, explore, post, kept } = found;
   // A copy (Phase 4g, Build Spec 2.7): the sharer's story and what he added; no level or score.
   const copy = entry.copy;
   if (copy) await track("copy_opened", user.id, { added: copy.added, voice: copiedClips.some((c) => c.role === "owner") });
@@ -193,6 +199,26 @@ export default async function EntryPage(props: PageProps<"/journal/[id]">) {
           </Link>
 
           <AddedToStory entryId={entry.id} additions={additions} headingClass="text-label font-bold" />
+
+          {kept && (
+            <section aria-labelledby="kept-heading" className="flex flex-col gap-2 rounded-ss-lg bg-surface-raised p-4">
+              <h2 id="kept-heading" className="text-label font-bold">
+                You sent this to {kept.ownerName}
+              </h2>
+              {kept.reactions.length ? (
+                <ul className="flex flex-wrap gap-x-4 gap-y-1">
+                  {kept.reactions.map((kind) => (
+                    <li key={kind} className="flex items-center gap-1">
+                      <ReactionIcon kind={kind} />
+                      {REACTION_LABELS[kind]}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-caption text-ink-muted">When {kept.ownerName} reacts, you&apos;ll see it here.</p>
+              )}
+            </section>
+          )}
 
           {/* Before you share (4f-3) only when there's something to ask: names, or a spoken story. */}
           {names.length > 0 || clips.length > 0 ? (
