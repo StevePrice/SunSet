@@ -24,6 +24,7 @@ export function SentBackPanel({ sentBack, back, heading = "h2" }: { sentBack: Se
         <p className="text-caption text-ink-muted">
           Sent <time dateTime={sentBack.sentAt.toISOString()} title={formatTakenAt(sentBack.sentAt)}>{sent}</time> · Private to you
         </p>
+        {sentBack.saved && <p className="text-caption text-ink-muted">{name} saved it to their own Journal</p>}
       </div>
       <PhotoCard src={`/api/sent-backs/${id}/display`} alt={sentBack.storyText ?? `A sunset from ${name}`} width={sentBack.photoWidth} height={sentBack.photoHeight} />
       {sentBack.spoken && (
@@ -38,7 +39,7 @@ export function SentBackPanel({ sentBack, back, heading = "h2" }: { sentBack: Se
       <div className="flex flex-col gap-2">
         <h3 className="text-label font-bold">Let {name} know you loved it</h3>
         <SentBackReactions id={id} initial={sentBack.reactions} />
-        <p className="text-caption text-ink-muted">{name} sees your reactions in their Journal.</p>
+        <p className="text-caption text-ink-muted">{name} sees your reactions after saving it to their own Journal.</p>
       </div>
       <SentBackDelete id={id} name={name} back={back} />
     </section>

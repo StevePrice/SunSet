@@ -410,3 +410,46 @@ export async function getCopiedClip(db: Db, userId: string, clipId: string): Pro
     .where(and(eq(copiedClips.id, clipId), eq(copiedClips.userId, userId)));
   return row ?? null;
 }
+
+// ---- Later links (decision 2) -------------------------------------------------------------------
+
+/**
+ * Add to my Journal on a normal link, for someone signed in: the sunset the link shows, if they can
+ * have a copy (not their own, not already in their Journal, and not itself a copy). The owner and
+ * entry, or null.
+ */
+export async function addableShare(db: Db, shareId: string, userId: string): Promise<{ ownerId: string; ownerName: string; entryId: string; includeVoice: boolean } | null> {
+  const [row] = await db
+    .select({ ownerId: shares.userId, entryId: shares.entryId, includeVoice: shares.includeVoice, copiedAt: entries.copiedAt, ownerName: users.name })
+    .from(shares)
+    .innerJoin(entries, eq(entries.id, shares.entryId))
+    .innerJoin(users, eq(users.id, shares.userId))
+    .where(eq(shares.id, shareId));
+  if (!row || row.ownerId === userId || row.copiedAt) return null;
+  const [have] = await db
+    .select({ id: entries.id })
+    .from(entries)
+    .where(and(eq(entries.userId, userId), eq(entries.copiedFromEntryId, row.entryId)));
+  if (have) return null;
+  return { ownerId: row.ownerId, ownerName: row.ownerName.trim(), entryId: row.entryId, includeVoice: row.includeVoice };
+}
+
+/**
+ * Copies the link's sunset into the person's Journal, the same way a claim does: with the owner's
+ * voice only if the link includes it, and what this person added to the story on it (by their
+ * visitor on this device). Returns the copy's id, or null.
+ */
+export async function addSharedSunset(db: Db, bucket: ClaimBucket, userId: string, shareId: string, visitorId: string | null): Promise<string | null> {
+  const share = await addableShare(db, shareId, userId);
+  if (!share) return null;
+  const [source] = await db.select({ timeZone: entries.timeZone }).from(entries).where(eq(entries.id, share.entryId));
+  const [link] = await db.select({ timeZone: shares.timeZone }).from(shares).where(eq(shares.id, shareId));
+  const claim: Claimable = { ownerId: share.ownerId, ownerName: share.ownerName, personName: "", items: [] };
+  const item = {
+    entryId: share.entryId,
+    timeZone: source?.timeZone ?? link?.timeZone ?? null,
+    includeVoice: share.includeVoice,
+    visitors: visitorId ? [{ shareId, visitorId }] : [],
+  } as ClaimItem;
+  return copyEntry(db, bucket, userId, claim, item, new Date());
+}

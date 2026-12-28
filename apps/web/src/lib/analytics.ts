@@ -70,6 +70,8 @@ export type AnalyticsEvent =
   | "send_back_rejected"
   | "send_back_limit_hit"
   | "owner_reacted_to_send_back"
+  | "send_back_saved"
+  | "later_link_added"
   | "sent_to_you_opened"
   // Knowing when someone responds (MVP PRD 6.9b).
   | "response_card_opened"

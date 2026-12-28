@@ -7,12 +7,15 @@
 // (including any location) never reaches storage; only the time it was taken and the friend's time
 // zone are kept.
 import { and, count, desc, eq, gte, inArray, isNotNull, isNull, lte } from "drizzle-orm";
-import { entries, reactionVisitors, sentBackReactions, sentBacks, users } from "@/db/schema";
+import { entries, reactionVisitors, sentBackReactions, sentBacks, storyClips, users } from "@/db/schema";
 import { liveShare } from "@/lib/additions";
 import type { Db } from "@/lib/db";
 import { sentBackEmail, type EmailMessage } from "@/lib/email";
 import { friendEmailsOffUrl, sentBackPhotoUrl } from "@/lib/signed-links";
+import { createEntry, photoKey } from "@/lib/entries";
 import { REACTION_KINDS, type ReactionKind } from "@/lib/reaction-input";
+import { autoSkyMoment } from "@/lib/sky-moment";
+import { clipKey } from "@/lib/story/clips";
 import { newShareId } from "@/lib/shares";
 import { aiCallsToday, DAILY_AI_LIMIT, recordAiCall } from "@/lib/story/sessions";
 
@@ -223,6 +226,8 @@ export type SentBack = {
   /** Not opened yet. */
   isNew: boolean;
   reactions: ReactionKind[];
+  /** The friend saved it to their own Journal (Keeping it, step 7). */
+  saved: boolean;
 };
 
 const sentBackColumns = {
@@ -236,6 +241,7 @@ const sentBackColumns = {
   photoWidth: sentBacks.photoWidth,
   photoHeight: sentBacks.photoHeight,
   seenAt: sentBacks.seenAt,
+  savedEntryId: sentBacks.savedEntryId,
   entryId: entries.id,
   entryTitle: entries.title,
   entryTakenAt: entries.takenAt,
@@ -262,6 +268,7 @@ async function withReactions(db: Db, rows: SentBackRow[]): Promise<SentBack[]> {
     entry: r.entryId ? { id: r.entryId, title: r.entryTitle, takenAt: r.entryTakenAt!, timeZone: r.entryTimeZone } : null,
     isNew: r.seenAt === null,
     reactions: REACTION_KINDS.filter((k) => reactions.some((x) => x.sentBackId === r.id && x.kind === k)),
+    saved: r.savedEntryId !== null,
   }));
 }
 
@@ -545,4 +552,104 @@ export async function sendSentBackEmails(
     }
   }
   return result;
+}
+
+// ---- Keeping it (Build Spec 1.4, step 7) --------------------------------------------------------
+
+/**
+ * Save it to my Journal, on the Sent screen: only the friend who sent it (their visitor cookie) can
+ * keep it, and only once. Returns whether they may.
+ */
+export async function canKeepSentBack(db: Db, id: string, visitorId: string | null): Promise<boolean> {
+  if (!visitorId) return false;
+  const [row] = await db
+    .select({ id: sentBacks.id })
+    .from(sentBacks)
+    .where(and(eq(sentBacks.id, id), eq(sentBacks.visitorId, visitorId), isNotNull(sentBacks.sentAt), isNull(sentBacks.savedEntryId), isNotNull(sentBacks.photoR2Key)));
+  return Boolean(row);
+}
+
+export type KeepBucket = Pick<R2Bucket, "get" | "put" | "delete">;
+
+/**
+ * After sign-in: the friend's first entry, made from the sunset they sent (photo, story,
+ * recording), labelled Sunrise or Sunset from when it was taken (or Sunset with no time). The
+ * caller then scores it like any new sunset; it gets its title when it's first opened. Returns the
+ * new entry's id, or null if it's gone or already kept. Louise's copy is untouched.
+ */
+export async function keepSentBack(db: Db, bucket: KeepBucket, userId: string, id: string): Promise<string | null> {
+  const [row] = await db
+    .select()
+    .from(sentBacks)
+    .where(and(eq(sentBacks.id, id), isNotNull(sentBacks.sentAt), isNull(sentBacks.savedEntryId)));
+  if (!row?.photoR2Key || row.ownerUserId === userId) return null;
+  const entryId = crypto.randomUUID();
+  const written: string[] = [];
+  const copy = async (from: string, to: string) => {
+    const object = await bucket.get(from);
+    if (!object) return false;
+    await bucket.put(to, await object.arrayBuffer(), { httpMetadata: object.httpMetadata });
+    written.push(to);
+    return true;
+  };
+  try {
+    if (!(await copy(row.photoR2Key, photoKey(userId, entryId, "display")))) return null;
+    await copy(row.photoR2Key.replace(/display\.jpg$/, "thumb.jpg"), photoKey(userId, entryId, "thumb"));
+    const sky = autoSkyMoment(row.takenAt, null, row.timeZone);
+    await createEntry(db, userId, entryId, {
+      story: row.storyText,
+      takenAt: row.takenAt,
+      location: null,
+      timeZone: row.timeZone,
+      photoWidth: row.photoWidth ?? 1,
+      photoHeight: row.photoHeight ?? 1,
+      skyMoment: sky.moment,
+      skyMomentSource: sky.source,
+    });
+    if (row.clipR2Key && row.clipContentType && row.clipDurationMs != null && row.clipSizeBytes != null) {
+      const clipId = crypto.randomUUID();
+      const key = clipKey(userId, entryId, clipId, row.clipR2Key.slice(row.clipR2Key.lastIndexOf(".") + 1));
+      if (await copy(row.clipR2Key, key)) {
+        await db.insert(storyClips).values({
+          id: clipId,
+          entryId,
+          userId,
+          r2Key: key,
+          contentType: row.clipContentType,
+          durationMs: row.clipDurationMs,
+          sizeBytes: row.clipSizeBytes,
+          transcript: row.transcript,
+        });
+      }
+    }
+    const kept = await db
+      .update(sentBacks)
+      .set({ savedEntryId: entryId })
+      .where(and(eq(sentBacks.id, id), isNull(sentBacks.savedEntryId)))
+      .returning({ id: sentBacks.id });
+    if (!kept.length) throw new Error("Already kept");
+    return entryId;
+  } catch (error) {
+    // Kept meanwhile (another tab), or it failed partway: leave nothing behind.
+    await db.delete(entries).where(and(eq(entries.id, entryId), eq(entries.userId, userId)));
+    await Promise.all(written.map((key) => bucket.delete(key)));
+    if (error instanceof Error && error.message === "Already kept") return null;
+    throw error;
+  }
+}
+
+/**
+ * On the friend's kept entry: the owner's reactions to it ("Louise loved it"), and who they are.
+ * Null when the entry wasn't kept from a sunset sent back.
+ */
+export async function reactionsOnKept(db: Db, userId: string, entryId: string): Promise<{ ownerName: string; reactions: ReactionKind[] } | null> {
+  const [row] = await db
+    .select({ id: sentBacks.id, ownerName: users.name })
+    .from(sentBacks)
+    .innerJoin(entries, eq(entries.id, sentBacks.savedEntryId))
+    .innerJoin(users, eq(users.id, sentBacks.ownerUserId))
+    .where(and(eq(sentBacks.savedEntryId, entryId), eq(entries.userId, userId), isNull(sentBacks.deletedAt)));
+  if (!row) return null;
+  const kinds = await db.select({ kind: sentBackReactions.kind }).from(sentBackReactions).where(eq(sentBackReactions.sentBackId, row.id));
+  return { ownerName: row.ownerName.trim() || "Your friend", reactions: REACTION_KINDS.filter((k) => kinds.some((x) => x.kind === k)) };
 }

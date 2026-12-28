@@ -169,7 +169,8 @@ export default async function PrivacyPage() {
           Anyone with your link can send you a sunset of their own, with its story, without an account. Only you see
           it. Before we keep the photo, we check that it&apos;s a sunset or sunrise and safe to send, and we remove its
           details, including where it was taken; we keep only the time it was taken and the sender&apos;s time zone.
-          It stays with you if you later delete your sunset or stop sharing.
+          It stays with you if you later delete your sunset or stop sharing. If the person who sent it saves it to their own
+          Journal, they keep their own copy, and they see the reactions you gave it.
         </p>
       </Section>
 
