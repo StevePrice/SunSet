@@ -25,7 +25,9 @@ export type AdminAction =
   | "claim_not_them"
   // Explore (PRD 6.14): a reported or held-back post kept (or put live) or hidden.
   | "explore_keep"
-  | "explore_hide";
+  | "explore_hide"
+  // "Check held photos again" (#95): photos the first child check held back.
+  | "explore_recheck";
 
 /** Adds a row to the activity log. `adminId` is null when the system acted (ADMIN_EMAILS). */
 export async function logAdminAction(

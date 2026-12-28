@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { withDrizzle } from "@/lib/db";
-import { listForReview, type HoldReason, type ReportReason } from "@/lib/explore";
+import { listForReview, oldChildHolds, type HoldReason, type ReportReason } from "@/lib/explore";
 import { LocalDate } from "@/components/local-date";
+import { RecheckButton } from "./recheck-button";
 import { ReviewButtons } from "./review-buttons";
 
 const REPORT_WORDS: Record<ReportReason, string> = {
@@ -25,12 +26,13 @@ const HOLD_WORDS: Record<HoldReason, string> = {
 // Louise and Steve to check within a day. Keep or Hide; both are logged.
 export default async function AdminExplorePage() {
   await requireAdmin();
-  const items = await withDrizzle((db) => listForReview(db));
+  const [items, oldHolds] = await withDrizzle((db) => Promise.all([listForReview(db), oldChildHolds(db)]));
   return (
     <main className="flex flex-col gap-5">
       <h1 className="text-title-2 font-semibold">
         Explore reports <span className="text-ink-muted">· {items.length} waiting</span>
       </h1>
+      {oldHolds.length > 0 && <RecheckButton waiting={oldHolds.length} />}
       {items.length === 0 ? (
         <p className="text-ink-muted">Nothing waiting. Reports and requests to look again show here.</p>
       ) : (

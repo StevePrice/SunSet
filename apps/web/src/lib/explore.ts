@@ -29,8 +29,13 @@ export function parseShow(value: string | string[] | undefined): number {
 export const HOLD_REASONS = ["child", "not_sunset", "unsafe", "unchecked"] as const;
 export type HoldReason = (typeof HOLD_REASONS)[number];
 
-/** What the AI child check says: "possible" means it may show a child, and it's held back. */
-export type ChildCheckResult = "none" | "possible";
+/**
+ * What the AI child check says: "child" means it may show a child, and it's held back. Stored on
+ * the sunset, with "cleared" once Louise or Steve put it on Explore. "possible" is the first
+ * check's answer (before #95), which held photos with nobody in them: it is checked again.
+ */
+export type ChildCheckResult = "none" | "child";
+const OLD_CHILD_CHECK = "possible";
 
 export type PostResult =
   | { status: "posted"; postId: string; people: boolean }
@@ -172,7 +177,7 @@ export async function postToExplore(
   if (scored !== "passed") return hold(scored);
 
   let child = entry.childCheck;
-  if (!child) {
+  if (!child || child === OLD_CHILD_CHECK) {
     try {
       child = await checkChildren();
     } catch {
@@ -180,7 +185,7 @@ export async function postToExplore(
     }
     await db.update(entries).set({ childCheck: child, childCheckedAt: now }).where(eq(entries.id, entryId));
   }
-  if (child === "possible") return hold("child");
+  if (child === "child") return hold("child");
 
   const people = entry.hasPeople === true || (await namesForEntry(db, userId, entryId)).length > 0;
   if (people && !options.noChildren) return { status: "confirm_people" };
@@ -490,6 +495,48 @@ export async function hidePost(db: Db, postId: string, now = new Date()): Promis
   if (!post) return null;
   await db.update(exploreReports).set({ resolvedAt: now, resolution: "hidden" }).where(and(eq(exploreReports.postId, postId), isNull(exploreReports.resolvedAt)));
   return post;
+}
+
+/** A photo held back for a child by the first child check (before #95). */
+export type OldChildHold = { postId: string; entryId: string; userId: string };
+
+/** Photos the first child check held back, for the admin's "Check held photos again". */
+export function oldChildHolds(db: Db, limit = 1000): Promise<OldChildHold[]> {
+  return db
+    .select({ postId: explorePosts.id, entryId: explorePosts.entryId, userId: explorePosts.userId })
+    .from(explorePosts)
+    .innerJoin(entries, eq(entries.id, explorePosts.entryId))
+    .where(and(eq(explorePosts.status, "held"), eq(explorePosts.holdReason, "child"), eq(entries.childCheck, OLD_CHILD_CHECK)))
+    .orderBy(explorePosts.createdAt)
+    .limit(limit);
+}
+
+/**
+ * Checks a photo the first child check held back again, with today's rules (#95). It may still
+ * show a child: it stays held. Otherwise it goes on Explore, as its owner asked, unless people
+ * are in it or named: then the hold is lifted, so the owner can post it again and confirm there
+ * are no children (K11). Throws when the check couldn't run, leaving everything as it was.
+ */
+export async function recheckChildHold(
+  db: Db,
+  hold: OldChildHold,
+  checkChildren: () => Promise<ChildCheckResult>,
+  now = new Date(),
+): Promise<"held" | "posted" | "lifted"> {
+  const child = await checkChildren();
+  await db.update(entries).set({ childCheck: child, childCheckedAt: now }).where(eq(entries.id, hold.entryId));
+  if (child === "child") return "held";
+  const [entry] = await db.select({ hasPeople: entries.hasPeople }).from(entries).where(eq(entries.id, hold.entryId));
+  const people = entry?.hasPeople === true || (await namesForEntry(db, hold.userId, hold.entryId)).length > 0;
+  if (people) {
+    await db.delete(explorePosts).where(and(eq(explorePosts.id, hold.postId), eq(explorePosts.status, "held")));
+    return "lifted";
+  }
+  await db
+    .update(explorePosts)
+    .set({ status: "live", holdReason: null, lookAgainAt: null, postedAt: now, updatedAt: now })
+    .where(and(eq(explorePosts.id, hold.postId), eq(explorePosts.status, "held")));
+  return "posted";
 }
 
 // ---- Knowing when someone responds (6.9b) ----------------------------------------------------
