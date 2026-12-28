@@ -59,8 +59,8 @@ function removeVars() {
 // test failed on every CI run (December 2026). Preview adds only populating the incremental cache,
 // which this app doesn't have (open-next.config.ts). Like preview, .env files are left to Next.
 const args = ["wrangler", "dev", "-c", "wrangler.e2e.jsonc", "--port", "8787"];
-// Its own process group, so stopping it stops wrangler and workerd too, not only npx.
-const child = spawn("npx", args, { stdio: ["ignore", "pipe", "pipe"], detached: true, env: { ...process.env, CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: "false" } });
+// Not detached: Playwright stops the server by killing this process group, wrangler and workerd included.
+const child = spawn("npx", args, { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: "false" } });
 for (const stream of [child.stdout, child.stderr]) {
   stream.on("data", (chunk) => {
     appendFileSync(logPath, chunk);
@@ -69,11 +69,7 @@ for (const stream of [child.stdout, child.stderr]) {
 }
 function stop() {
   mailbox.close();
-  try {
-    process.kill(-child.pid, "SIGTERM");
-  } catch {
-    child.kill("SIGTERM");
-  }
+  child.kill("SIGTERM");
   removeVars();
 }
 process.on("SIGTERM", stop);

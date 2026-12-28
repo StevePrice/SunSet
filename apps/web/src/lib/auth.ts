@@ -9,6 +9,7 @@ import { headers } from "next/headers";
 import { connection } from "next/server";
 import { Client } from "pg";
 import * as schema from "@/db/schema";
+import { connectClient } from "@/lib/db";
 import { linkVisitor, REF_COOKIE, track } from "@/lib/analytics";
 import { existingAccountEmail, MAGIC_LINK_MINUTES, magicLinkEmail, resetPasswordEmail, sendEmail, verifyEmailEmail } from "@/lib/email";
 import {
@@ -169,8 +170,7 @@ export type Auth = ReturnType<typeof createAuth>;
 // request and any background tasks are done.
 export async function withAuth<T>(fn: (auth: Auth) => Promise<T>): Promise<T> {
   const { env, ctx } = await getCloudflareContext({ async: true });
-  const client = new Client({ connectionString: env.HYPERDRIVE.connectionString });
-  await client.connect();
+  const { client, end } = await connectClient(env.HYPERDRIVE.connectionString);
   const backgroundTasks: Promise<unknown>[] = [];
   try {
     return await fn(createAuth(env, client, (task) => backgroundTasks.push(task)));
@@ -180,7 +180,7 @@ export async function withAuth<T>(fn: (auth: Auth) => Promise<T>): Promise<T> {
         for (const result of results) {
           if (result.status === "rejected") console.error("Auth background task failed:", result.reason);
         }
-        return client.end();
+        return end();
       }),
     );
   }
