@@ -14,10 +14,11 @@ export const publicContainer = "mx-auto w-full max-w-[75rem] px-4 min-[900px]:px
 const FEEDBACK = `mailto:${CONTACT_EMAIL}?subject=Sunset%20Soul%20feedback`;
 
 /** The logo links to the homepage from other public pages; the homepage's own logo is just the logo. */
-export function PublicHeader({ signedIn, logoHref }: { signedIn: boolean; logoHref?: string }) {
+/** `sticky` keeps it in view while the page scrolls (the FAQ, #98). */
+export function PublicHeader({ signedIn, logoHref, sticky = false }: { signedIn: boolean; logoHref?: string; sticky?: boolean }) {
   const logo = <Logo layout="horizontal" width={157} theme="dark" className="h-[2.125rem] w-auto min-[900px]:h-[2.625rem]" />;
   return (
-    <header className="border-b border-divider">
+    <header className={`border-b border-divider ${sticky ? "sticky top-0 z-20 bg-surface" : ""}`}>
       <div className={`${publicContainer} flex min-h-18 items-center justify-between min-[900px]:min-h-24`}>
         {logoHref ? (
           <Link href={logoHref} aria-label="Sunset Soul, the home page" className="inline-flex min-h-12 items-center">

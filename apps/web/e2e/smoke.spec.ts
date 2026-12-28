@@ -603,6 +603,17 @@ test("the FAQ starts with About Sunset Soul, answers every question on the page,
   // Answers are in the page from the start, open, with an anchor for each question.
   await expect(page.locator("#do-i-need-to-download-an-app")).toContainText("Sunset Soul works in the web browser");
   // Jump to, and "Who created Sunset Soul?" back up to the story.
+  const back = page.getByRole("link", { name: "Back to questions" });
+  await expect(back).toHaveCount(0);
+  await page.getByRole("navigation", { name: "Jump to" }).getByRole("link", { name: "Privacy and safety" }).click();
+  await expect(page).toHaveURL(/#privacy$/);
+  // Down in the answers, the top bar stays in view and Back to questions goes up to Jump to (#98).
+  await expect(page.getByRole("link", { name: "Sunset Soul, the home page" })).toBeInViewport();
+  await expect(page.getByRole("heading", { level: 2, name: "Privacy and safety" })).toBeInViewport();
+  await back.click();
+  await expect(page).toHaveURL(/#questions$/);
+  await expect(page.getByRole("navigation", { name: "Jump to" })).toBeInViewport();
+  await expect(back).toHaveCount(0);
   await page.getByRole("navigation", { name: "Jump to" }).getByRole("link", { name: "Privacy and safety" }).click();
   await expect(page).toHaveURL(/#privacy$/);
   await page.locator("#who-created-sunset-soul").getByRole("link", { name: "About Sunset Soul" }).click();
