@@ -678,7 +678,7 @@ test("download your sunsets as a ZIP (Phase 7a)", async ({ context }) => {
 // Explore (PRD 6.14). Nothing scores photos here and no AI runs, so the test stands in for them:
 // after the first try ("still checking"), it marks the photo as scored and safe, and the child
 // check as done, straight in the database. Not on staging, where Explore is admins-only for now.
-test("post a sunset to Explore, see it there, then remove it (PRD 6.14)", async ({ page, context }) => {
+test("post a sunset to Explore, see it there, react from the list, then remove it (PRD 6.14, #99)", async ({ page, context, browser }) => {
   const database = process.env.WRANGLER_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE;
   test.skip(deployed || !database, "Needs the local database to stand in for the scorer.");
   await context.addCookies(session);
@@ -727,6 +727,45 @@ test("post a sunset to Explore, see it there, then remove it (PRD 6.14)", async 
   const card = page.locator("li", { hasText: "The sky went gold, then pink, over the water." }).first();
   await expect(card).toBeVisible();
   await expect(card).not.toContainText("Smoke Friend");
+  // On your own sunset, the counts only (#99, M7).
+  await expect(card.getByRole("group", { name: "Reactions" })).toHaveCount(0);
+  await expect(card.getByLabel("No reactions yet")).toBeVisible();
+
+  // Someone else reacts right from the list: one tap counts, the word shows on the ones they
+  // tapped, another tap takes it back, and it's kept.
+  const other = await browser.newContext();
+  const otherPage = await other.newPage();
+  await signUp(otherPage, "Smoke Explorer", `smoke-explorer-${Date.now()}@example.com`, `Smoke-${crypto.randomUUID()}`);
+  await otherPage.goto("/explore");
+  const theirCard = otherPage.locator("li", { hasText: "The sky went gold, then pink, over the water." }).first();
+  const row = theirCard.getByRole("group", { name: "Reactions" });
+  await expect(row.getByRole("button")).toHaveCount(3);
+  await expect(row).not.toContainText("Sending hugs");
+  const love = row.getByRole("button", { name: /^Love this!/ });
+  const great = row.getByRole("button", { name: /^Great shot!/ });
+  await expect(love).toHaveAttribute("aria-pressed", "false");
+  await expect(row).not.toContainText("Love this!");
+  await love.click();
+  await expect(love).toHaveAttribute("aria-pressed", "true");
+  await expect(love).toHaveAccessibleName("Love this!, 1");
+  await expect(row).toContainText("Love this!");
+  await great.click();
+  await expect(great).toHaveAccessibleName("Great shot!, 1");
+  await love.click();
+  await expect(love).toHaveAttribute("aria-pressed", "false");
+  await expect(love).toHaveAccessibleName("Love this!");
+  await otherPage.reload();
+  await expect(great).toHaveAttribute("aria-pressed", "true");
+  await expect(love).toHaveAttribute("aria-pressed", "false");
+  // The opened sunset agrees, with the words on all three (M8).
+  await theirCard.getByRole("link").click();
+  await expect(otherPage.getByRole("heading", { name: /^Tap to let .+ know you saw it$/ })).toBeVisible();
+  await expect(otherPage.getByRole("button", { name: /Great shot!/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(otherPage.getByRole("button", { name: /Wow!/ })).toBeVisible();
+  await other.close();
+
+  await page.reload();
+  await expect(card.getByLabel("Great shot! 1")).toBeVisible();
   await card.getByRole("link").click();
   await expect(page.getByRole("heading", { name: "Your sunset on Explore" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "What did your sunset look like this week?" })).toBeVisible();
@@ -735,6 +774,7 @@ test("post a sunset to Explore, see it there, then remove it (PRD 6.14)", async 
 
   // Remove from Explore: it stays in the Journal, and the Post button comes back.
   await page.goto(entryUrl);
+  await expect(page.getByRole("region", { name: "On Explore" })).toContainText("1 reaction: 👍 1");
   await page.getByRole("button", { name: "Remove from Explore" }).click();
   await expect(page.getByRole("link", { name: "Post to Explore" })).toBeVisible();
   expect((await page.request.get(photo.url())).status()).toBe(404);
