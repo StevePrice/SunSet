@@ -4,11 +4,14 @@ import type { ReactionKind } from "@/lib/reaction-input";
 // icons and the "no emoji" rule for reactions). The phone's own emoji, so they look a little
 // different on iPhone and Android; the words beside them carry the meaning. The reaction kinds
 // stored don't change, so past reactions carry over.
+// Beta fix #99: 👍 Great shot! is new, Wow! is 👏 (was 😮), and 🌅 stays only beside the Wish I
+// was there reactions friends already sent.
 export const REACTION_EMOJI: Record<ReactionKind, string> = {
-  wow: "😮",
-  wish: "🌅",
+  great: "👍",
   love: "❤️",
+  wow: "👏",
   hugs: "🤗",
+  wish: "🌅",
 };
 
 /**

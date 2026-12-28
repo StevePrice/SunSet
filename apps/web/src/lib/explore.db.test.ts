@@ -1,4 +1,5 @@
 // Runs against a real PostGIS database when TEST_DATABASE_URL is set (CI sets it).
+import { readFileSync } from "node:fs";
 import { SCORER_VERSION } from "@sunset/scoring";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -245,17 +246,42 @@ describe.skipIf(!url)("Explore (PRD 6.14)", () => {
     expect(await setExploreReaction(db, louise, postId, "love", true)).toBeNull();
 
     const seenByMaria = await getExplorePost(db, maria, postId);
-    expect(seenByMaria).toMatchObject({ own: false, mine: ["love", "wow"], reactionCount: 3, counts: { wow: 1, wish: 0, love: 2, hugs: 0 } });
+    expect(seenByMaria).toMatchObject({ own: false, mine: ["love", "wow"], reactionCount: 3, counts: { great: 0, love: 2, wow: 1, hugs: 0, wish: 0 } });
     const own = await getExplorePost(db, louise, postId);
     expect(own).toMatchObject({ own: true, counts: { love: 2, wow: 1 } });
     expect(JSON.stringify(own)).not.toContain(maria);
-    expect((await getOwnPost(db, louise, entryId))?.counts).toEqual({ wow: 1, wish: 0, love: 2, hugs: 0 });
+    expect((await getOwnPost(db, louise, entryId))?.counts).toEqual({ great: 0, love: 2, wow: 1, hugs: 0, wish: 0 });
 
     expect(await explorePhoto(db, maria, postId)).toEqual({ ownerId: louise, entryId });
     expect(await removeFromExplore(db, louise, entryId)).toBe(true);
     expect(await explorePhoto(db, maria, postId)).toBeNull();
     expect(await getExplorePost(db, maria, postId)).toBeNull();
-    expect(await setExploreReaction(db, maria, postId, "hugs", true)).toBeNull();
+    expect(await setExploreReaction(db, maria, postId, "great", true)).toBeNull();
+  });
+
+  it("takes only Great shot!, Love this! and Wow! on Explore (#99)", async () => {
+    const louise = await person("Louise");
+    const maria = await person("Maria");
+    const entryId = await sunset(louise);
+    const result = await post(louise, entryId);
+    if (result.status !== "posted") throw new Error(result.status);
+    expect(await setExploreReaction(db, maria, result.postId, "great", true)).toMatchObject({ mine: ["great"], counts: { great: 1 } });
+    // A browser can still send the old ones; they aren't saved.
+    expect(await setExploreReaction(db, maria, result.postId, "hugs" as never, true)).toBeNull();
+    expect(await setExploreReaction(db, maria, result.postId, "wish" as never, true)).toBeNull();
+    expect((await getOwnPost(db, louise, entryId))?.counts).toEqual({ great: 1, love: 0, wow: 0, hugs: 0, wish: 0 });
+  });
+
+  it("migration 0027 takes Sending hugs and Wish I was there off Explore, and keeps the rest", async () => {
+    const louise = await person("Louise");
+    const maria = await person("Maria");
+    const entryId = await sunset(louise);
+    const result = await post(louise, entryId);
+    if (result.status !== "posted") throw new Error(result.status);
+    // As saved before #99, when Explore had the Share Page's four.
+    for (const kind of ["great", "love", "wow", "hugs", "wish"]) await db.insert(schema.exploreReactions).values({ postId: result.postId, userId: maria, kind });
+    await pool.query(readFileSync(new URL("../../../../db/migrations/0027_explore_three_reactions.sql", import.meta.url), "utf8"));
+    expect((await getOwnPost(db, louise, entryId))?.counts).toEqual({ great: 1, love: 1, wow: 1, hugs: 0, wish: 0 });
   });
 
   it("hides posts by a disabled account", async () => {
@@ -276,7 +302,7 @@ describe.skipIf(!url)("Explore (PRD 6.14)", () => {
     if (result.status !== "posted") throw new Error(result.status);
     await setExploreReaction(db, maria, result.postId, "love", true);
     await setExploreReaction(db, maria, result.postId, "wow", true);
-    await setExploreReaction(db, david, result.postId, "hugs", true);
+    await setExploreReaction(db, david, result.postId, "great", true);
 
     const [notice] = await listResponseNotices(db, louise);
     expect(notice).toMatchObject({ target: { kind: "explore", entryId, postId: result.postId }, cardOpen: true });

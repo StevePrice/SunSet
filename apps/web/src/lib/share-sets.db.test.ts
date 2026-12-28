@@ -132,7 +132,7 @@ describe.skipIf(!url)("Shared sets data access (4f-5)", () => {
     await setSetNote(db, set.id, steve.visitorId, "What a summer");
     expect(await getPublicSetReactions(db, set.id, steve.visitorId)).toMatchObject({ mine: ["wish"], note: "What a summer" });
     // Someone else sees counts only.
-    expect(await getPublicSetReactions(db, set.id, null)).toEqual({ counts: { wow: 0, wish: 1, love: 0, hugs: 0 }, mine: [], note: null, name: null });
+    expect(await getPublicSetReactions(db, set.id, null)).toEqual({ counts: { great: 0, love: 0, wow: 0, hugs: 0, wish: 1 }, mine: [], note: null, name: null });
 
     await stopSet(db, alice, set.id);
     expect(await toggleSetReaction(db, set.id, steve.visitorId, "wow")).toEqual({ status: "not_found" });

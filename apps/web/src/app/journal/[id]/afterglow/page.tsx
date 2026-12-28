@@ -7,7 +7,7 @@ import { withDrizzle } from "@/lib/db";
 import { getEntry } from "@/lib/entries";
 import { inviteLink } from "@/lib/invite-message";
 import { inviteCardOpen, markInviteCardShown } from "@/lib/invites";
-import { REACTION_KINDS, REACTION_LABELS, reactionLabel } from "@/lib/reaction-input";
+import { FRIEND_REACTIONS, REACTION_LABELS, reactionLabel, shownKinds } from "@/lib/reaction-input";
 import { getAfterglow } from "@/lib/reactions";
 import { namesForEntry } from "@/lib/people";
 import { entryHasStory } from "@/lib/share-message";
@@ -119,7 +119,8 @@ export default async function AfterglowPage(props: PageProps<"/journal/[id]/afte
       )}
 
       <dl className="grid grid-cols-2 gap-2">
-        {REACTION_KINDS.map((kind) => (
+        {/* The four friends can tap (#99), and Wish I was there too if any were sent before it retired. */}
+        {shownKinds(FRIEND_REACTIONS, afterglow.counts).map((kind) => (
           <div key={kind} className="flex flex-col-reverse items-center gap-1 rounded-ss-lg bg-surface-raised p-3 text-center">
             <dt className="flex flex-col items-center gap-1 text-label">
               <ReactionIcon kind={kind} />

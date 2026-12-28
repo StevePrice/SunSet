@@ -145,7 +145,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: "Can friends reply to a sunset I share?",
         answer: [
-          "Yes. Friends can tap one or more of four reactions (**Wow**, **Wish I was there**, **Love this!** and **Sending hugs**) and add to the story by typing or by speaking for up to a minute. Only you see their names and what they add.",
+          "Yes. Friends can tap one or more of four reactions (**Great shot!**, **Love this!**, **Wow!** and **Sending hugs**) and add to the story by typing or by speaking for up to a minute. Only you see their names and what they add.",
         ],
       },
       {

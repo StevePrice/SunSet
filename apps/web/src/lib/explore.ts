@@ -12,7 +12,7 @@ import { and, count, desc, eq, inArray, isNull, lt, ne, or, sql } from "drizzle-
 import { entries, entryScores, exploreBlocks, explorePosts, exploreReactions, exploreReports, users } from "@/db/schema";
 import type { Db } from "@/lib/db";
 import { namesForEntry } from "@/lib/people";
-import { emptyCounts, REACTION_KINDS, type ReactionCounts, type ReactionKind } from "@/lib/reaction-input";
+import { emptyCounts, isExploreReaction, REACTION_KINDS, type ExploreReaction, type ReactionCounts, type ReactionKind } from "@/lib/reaction-input";
 import { newShareId } from "@/lib/shares";
 
 /** Ten at a time, then Show more sunsets (K1). */
@@ -333,9 +333,10 @@ export async function setExploreReaction(
   db: Db,
   viewerId: string,
   postId: string,
-  kind: ReactionKind,
+  kind: ExploreReaction,
   on: boolean,
 ): Promise<{ counts: ReactionCounts; mine: ReactionKind[] } | null> {
+  if (!isExploreReaction(kind)) return null;
   const post = await explorePhoto(db, viewerId, postId);
   if (!post || post.ownerId === viewerId) return null;
   if (on) await db.insert(exploreReactions).values({ postId, userId: viewerId, kind }).onConflictDoNothing();

@@ -186,6 +186,9 @@ test("share in one tap, open the link signed out, then stop sharing from From yo
   // 2026): nothing is locked, and there's no Continue button. The owner sees both on From your friends.
   await expect(friendPage.getByLabel("Your first name")).toBeVisible();
   await expect(friendPage.getByRole("button", { name: "Continue" })).toHaveCount(0);
+  // The four reactions, the same everywhere family and friends react (#99, M9).
+  const reactionButtons = friendPage.getByRole("region", { name: /^Tap to let/ }).getByRole("button");
+  await expect(reactionButtons).toHaveText([/👍\s*Great shot!/, /❤️\s*Love this!/, /👏\s*Wow!/, /🤗\s*Sending hugs/]);
   await friendPage.getByRole("button", { name: /Sending hugs/ }).click();
   await expect(friendPage.getByRole("button", { name: /Sending hugs/ })).toHaveAttribute("aria-pressed", "true");
   // Add to the story (4f-4, one reply box since November 28): typed, sent by the one Send button.
@@ -257,7 +260,7 @@ test("share in one tap, open the link signed out, then stop sharing from From yo
   await friend.close();
 });
 
-test("a personal link greets the person in the photo, who taps I was there! without giving a name (Phase 4f-3)", async ({ page, context, browser }) => {
+test("a personal link greets the person in the photo, who taps Great shot! without giving a name (Phase 4f-3)", async ({ page, context, browser }) => {
   await context.addCookies(session);
   await page.addInitScript(() => {
     const w = window as unknown as { shared?: ShareData };
@@ -282,9 +285,10 @@ test("a personal link greets the person in the photo, who taps I was there! with
   await friendPage.goto(url.pathname + url.search);
   // The greeting at the top (the footer says it again, Phase 4g).
   await expect(friendPage.getByRole("paragraph").filter({ hasText: /^Smoke Friend, you're in .+ sunset$/ })).toBeVisible();
-  await expect(friendPage.getByRole("button", { name: /Wish I was there/ })).toHaveCount(0);
-  await friendPage.getByRole("button", { name: /I was there!/ }).click();
-  await expect(friendPage.getByRole("button", { name: /I was there!/ })).toHaveAttribute("aria-pressed", "true");
+  // I was there! is retired with Wish I was there (#99): the same four as everyone.
+  await expect(friendPage.getByRole("button", { name: /I was there/ })).toHaveCount(0);
+  await friendPage.getByRole("button", { name: /Great shot!/ }).click();
+  await expect(friendPage.getByRole("button", { name: /Great shot!/ })).toHaveAttribute("aria-pressed", "true");
   await expect(friendPage.getByLabel(/first name/)).toHaveCount(0);
 
   // Send Louise a sunset (Phase 4g, Build Spec 2.1 and 2.2): the card is on the page before the
@@ -320,9 +324,9 @@ test("a personal link greets the person in the photo, who taps I was there! with
     expect(rows[0].n).toBe(0);
   }
 
-  // The owner sees it as "I was there!" from Smoke Friend.
+  // The owner sees Great shot! from Smoke Friend.
   await page.goto(`${entryUrl}/afterglow`);
-  await expect(page.getByRole("listitem").filter({ hasText: "Smoke Friend" }).getByText("I was there!")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Smoke Friend" }).getByText("Great shot!")).toBeVisible();
 
   // Receiving a sunset sent back (Phase 4g, Build Spec 2.8–2.10). The safety check needs the AI,
   // so the sunset is put in the database directly, as if it had passed.
@@ -507,8 +511,8 @@ test("send someone all your sunsets together as one link, and they reply once fo
   const photo = friendPage.getByRole("list", { name: "The sunsets" }).locator("img").first();
   await expect(photo).toBeVisible();
   expect((await friendPage.request.get(new URL((await photo.getAttribute("src"))!, data.url!).pathname)).status()).toBe(200);
-  await friendPage.getByRole("button", { name: /I was there!/ }).click();
-  await expect(friendPage.getByRole("button", { name: /I was there!/ })).toHaveAttribute("aria-pressed", "true");
+  await friendPage.getByRole("button", { name: /Great shot!/ }).click();
+  await expect(friendPage.getByRole("button", { name: /Great shot!/ })).toHaveAttribute("aria-pressed", "true");
   await expect(friendPage.getByLabel(/first name/)).toHaveCount(0);
   // Staging keeps the smoke account between runs, and replies outlive Stop sharing, so each run
   // writes its own note and looks only at its own reply.
@@ -521,7 +525,7 @@ test("send someone all your sunsets together as one link, and they reply once fo
   await page.reload();
   const replies = page.getByRole("region", { name: "Replies to your sunsets together" });
   const reply = replies.getByRole("listitem").filter({ hasText: note });
-  await expect(reply.getByText("I was there!")).toBeVisible();
+  await expect(reply.getByText("Great shot!")).toBeVisible();
   await expect(reply.getByText(`“${note}”`)).toBeVisible();
   await page.getByRole("button", { name: "Stop sharing", exact: true }).click();
   await page.getByRole("dialog", { name: "Stop sharing?" }).getByRole("button", { name: "Stop sharing" }).click();

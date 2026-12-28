@@ -249,7 +249,7 @@ describe.skipIf(!url)("Send Louise a sunset (Phase 4g step 5)", () => {
       const steve = await visitor("Steve");
       const id = await sendAt(shareId, steve, new Date());
       expect(await toggleSentBackReaction(db, owner, id, "love")).toEqual(["love"]);
-      expect(await toggleSentBackReaction(db, owner, id, "wow")).toEqual(["wow", "love"]);
+      expect(await toggleSentBackReaction(db, owner, id, "wow")).toEqual(["love", "wow"]);
       expect(await toggleSentBackReaction(db, owner, id, "love")).toEqual(["wow"]);
       expect(await toggleSentBackReaction(db, louise, id, "love")).toBeNull();
 
