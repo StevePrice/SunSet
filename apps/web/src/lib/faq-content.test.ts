@@ -44,7 +44,12 @@ describe("FAQ content", () => {
     expect(faqGroups(false)).toBe(FAQ_GROUPS);
     const open = faqGroups(true).flatMap((g) => g.questions);
     expect(open.find((q) => q.question === "Is Sunset Soul a social network?")?.answer[0]).toMatch(/^No\. Sunset Soul has no followers and no comments from strangers\./);
-    expect(open).toHaveLength(questions.length);
+    expect(open).toHaveLength(questions.length + 1);
+    // "What's the difference between sharing and posting?" (#97) opens the sharing group, only then.
+    const sharing = (groups: ReturnType<typeof faqGroups>) => groups.find((g) => g.id === "sharing")!.questions.map((q) => q.question);
+    expect(sharing(faqGroups(true))[0]).toBe("What's the difference between sharing and posting?");
+    expect(sharing(faqGroups(false))).not.toContain("What's the difference between sharing and posting?");
+    expect(JSON.stringify(faqGroups(true))).not.toMatch(/[—–]|Post to Sunset Soul/);
     expect(JSON.stringify(faqStructuredData(faqGroups(true)))).toContain("post it on Explore");
   });
 });

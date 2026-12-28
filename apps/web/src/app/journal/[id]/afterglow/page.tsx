@@ -189,10 +189,10 @@ export default async function AfterglowPage(props: PageProps<"/journal/[id]/afte
           <p className="text-ink-muted">Not shared. Share it to get a new link friends can open and react to.</p>
           {askFirst ? (
             <ButtonLink href={`/journal/${entry.id}/share`} variant="action" className="w-full">
-              Share
+              Share with family and friends
             </ButtonLink>
           ) : (
-            <ShareButton entryId={entry.id} initialUrl={null} hasStory={entryHasStory(entry)} />
+            <ShareButton entryId={entry.id} initialUrl={null} label="Share with family and friends" hasStory={entryHasStory(entry)} />
           )}
         </section>
       )}

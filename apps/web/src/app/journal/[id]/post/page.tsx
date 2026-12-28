@@ -8,7 +8,7 @@ import { PostFlow } from "./post-flow";
 
 export const metadata = { title: "Before you post · Sunset Soul" };
 
-// Post to Sunset Soul (MVP PRD 6.14): Before you post (K3), then the people check (K11) or "This
+// Post to Explore (MVP PRD 6.14, named in #97): Before you post (K3), then the people check (K11) or "This
 // one can't be posted" (K12). A sunset held back opens straight on K12. Not for copies of a
 // friend's sunset, and nothing to do here once it's live (Entry Detail has Remove from Explore).
 export default async function PostPage(props: PageProps<"/journal/[id]/post">) {
