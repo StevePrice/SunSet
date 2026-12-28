@@ -426,12 +426,22 @@ export async function addableShare(db: Db, shareId: string, userId: string): Pro
     .innerJoin(users, eq(users.id, shares.userId))
     .where(eq(shares.id, shareId));
   if (!row || row.ownerId === userId || row.copiedAt) return null;
+  if (await copyOf(db, row.entryId, userId)) return null;
+  return { ownerId: row.ownerId, ownerName: row.ownerName.trim(), entryId: row.entryId, includeVoice: row.includeVoice };
+}
+
+async function copyOf(db: Db, entryId: string, userId: string): Promise<string | null> {
   const [have] = await db
     .select({ id: entries.id })
     .from(entries)
-    .where(and(eq(entries.userId, userId), eq(entries.copiedFromEntryId, row.entryId)));
-  if (have) return null;
-  return { ownerId: row.ownerId, ownerName: row.ownerName.trim(), entryId: row.entryId, includeVoice: row.includeVoice };
+    .where(and(eq(entries.userId, userId), eq(entries.copiedFromEntryId, entryId)));
+  return have?.id ?? null;
+}
+
+/** The person's own copy of the link's sunset, if they already have one (claimed or added). */
+export async function sharedCopy(db: Db, shareId: string, userId: string): Promise<string | null> {
+  const [row] = await db.select({ entryId: shares.entryId }).from(shares).where(eq(shares.id, shareId));
+  return row ? copyOf(db, row.entryId, userId) : null;
 }
 
 /**
