@@ -141,6 +141,55 @@
       "when": 1796504982642,
       "tag": "0019_visitor_name_at_send",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797110146467,
+      "tag": "0020_claim_your_sunsets",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798399786843,
+      "tag": "0021_knowing_when_someone_responds",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798406977859,
+      "tag": "0022_explore",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798408284197,
+      "tag": "0023_explore_report_and_block",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798409226861,
+      "tag": "0024_friend_joined_notices",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798412200023,
+      "tag": "0025_sent_backs",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798414112116,
+      "tag": "0026_receiving_sent_backs",
+      "breakpoints": true
     }
   ]
 }

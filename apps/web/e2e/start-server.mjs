@@ -3,14 +3,14 @@
 // localConnectionString), dummy secrets, and sign-in emails logged instead of sent
 // (NEXTJS_ENV=development), which is how the tests read their verification links.
 import { spawn } from "node:child_process";
-import { appendFileSync, existsSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 
 const logPath = process.env.E2E_SERVER_LOG ?? "e2e/server.log";
 // The tests read sign-in emails from this file, so the server's output goes straight to it, written
 // at once. It used to be echoed to stdout first, through the pipe Playwright opens; on 2026-11-27 the
-// log stopped growing part-way through a CI run (most likely that pipe stalled) and an email test
-// timed out. Set E2E_SERVER_ECHO=1 to also see the output in the terminal.
+// log stopped growing part-way through a CI run and an email test timed out (most likely the stderr
+// buffer described below, not that pipe). Set E2E_SERVER_ECHO=1 to also see the output in the terminal.
 writeFileSync(logPath, "");
 const echo = Boolean(process.env.E2E_SERVER_ECHO);
 
@@ -35,24 +35,32 @@ const mailbox = createServer((request, response) => {
 mailbox.listen(8799, "127.0.0.1");
 
 // Never replace a developer's own .dev.vars; only write (and later remove) our own.
+const testVars = [
+  "NEXTJS_ENV=development",
+  "BETTER_AUTH_URL=http://localhost:8787",
+  "BETTER_AUTH_SECRET=ci-only-secret-ci-only-secret-ci-only-1234",
+  "ANTHROPIC_API_KEY=ci-dummy-never-used",
+  "",
+].join("\n");
 const wroteVars = !existsSync(".dev.vars");
-if (wroteVars) {
-  writeFileSync(
-    ".dev.vars",
-    [
-      "NEXTJS_ENV=development",
-      "BETTER_AUTH_URL=http://localhost:8787",
-      "BETTER_AUTH_SECRET=ci-only-secret-ci-only-secret-ci-only-1234",
-      "ANTHROPIC_API_KEY=ci-dummy-never-used",
-      "",
-    ].join("\n"),
-  );
+if (wroteVars) writeFileSync(".dev.vars", testVars);
+// Removes only the file written above: if a developer's own .dev.vars has come back meanwhile, it stays.
+function removeVars() {
+  if (wroteVars && existsSync(".dev.vars") && readFileSync(".dev.vars", "utf8") === testVars) rmSync(".dev.vars");
 }
 
 // wrangler.e2e.jsonc has no staging route (wrangler dev would present a production host to the
 // app, which Better Auth rejects as an origin) and no Workers AI binding (it needs a Cloudflare login).
-const args = ["opennextjs-cloudflare", "preview", "-c", "wrangler.e2e.jsonc", "--", "--port", "8787"];
-const child = spawn("npx", args, { stdio: ["ignore", "pipe", "pipe"] });
+//
+// wrangler dev runs directly, not through `opennextjs-cloudflare preview`. Preview starts wrangler
+// with spawnSync and collects its stderr in a 1 MB buffer; once a run had written that much, Node
+// killed the shell in between, nothing read wrangler's stderr any more, and its next write blocked.
+// From then on responses stopped part-way, the browser ran out of connections, and a different smoke
+// test failed on every CI run (December 2026). Preview adds only populating the incremental cache,
+// which this app doesn't have (open-next.config.ts). Like preview, .env files are left to Next.
+const args = ["wrangler", "dev", "-c", "wrangler.e2e.jsonc", "--port", "8787"];
+// Not detached: Playwright stops the server by killing this process group, wrangler and workerd included.
+const child = spawn("npx", args, { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: "false" } });
 for (const stream of [child.stdout, child.stderr]) {
   stream.on("data", (chunk) => {
     appendFileSync(logPath, chunk);
@@ -62,11 +70,11 @@ for (const stream of [child.stdout, child.stderr]) {
 function stop() {
   mailbox.close();
   child.kill("SIGTERM");
-  if (wroteVars) rmSync(".dev.vars", { force: true });
+  removeVars();
 }
 process.on("SIGTERM", stop);
 process.on("SIGINT", stop);
 child.on("exit", (code) => {
-  if (wroteVars) rmSync(".dev.vars", { force: true });
+  removeVars();
   process.exit(code ?? 0);
 });

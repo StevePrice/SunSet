@@ -16,7 +16,7 @@ type Env = AiEnv & { PHOTOS: R2Bucket };
 /** Suggests and saves a title for an entry that has none. Returns the title, or null. */
 export async function fillMissingTitle(db: Db, env: Env, userId: string, entryId: string): Promise<string | null> {
   const entry = await getEntry(db, userId, entryId);
-  if (!entry || entry.title) return entry?.title ?? null;
+  if (!entry || entry.title || entry.copy) return entry?.title ?? null;
   const settings = await getStorySettings(db, userId);
   const story = entry.story?.trim();
 
@@ -46,7 +46,8 @@ export async function untitledEntries(db: Db, limit: number): Promise<{ id: stri
   return db
     .select({ id: entries.id, userId: entries.userId })
     .from(entries)
-    .where(isNull(entries.title))
+    // Copies (Phase 4g) keep the sharer's title, or none: no AI calls for copies.
+    .where(and(isNull(entries.title), isNull(entries.copiedAt)))
     .orderBy(entries.createdAt)
     .limit(limit);
 }

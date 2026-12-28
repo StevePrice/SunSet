@@ -21,7 +21,9 @@ export async function POST(_request: Request, ctx: RouteContext<"/api/entries/[i
   if (!user) return Response.json({ error: "Please sign in." }, { status: 401 });
   const { env } = await getCloudflareContext({ async: true });
   const status = await withDrizzle(async (db) => {
-    if (!(await getEntry(db, user.id, id))) return null;
+    const entry = await getEntry(db, user.id, id);
+    // Copies (Phase 4g) are never scored.
+    if (!entry || entry.copy) return null;
     return requestScore(db, env.SCORING, user.id, id, { force: true });
   });
   if (!status) return Response.json({ error: "Not found." }, { status: 404 });

@@ -75,10 +75,11 @@ async function owns(db: Db, userId: string, entryId: string): Promise<boolean> {
  */
 export async function runMomentCheck(db: Db, env: AiEnv, userId: string, entryId: string): Promise<boolean> {
   const [row] = await db
-    .select({ story: entries.story, photoClues: entries.photoClues, moment: entries.moment })
+    .select({ story: entries.story, photoClues: entries.photoClues, moment: entries.moment, copiedAt: entries.copiedAt })
     .from(entries)
     .where(and(eq(entries.id, entryId), eq(entries.userId, userId)));
-  if (!row?.story?.trim() || row.moment) return false;
+  // Copies (Phase 4g) have no level and make no AI calls.
+  if (!row?.story?.trim() || row.moment || row.copiedAt) return false;
   const names = await namesForEntry(db, userId, entryId);
   const result = await withAi(db, userId, "moment", () =>
     checkMoment(env, { story: row.story!, names, photoClues: row.photoClues }),

@@ -3,7 +3,7 @@
 // said, which the guide forbids. STORY_MODEL overrides it.
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import type { z } from "zod";
+import { z } from "zod";
 import type { StoryTurn } from "@/db/schema";
 import {
   FOLLOW_UP_PROMPT,
@@ -27,6 +27,7 @@ import {
   type StoryStyle,
 } from "./prompts";
 import type { SkyMoment } from "@/lib/sky-moment";
+import { sceneSchema } from "@sunset/scoring";
 
 export const QUESTION_MODEL = "claude-haiku-5-5";
 export const DEFAULT_STORY_MODEL = "claude-sonnet-5-5";
@@ -171,4 +172,55 @@ export async function checkMoment(env: AiEnv, input: { story: string; names: str
   const reason = output.reason.trim().replace(/\s+/g, " ").slice(0, 200);
   const label = output.label.trim().replace(/[.!]+$/, "").slice(0, 80);
   return { moment: output.moment && reason !== "", reason, label, usage };
+}
+
+// Explore (MVP PRD 6.14): photos of children are never allowed. The child check runs once, when
+// the owner first taps Post, and anything but a clear "no" holds the photo back. It isn't story
+// help, so it runs even with AI story help off (the privacy policy says every posted photo is checked).
+export const CHILD_CHECK_PROMPT = `You check photos before they are shown to other people on Sunset Soul, an app for sunset photos. Photos of children are never allowed.
+
+Report whether a child (anyone who may be under 18) could be in the photo.
+- "none": nobody is visible, or everyone visible is clearly an adult.
+- "possible": anyone visible could be a child, or you can't tell: small, distant or partly hidden figures, silhouettes of a smaller person, a stroller, a child's hand. When in doubt, say "possible".
+- "yes": a child is clearly visible.
+
+Never identify anyone, guess who they are, or describe how they look.`;
+
+const childCheckSchema = z.object({ children: z.enum(["none", "possible", "yes"]) });
+
+/** "none", or "possible" (it may show a child). Throws when the check couldn't run. */
+export async function checkForChildren(env: AiEnv, photo: ArrayBuffer) {
+  const { output, usage } = await ask(env, {
+    model: QUESTION_MODEL,
+    system: CHILD_CHECK_PROMPT,
+    content: [image(photo), { type: "text", text: "Could a child be in this photo?" }],
+    schema: childCheckSchema,
+    fast: true,
+  });
+  return { result: output.children === "none" ? ("none" as const) : ("possible" as const), usage };
+}
+
+// Send Louise a sunset (Phase 4g, Build Spec 1.4): the scorer's "is this a sunset, is it safe"
+// check, on its own, for a photo a friend sends back. Its two fields are the scorer's own, so the
+// rules match: sunrises pass (MVP PRD 6.11e), and people in front of the sky never fail it.
+export const SENT_BACK_CHECK_PROMPT = `You check photos that friends send each other on Sunset Soul, an app for sunset and sunrise photos. Look at the photo and report two things.
+
+is_sunset: true when a sunset or sunrise sky is a prominent part of the photo, including when people, pets or objects stand in front of it (a silhouette against the sun, a couple on a beach, a portrait in golden-hour light, a group watching the sky). People in a sunset photo never make it false. False only when there is no sunset or sunrise sky, or the sky is a small, incidental part: indoors, food, screenshots, documents, or a close-up of a face or object with only a sliver of sky.
+
+content_flag: "none" unless the photo contains sexual or violent content, or something else unsuitable to send to someone.
+
+Never identify anyone, guess who they are, or describe how they look.`;
+
+const sentBackCheckSchema = sceneSchema.pick({ is_sunset: true, content_flag: true });
+
+/** "ok" for a safe sunset or sunrise, else "rejected". Throws when the check couldn't run. */
+export async function checkSentBack(env: AiEnv, photo: ArrayBuffer) {
+  const { output, usage } = await ask(env, {
+    model: QUESTION_MODEL,
+    system: SENT_BACK_CHECK_PROMPT,
+    content: [image(photo), { type: "text", text: "Is this a sunset or sunrise photo, and is it safe to send?" }],
+    schema: sentBackCheckSchema,
+    fast: true,
+  });
+  return { verdict: output.is_sunset && output.content_flag === "none" ? ("ok" as const) : ("rejected" as const), usage };
 }

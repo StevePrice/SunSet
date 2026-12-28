@@ -15,9 +15,12 @@ export function ChoiceCards<T extends string>({
   choices,
   value,
   onChange,
+  hideHeading = false,
 }: {
   name: string;
   heading: string;
+  /** For screen readers only, when the page's own title already asks the question (K14). */
+  hideHeading?: boolean;
   description?: ReactNode;
   choices: Choice<T>[];
   value: T;
@@ -25,7 +28,7 @@ export function ChoiceCards<T extends string>({
 }) {
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="mb-1 flex flex-col gap-1">
+      <legend className={hideHeading ? "sr-only" : "mb-1 flex flex-col gap-1"}>
         <span className="font-serif text-title-3">{heading}</span>
         {description && <span className="block">{description}</span>}
       </legend>
@@ -47,7 +50,7 @@ export function ChoiceCards<T extends string>({
             />
             <span className="flex flex-col">
               <span className="text-label font-bold">{choice.label}</span>
-              <span className="text-caption text-ink-muted">{choice.detail}</span>
+              {choice.detail && <span className="text-caption text-ink-muted">{choice.detail}</span>}
             </span>
           </label>
         );

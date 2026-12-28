@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { getEnabledSocialProviders } from "@/lib/auth";
@@ -11,6 +12,13 @@ export default function SignInPage(props: PageProps<"/sign-in">) {
       <Suspense fallback={<p className="text-ink-muted">Loading…</p>}>
         <SignInOptions searchParams={props.searchParams} />
       </Suspense>
+      {/* PRD 6.13c: when people most wonder whether it's safe, or whether there's an app to download. */}
+      <p className="mt-8 text-center text-caption">
+        Questions?{" "}
+        <Link href="/faq?from=sign_in" className="inline-flex min-h-12 items-center font-bold underline">
+          Read the FAQ
+        </Link>
+      </p>
     </main>
   );
 }

@@ -13,9 +13,9 @@ describe("signInMessage", () => {
     expect(signInMessage({ status: 403, code: "EMAIL_NOT_VERIFIED" })).toBe("Please confirm your email first. We've sent you a new link.");
   });
 
-  it("has plain wording for short, breached and rate-limited", () => {
+  it("has plain wording for short, weak and rate-limited", () => {
     expect(signInMessage({ status: 400, code: "PASSWORD_TOO_SHORT" })).toBe("Please use at least 10 characters.");
-    expect(signInMessage({ status: 400, code: "PASSWORD_COMPROMISED" })).toContain("data breach");
+    expect(signInMessage({ status: 400, code: "PASSWORD_TOO_WEAK", message: "Almost there. Please add a number." })).toBe("Almost there. Please add a number.");
     expect(signInMessage({ status: 429 })).toBe("Too many tries. Please wait a minute and try again.");
     expect(signInMessage({ status: 500, code: "WHATEVER" })).toBe("Something went wrong. Please try again.");
   });

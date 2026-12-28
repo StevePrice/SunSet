@@ -1,16 +1,18 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { AppHeader, BottomBar } from "@/components/app-nav";
+import { AppHeader } from "@/components/app-nav";
+import { BottomBar } from "@/components/bottom-bar";
 import { ButtonLink } from "@/components/button";
 import { LocalDate } from "@/components/local-date";
 import { peopleHref } from "@/components/people";
 import { PhotoCard } from "@/components/photo-card";
 import { ShareIcon } from "@/components/share-icon";
+import { track } from "@/lib/analytics";
 import { getCurrentUser } from "@/lib/auth";
 import { withDrizzle } from "@/lib/db";
 import { reactionLabel } from "@/lib/reaction-input";
-import { getLiveSet, getSetReplies } from "@/lib/share-sets";
+import { getLiveSet, getSetReplies, markSetRepliesSeen } from "@/lib/share-sets";
 import { loadSunsetsWith } from "../load";
 import { RemoveSetReply, SetLinkPanel } from "./set-panel";
 
@@ -25,7 +27,11 @@ export default async function SunsetsWithPage(props: PageProps<"/journal/people/
   const found = await loadSunsetsWith(user.id, (await props.params).name);
   if (!found) notFound();
   const { name, entries } = found;
-  const [live, replies] = await withDrizzle((db) => Promise.all([getLiveSet(db, user.id, name), getSetReplies(db, user.id, name)]));
+  const [live, replies] = await withDrizzle((db) =>
+    // The replies are on this screen, so they're all seen now (PRD 6.9b).
+    Promise.all([getLiveSet(db, user.id, name), getSetReplies(db, user.id, name), markSetRepliesSeen(db, user.id, name)]),
+  );
+  if ((await props.searchParams).from === "notice") await track("response_card_opened", user.id, { set: true });
   const { env } = await getCloudflareContext({ async: true });
   const first = entries.at(-1)!;
   const since = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: first.timeZone ?? undefined }).format(first.takenAt);

@@ -18,7 +18,14 @@ export type AdminAction =
   | "delete_own_account"
   | "rescore_all"
   | "fill_titles"
-  | "check_moments";
+  | "check_moments"
+  // Claim your sunsets (Phase 4g): "None of these are mine" on the check screen.
+  | "claim_declined"
+  // "Not Steve?" on the owner's card: the person who joined may not be who the links were for.
+  | "claim_not_them"
+  // Explore (PRD 6.14): a reported or held-back post kept (or put live) or hidden.
+  | "explore_keep"
+  | "explore_hide";
 
 /** Adds a row to the activity log. `adminId` is null when the system acted (ADMIN_EMAILS). */
 export async function logAdminAction(

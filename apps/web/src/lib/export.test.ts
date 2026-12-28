@@ -17,6 +17,7 @@ const entry: Entry = {
   photoWidth: 100,
   photoHeight: 100,
   createdAt: new Date("2026-08-23T04:00:00Z"),
+  copy: null,
 };
 
 describe("export file names", () => {
@@ -62,5 +63,19 @@ describe("export record", () => {
       recordings: [{ seconds: 42, transcript: "We walked out" }, { seconds: 10, transcript: null }],
       fromFriends: [{ name: "Maria", reactions: ["Wow", "Sending hugs"], note: "Beautiful" }],
     });
+  });
+});
+
+describe("export of a copy", () => {
+  it("says who shared it, with their story and what you added", () => {
+    const { record } = exportSunset({
+      entry: { ...entry, story: null, copy: { sharedByName: "Louise", sharedStory: "Her words.", addedStory: "Mine.", added: true } },
+      score: null,
+      afterglow: null,
+      clips: [],
+      originalWords: null,
+    });
+    expect(record.sharedWithYou).toEqual({ by: "Louise", theirStory: "Her words.", whatYouAdded: "Mine." });
+    expect(record.score).toBeNull();
   });
 });

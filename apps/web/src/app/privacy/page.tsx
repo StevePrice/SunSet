@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
+import { PUBLIC_ROBOTS } from "@/lib/site";
 import Link from "next/link";
 import { CONTACT_EMAIL, LegalPage, List, OPERATOR, Section } from "@/components/legal-page";
+import { exploreIsOpen } from "@/lib/explore-access";
 
-export const metadata: Metadata = { title: "Privacy policy · Sunset Soul" };
+export const metadata: Metadata = { title: "Privacy policy · Sunset Soul", robots: PUBLIC_ROBOTS, alternates: { canonical: "/privacy" } };
 
 // Written from what the app does today (Phase 7a). Keep it in step: a new kind of data, a new
-// service that receives data, or a new cookie means a change here.
-export default function PrivacyPage() {
+// service that receives data, or a new cookie means a change here. The Explore parts
+// (sunset-soul-privacy-updates.md, Part 2) show once Explore is open to everyone (EXPLORE_OPEN).
+export default async function PrivacyPage() {
+  const explore = await exploreIsOpen();
   return (
     <LegalPage title="Privacy policy">
       <p>
@@ -16,7 +20,11 @@ export default function PrivacyPage() {
 
       <Section title="The short version">
         <List>
-          <li>Your Journal is private. Nobody sees a sunset unless you make a link and send it.</li>
+          <li>
+            {explore
+              ? "Your Journal is private. Nobody else sees a sunset unless you share it with a link or post it on Explore."
+              : "Your Journal is private. Nobody sees a sunset unless you make a link and send it."}
+          </li>
           <li>We don&apos;t sell your data, and there are no ads.</li>
           <li>Your recordings stay private. Friends hear one only if you choose With my voice when you share.</li>
           <li>Friends see a town name, never the exact spot where you took the photo.</li>
@@ -56,6 +64,14 @@ export default function PrivacyPage() {
           minute with its transcript), and give their browser a cookie so they aren&apos;t asked again. They don&apos;t
           need an account. Only the person who shared the sunset can read or hear what they add, and can remove it.
         </p>
+        {explore && (
+          <p>
+            <strong>On Explore:</strong> the sunsets you post, your reactions to other people&apos;s sunsets, who
+            you&apos;ve blocked, and any reports you send. Everyone, including the person who posted, sees how many
+            people reacted to a sunset, but never who. The person who posted it isn&apos;t told who reported it, and
+            nobody is told that you blocked them.
+          </p>
+        )}
         <p>
           <strong>Security and limits:</strong> for each signed-in session, the IP address and browser it came from, and
           short-lived counts of requests from an IP address to stop abuse. Our hosting provider keeps request logs for a
@@ -76,6 +92,15 @@ export default function PrivacyPage() {
           <li>To keep your Journal and show it to you.</li>
           <li>To score your photos and give them a level, and, when you ask, to help write your story.</li>
           <li>To show a sunset to the people you send its link to.</li>
+          {explore && <li>To show the sunsets you post to people signed in to Sunset Soul, and to check reports.</li>}
+          <li>
+            To email you when family or friends respond to a sunset you shared, only if you said yes. It&apos;s one email a
+            day at most, and you can turn it off at any time.
+          </li>
+          <li>
+            To email you when someone starts their own Journal with sunsets you shared with them, or sends you a sunset (one
+            email a day at most). You can turn this off at any time.
+          </li>
           <li>To sign you in and send account emails (sign-in links, verification, password reset).</li>
           <li>To keep the service safe, fix problems and decide what to improve.</li>
         </List>
@@ -86,7 +111,8 @@ export default function PrivacyPage() {
           Every photo you save is sent to an AI model to score it and set its level. When you save your story or the
           names in a photo, your story and those names are sent to an AI model to see whether the sunset was a special
           moment, which can move it up a level. When you use story help (questions, transcripts, tidying or writing your
-          story), your photo, recordings and words are sent to AI models too. We use Anthropic&apos;s Claude and
+          story), your photo, recordings and words are sent to AI models too. A sunset a friend sends you is sent to an
+          AI model for the check described below, and a recording of its story is turned into words. We use Anthropic&apos;s Claude and
           Cloudflare Workers AI. Under their terms for businesses, they don&apos;t use what we send to train their models.
           You can turn AI story help off in You; then your story isn&apos;t sent for the special-moment check either, and
           typing your own story never needs it.
@@ -104,7 +130,7 @@ export default function PrivacyPage() {
             <strong>DigitalOcean</strong>: hosts the database server.
           </li>
           <li>
-            <strong>Anthropic</strong>: the Claude AI models, for scores, levels and story help.
+            <strong>Anthropic</strong>: the Claude AI models, for scores, levels, story help and checking sunsets friends send you.
           </li>
           <li>
             <strong>PostHog</strong>: the usage events described above.
@@ -113,10 +139,6 @@ export default function PrivacyPage() {
             <strong>Google or Apple</strong>, only if you choose to sign in with them.
           </li>
         </List>
-        <p>
-          When you choose a password, we check it against a list of leaked passwords (Have I Been Pwned). Only the first
-          few characters of its scrambled form are sent, never the password itself.
-        </p>
         <p>
           Some of these providers are in other countries, including the United States. We&apos;d share data with anyone
           else only if the law requires it, or to protect people from harm.
@@ -135,7 +157,45 @@ export default function PrivacyPage() {
           You choose the place name friends see, and you can
           stop sharing at any time; the link then stops working. Shared pages are hidden from search engines.
         </p>
+        <p>
+          When someone you sent a sunset to by name starts their own Journal from that link, the sunsets you sent to
+          that name (and the ones in a set you sent them) are shown to them, and they choose which to keep. Each one they
+          keep is copied into their Journal: the photo, title, date, town, Sunrise or Sunset, your story, your voice only
+          where you chose With my voice, and what they added to the story. Never your exact location, the names on your
+          sunsets, other friends&apos; replies or the score. The copy is theirs: it stays if you later delete your sunset
+          or stop sharing.
+        </p>
+        <p>
+          Anyone with your link can send you a sunset of their own, with its story, without an account. Only you see
+          it. Before we keep the photo, we check that it&apos;s a sunset or sunrise and safe to send, and we remove its
+          details, including where it was taken; we keep only the time it was taken and the sender&apos;s time zone.
+          It stays with you if you later delete your sunset or stop sharing. If the person who sent it saves it to their own
+          Journal, they keep their own copy, and they see the reactions you gave it.
+        </p>
       </Section>
+
+      {explore && (
+        <Section title="What people see when you post on Explore">
+          <p>
+            Explore is a page where people signed in to Sunset Soul can see sunsets that others chose to post. Nothing
+            appears there unless you tap Post to Sunset Soul.
+          </p>
+          <p>
+            A post shows the photo, its title and date, your first name and the town. It shows your written story only if
+            you choose to include it. It never shows your exact location, your email, your voice recording, the names you
+            added to the photo, or its level or score.
+          </p>
+          <p>
+            Before a photo is posted, AI checks whether it&apos;s a sunset or sunrise, whether it&apos;s safe to show, and
+            whether it may show people or a child. We don&apos;t allow photos of children, and we never recognize who
+            anyone is. If a photo is held back and you ask us to look again, Steve or Louise will look at it.
+          </p>
+          <p>
+            You can remove a post at any time, and it stays in your Journal. Deleting the sunset or your account removes
+            the post too. Someone may have saved a picture of it while it was up, and we can&apos;t undo that.
+          </p>
+        </Section>
+      )}
 
       <Section title="Cookies">
         <p>We use a few cookies. None are used for advertising or tracking across sites:</p>
@@ -143,7 +203,7 @@ export default function PrivacyPage() {
           <li>Your sign-in session.</li>
           <li>Whether you last viewed your Journal as cards or photos.</li>
           <li>For friends who react: who they are on this device, so they keep their name and reactions.</li>
-          <li>For a day after tapping &ldquo;Start your own sunset Journal&rdquo; on a shared sunset, opening an invite from a friend, or tapping &ldquo;Start your own Journal&rdquo; on our homepage: that you came from one.</li>
+          <li>For a day after tapping &ldquo;Start your own sunset Journal&rdquo; on a shared sunset, opening an invite from a friend, or tapping &ldquo;Start your own Journal&rdquo; on our homepage: that you came from one, and for a link sent to you by name, which one, so its sunsets can be added to your Journal.</li>
           <li>
             On our homepage: a random number, so we can count how many different people visit (and, if you sign up,
             that you came from the homepage); and for a day, the name of the campaign if you came from one of our links.

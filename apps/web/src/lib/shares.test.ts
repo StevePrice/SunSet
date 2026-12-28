@@ -43,6 +43,8 @@ describe("share card content", () => {
     includeVoice: false,
     timeZone: "America/Los_Angeles",
     skyMoment: "sunset",
+    sharedStory: null,
+    sharedByName: null,
   };
 
   it("dates the card in the owner's time zone and shortens long stories", () => {

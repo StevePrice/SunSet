@@ -13,7 +13,6 @@ export function PasswordField({
   onChange,
   autoComplete,
   hint,
-  minLength,
   autoFocus,
 }: {
   label: string;
@@ -21,7 +20,6 @@ export function PasswordField({
   onChange: (value: string) => void;
   autoComplete: "current-password" | "new-password";
   hint?: string;
-  minLength?: number;
   autoFocus?: boolean;
 }) {
   const id = useId();
@@ -38,7 +36,6 @@ export function PasswordField({
           autoComplete={autoComplete}
           autoCapitalize="none"
           spellCheck={false}
-          minLength={minLength}
           required
           autoFocus={autoFocus}
           value={value}

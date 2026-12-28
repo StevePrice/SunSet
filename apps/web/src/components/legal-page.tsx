@@ -5,11 +5,12 @@ import { BackLink } from "@/components/app-nav";
 // The privacy policy and terms (Phase 7a). Drafted by Claude from what the app actually does; the
 // owners (and ideally a lawyer) review them before the beta. Set LEGAL_DRAFT to false once approved.
 export const LEGAL_DRAFT = true;
-export const LEGAL_UPDATED = "23 November 2026";
-// Owner decisions, shown in brackets until filled in.
-export const OPERATOR = "[the company or person running Sunset Soul]";
+export const LEGAL_UPDATED = "December 27, 2026";
+// Who runs Sunset Soul (Louise, December 26, 2026).
+export const OPERATOR = "Steve and Louise";
 export { CONTACT_EMAIL } from "@/lib/site";
-export const GOVERNING_LAW = "[country or state]";
+// Chosen by Louise, December 26, 2026.
+export const GOVERNING_LAW = "the State of California";
 
 export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -19,7 +20,7 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
       <p className="text-caption text-ink-muted">Last updated {LEGAL_UPDATED}</p>
       {LEGAL_DRAFT && (
         <p role="note" className="rounded-ss-md bg-surface-raised p-4">
-          This is a draft for review during the private beta. It isn&apos;t final yet.
+          This is a draft during the private beta.
         </p>
       )}
       <div className="flex flex-col gap-4 leading-7">{children}</div>

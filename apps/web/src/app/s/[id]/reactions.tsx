@@ -14,6 +14,7 @@ import {
   type ReactionKind,
 } from "@/lib/reaction-input";
 import { AddToStory, type AdditionDraft } from "./add-to-story";
+import { SendSunsetCard, type SendSunsetCardProps } from "./send-sunset-card";
 
 const OFFLINE = "Couldn't reach Sunset Soul. Check your connection and try again.";
 
@@ -49,10 +50,11 @@ function InfoIcon() {
 }
 
 // The friend's side of a Share Page (PRD 6.9a and 6.10e, shorter page decided November 28, 2026):
-// the four reactions in one row and one reply box, "Write back to Louise", typed or said, with one
-// Send. On a single sunset the box is Add to the story; a note sent before the November 28 change
-// still counts in the thank-you. On a set page (4f-5) it's one reply for the whole set, and the box
-// is saved as the set's note (typed only, for now).
+// "Tap to let Louise know you saw it" and the four emoji reactions in one row (December 26, 2026),
+// and one reply box, "Write back to Louise", typed or said, with one Send. On a single sunset the
+// box is Add to the story; a note sent before the November 28 change still counts in the thank-you.
+// On a set page (4f-5) it's one reply for the whole set, and the box is saved as the set's note
+// (typed only, for now).
 //
 // The first name (PRD 6.9a, December 5, 2026): everything works as soon as the page opens. A new
 // friend's taps are held on the page and sent with Send, and the name box sits just above Send. Once
@@ -65,6 +67,7 @@ export function Reactions({
   ownerName,
   recipientToken = null,
   set = false,
+  sendBack = null,
 }: {
   shareId: string;
   initial: PublicReactions;
@@ -74,6 +77,8 @@ export function Reactions({
   recipientToken?: string | null;
   /** A set page (4f-5): `shareId` is the set's id, and it's always for the named person. */
   set?: boolean;
+  /** "Send Louise a sunset" (Phase 4g, Build Spec 2.1): under "Sent!", or lower and quieter before. */
+  sendBack?: SendSunsetCardProps | null;
 }) {
   const [state, setState] = useState(initial);
   // A new friend's taps, held on the page until Send gives their name (PRD 6.9a).
@@ -96,8 +101,10 @@ export function Reactions({
   const [lastSent, setLastSent] = useState({ reacted: initial.mine.length > 0, noted: initial.note !== null, added: Boolean(initialAddition?.sent) });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // The reaction just turned on plays its icon animation once.
+  // The reaction just turned on plays its emoji's pop once.
   const [justTapped, setJustTapped] = useState<ReactionKind | null>(null);
+  // A reaction was tapped on this page: "Got it. Now tap Send below." (PRD 6.9a).
+  const [tapped, setTapped] = useState(false);
 
   const who = ownerName ?? "them";
   const owner = ownerName ?? "They";
@@ -149,6 +156,7 @@ export function Reactions({
 
   function tap(kind: ReactionKind) {
     setJustTapped(isOn(kind) ? null : kind);
+    setTapped(true);
     if (holding) {
       setHeld((h) => (h.includes(kind) ? h.filter((k) => k !== kind) : [...h, kind]));
       return;
@@ -260,9 +268,9 @@ export function Reactions({
       <section aria-labelledby="reactions-heading" className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <h2 id="reactions-heading" className="font-serif text-title-3">
-            Let {who} know you saw {set ? "them" : "it"}
+            Tap to let {who} know you saw {set ? "them" : "it"}
           </h2>
-          <p className="text-caption text-ink-muted">{set ? "One reply for the whole set. Tap one or more." : "Tap one or more."}</p>
+          <p className="text-caption text-ink-muted">{set ? "One reply for the whole set. Choose one or more." : "Choose one or more."}</p>
         </div>
         {/* One row of four (PRD 6.9a, decided November 28, 2026). */}
         <div className="grid grid-cols-4 gap-2">
@@ -279,6 +287,12 @@ export function Reactions({
             />
           ))}
         </div>
+        {/* Friends still tap Send (K9); once the reply has folded away, taps are saved as made. */}
+        {tapped && !sent && REACTION_KINDS.some(isOn) && (
+          <p role="status">
+            Got it. Now tap <strong>Send</strong> below.
+          </p>
+        )}
       </section>
 
       {sent ? (
@@ -287,6 +301,11 @@ export function Reactions({
           <button type="button" onClick={() => setSent(false)} className="inline-flex min-h-12 items-center text-label underline">
             Change
           </button>
+          {sendBack && (
+            <div className="mt-3 w-full">
+              <SendSunsetCard {...sendBack} primary />
+            </div>
+          )}
         </div>
       ) : (
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
@@ -360,6 +379,8 @@ export function Reactions({
           {error}
         </p>
       )}
+
+      {sendBack && !sent && <SendSunsetCard {...sendBack} primary={false} />}
     </div>
   );
 }

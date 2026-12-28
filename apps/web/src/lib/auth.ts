@@ -1,15 +1,15 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { betterAuth } from "better-auth";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
-import { haveIBeenPwned } from "better-auth/plugins/haveibeenpwned";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { headers } from "next/headers";
 import { connection } from "next/server";
 import { Client } from "pg";
 import * as schema from "@/db/schema";
+import { connectClient } from "@/lib/db";
 import { linkVisitor, REF_COOKIE, track } from "@/lib/analytics";
 import { existingAccountEmail, MAGIC_LINK_MINUTES, magicLinkEmail, resetPasswordEmail, sendEmail, verifyEmailEmail } from "@/lib/email";
 import {
@@ -22,6 +22,7 @@ import {
   utmProperties,
 } from "@/lib/home-tracking";
 import { hashPassword, verifyPassword } from "@/lib/password";
+import { MIN_PASSWORD_LENGTH, passwordProblem } from "@/lib/password-rules";
 import { onSessionStart, parseAdminEmails } from "@/lib/user-admin";
 
 type ProviderEnv = Pick<
@@ -35,6 +36,13 @@ export function enabledSocialProviders(env: ProviderEnv) {
     apple: Boolean(env.APPLE_CLIENT_ID && env.APPLE_CLIENT_SECRET),
   };
 }
+
+// Where someone chooses a new password, and the field it arrives in.
+const NEW_PASSWORD_FIELDS: Record<string, string> = {
+  "/sign-up/email": "password",
+  "/reset-password": "newPassword",
+  "/change-password": "newPassword",
+};
 
 export function createAuth(env: CloudflareEnv, client: Client, runInBackground: (task: Promise<unknown>) => void) {
   const providers = enabledSocialProviders(env);
@@ -55,6 +63,15 @@ export function createAuth(env: CloudflareEnv, client: Client, runInBackground: 
       backgroundTasks: { handler: runInBackground },
     },
     rateLimit: { storage: "database" },
+    hooks: {
+      // Better Auth checks only the length, so the other password rules are checked here.
+      before: createAuthMiddleware(async (ctx) => {
+        const field = NEW_PASSWORD_FIELDS[ctx.path];
+        const password: unknown = field && ctx.body?.[field];
+        const problem = typeof password === "string" ? passwordProblem(password) : null;
+        if (problem) throw APIError.from("BAD_REQUEST", { message: problem, code: "PASSWORD_TOO_WEAK" });
+      }),
+    },
     databaseHooks: {
       user: {
         create: {
@@ -94,7 +111,7 @@ export function createAuth(env: CloudflareEnv, client: Client, runInBackground: 
     },
     emailAndPassword: {
       enabled: true,
-      minPasswordLength: 10,
+      minPasswordLength: MIN_PASSWORD_LENGTH,
       requireEmailVerification: true,
       password: { hash: hashPassword, verify: verifyPassword },
       sendResetPassword: ({ user, url }) => sendEmail(env, resetPasswordEmail(user.email, url)),
@@ -140,8 +157,6 @@ export function createAuth(env: CloudflareEnv, client: Client, runInBackground: 
         sendMagicLink: ({ email, url }) =>
           sendEmail(env, email.toLowerCase() === existingAccount ? existingAccountEmail(email, url) : magicLinkEmail(email, url)),
       }),
-      // Rejects passwords found in known breaches (k-anonymity lookup; the password never leaves).
-      haveIBeenPwned(),
       nextCookies(), // must stay last
     ],
   });
@@ -155,8 +170,7 @@ export type Auth = ReturnType<typeof createAuth>;
 // request and any background tasks are done.
 export async function withAuth<T>(fn: (auth: Auth) => Promise<T>): Promise<T> {
   const { env, ctx } = await getCloudflareContext({ async: true });
-  const client = new Client({ connectionString: env.HYPERDRIVE.connectionString });
-  await client.connect();
+  const { client, end } = await connectClient(env.HYPERDRIVE.connectionString);
   const backgroundTasks: Promise<unknown>[] = [];
   try {
     return await fn(createAuth(env, client, (task) => backgroundTasks.push(task)));
@@ -166,7 +180,7 @@ export async function withAuth<T>(fn: (auth: Auth) => Promise<T>): Promise<T> {
         for (const result of results) {
           if (result.status === "rejected") console.error("Auth background task failed:", result.reason);
         }
-        return client.end();
+        return end();
       }),
     );
   }

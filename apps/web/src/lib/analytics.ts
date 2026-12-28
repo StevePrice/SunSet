@@ -54,7 +54,48 @@ export type AnalyticsEvent =
   | "score_details_opened"
   | "show_best_toggled"
   | "account_deleted"
-  | "data_exported";
+  | "data_exported"
+  // Claim your sunsets (Phase 4g, Build Spec 1.6).
+  | "claim_invite_shown"
+  | "claim_completed"
+  | "copy_opened"
+  // Louise is told (Phase 4g, Build Spec 1.3, 1.5): the card's ×, "Not Steve?", and the email.
+  | "notice_dismissed"
+  | "notice_not_them"
+  | "friend_email_sent"
+  | "friend_emails_turned_off"
+  // Send Louise a sunset (Phase 4g, Build Spec 1.4, 2.1 to 2.3).
+  | "send_back_started"
+  | "send_back_sent"
+  | "send_back_rejected"
+  | "send_back_limit_hit"
+  | "owner_reacted_to_send_back"
+  | "send_back_saved"
+  | "later_link_added"
+  | "sent_to_you_opened"
+  // Knowing when someone responds (MVP PRD 6.9b).
+  | "response_card_opened"
+  | "response_card_closed"
+  | "response_email_answered"
+  | "response_email_sent"
+  | "response_email_turned_off"
+  // Public pages (Build Spec SEO and AEO, sections 6.1 and 8).
+  | "page_viewed"
+  | "faq_link_tapped"
+  // Explore (MVP PRD 6.14): opened, a sunset opened, Show more, posted (with or without the story,
+  // with people or not), held back (with the reason), removed, ask to look again, a reaction given,
+  // and a new sunset started from Explore.
+  | "explore_opened"
+  | "explore_show_more"
+  | "explore_sunset_opened"
+  | "explore_reaction_given"
+  | "explore_new_sunset_started"
+  | "explore_posted"
+  | "explore_held"
+  | "explore_removed"
+  | "explore_look_again_asked"
+  | "explore_reported"
+  | "explore_blocked";
 
 export type Properties = Record<string, string | number | boolean | null>;
 

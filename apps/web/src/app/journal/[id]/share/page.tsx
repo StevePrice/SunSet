@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { withDrizzle } from "@/lib/db";
 import { getEntry } from "@/lib/entries";
 import { namesForEntry } from "@/lib/people";
+import { entryHasStory } from "@/lib/share-message";
 import { getShareForEntry } from "@/lib/shares";
 import { listClips } from "@/lib/story/clips";
 import { BeforeYouShareForm } from "./before-you-share";
@@ -45,6 +46,7 @@ export default async function BeforeYouSharePage(props: PageProps<"/journal/[id]
         names={names}
         voiceMs={clips.reduce((total, c) => total + c.durationMs, 0)}
         shareUrl={share && `${env.BETTER_AUTH_URL}/s/${share.id}`}
+        hasStory={entryHasStory(entry)}
       />
     </main>
   );

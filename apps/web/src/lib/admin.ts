@@ -84,7 +84,8 @@ export async function queueRescoreAll(db: Db, queue: Queue<{ entryId: string }>)
     .select({ id: entries.id })
     .from(entries)
     .leftJoin(entryScores, and(eq(entryScores.entryId, entries.id), eq(entryScores.scorerVersion, SCORER_VERSION)))
-    .where(isNull(entryScores.entryId));
+    // Copies (Phase 4g) are never scored.
+    .where(and(isNull(entryScores.entryId), isNull(entries.copiedAt)));
   if (!missing.length) return 0;
   await db
     .insert(entryScores)

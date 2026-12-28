@@ -9,6 +9,7 @@ import { Logo } from "@/components/logo";
 import { EnvelopeIcon, PasswordField } from "@/components/password-field";
 import { fieldClass, noticeClass } from "@/components/styles";
 import { authClient } from "@/lib/auth-client";
+import { PASSWORD_HINT, passwordProblem } from "@/lib/password-rules";
 import { LINK_EXPIRED, signInMessage, type AuthError } from "@/lib/sign-in-messages";
 import { CONTACT_EMAIL } from "@/lib/site";
 
@@ -119,6 +120,8 @@ export function SignInForm({
 
   async function signUp(event: FormEvent) {
     event.preventDefault();
+    const problem = passwordProblem(password);
+    if (problem) return setError(problem);
     if (!(await run(sendSignUp))) go({ kind: "confirm" }, { keepPassword: true });
   }
 
@@ -265,8 +268,7 @@ export function SignInForm({
           <PasswordField
             label="Choose a password"
             autoComplete="new-password"
-            minLength={10}
-            hint="At least 10 characters. A short sentence is easy to remember."
+            hint={PASSWORD_HINT}
             value={password}
             onChange={setPassword}
           />

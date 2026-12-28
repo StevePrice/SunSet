@@ -1,8 +1,8 @@
 // The only module that reads or writes Journal entries. Every function takes the signed-in
 // user's ID and scopes its query to it, so one user can never see or change another's entries.
 import { isLevel, SCORER_VERSION, type Level } from "@sunset/scoring";
-import { and, desc, eq } from "drizzle-orm";
-import { entries, entryScores } from "@/db/schema";
+import { and, desc, eq, sql } from "drizzle-orm";
+import { copiedClips, entries, entryScores } from "@/db/schema";
 import type { Db } from "@/lib/db";
 import type { EntryInput, Location } from "@/lib/entry-input";
 import type { SkyMoment, SkyMomentSource } from "@/lib/sky-moment";
@@ -26,6 +26,19 @@ export type Entry = {
   photoWidth: number;
   photoHeight: number;
   createdAt: Date;
+  /** A sunset someone shared with this person, copied when they joined (Phase 4g); null otherwise. */
+  copy: EntryCopy | null;
+};
+
+export type EntryCopy = {
+  /** "Shared by Louise". */
+  sharedByName: string | null;
+  /** The sharer's story, read-only. */
+  sharedStory: string | null;
+  /** What this person added to the story on their link. */
+  addedStory: string | null;
+  /** They added something, typed or spoken. */
+  added: boolean;
 };
 
 const columns = {
@@ -43,6 +56,11 @@ const columns = {
   photoWidth: entries.photoWidth,
   photoHeight: entries.photoHeight,
   createdAt: entries.createdAt,
+  copiedAt: entries.copiedAt,
+  sharedByName: entries.sharedByName,
+  sharedStory: entries.sharedStory,
+  addedStory: entries.addedStory,
+  addedSpoken: sql<boolean>`exists (select 1 from ${copiedClips} where ${copiedClips.entryId} = ${entries.id} and ${copiedClips.role} = 'added')`,
 };
 
 function toEntry(row: {
@@ -60,10 +78,16 @@ function toEntry(row: {
   photoWidth: number;
   photoHeight: number;
   createdAt: Date;
+  copiedAt: Date | null;
+  sharedByName: string | null;
+  sharedStory: string | null;
+  addedStory: string | null;
+  addedSpoken: boolean;
 }): Entry {
-  const { location, skyMoment, skyMomentSource, ...rest } = row;
+  const { location, skyMoment, skyMomentSource, copiedAt, sharedByName, sharedStory, addedStory, addedSpoken, ...rest } = row;
   return {
     ...rest,
+    copy: copiedAt ? { sharedByName, sharedStory, addedStory, added: Boolean(addedStory) || addedSpoken } : null,
     location: location && { latitude: location.y, longitude: location.x },
     skyMoment: skyMoment === "sunrise" ? "sunrise" : "sunset",
     skyMomentSource: skyMomentSource === "time" || skyMomentSource === "person" ? skyMomentSource : "default",

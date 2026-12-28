@@ -5,7 +5,8 @@
   // bindings the smoke path uses in step with wrangler.jsonc.
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "sunset-e2e",
-  "main": ".open-next/worker.js",
+  // The same entry as wrangler.jsonc, so the smoke tests run the Worker that's deployed.
+  "main": "worker.ts",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
@@ -28,7 +29,9 @@
     "ADMIN_EMAILS": "smoke-admin@example.com",
     // e2e/start-server.mjs runs a small mailbox here; in development each email is posted to it,
     // so the tests read emails from their own file, not from the server's buffered output.
-    "E2E_MAILBOX_URL": "http://127.0.0.1:8799/"
+    "E2E_MAILBOX_URL": "http://127.0.0.1:8799/",
+    // Open to everyone here, so the smoke tests' account can use Explore.
+    "EXPLORE_OPEN": "true"
   },
   "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "sunset-photos" }],
   // Saving an entry queues a score; nothing consumes the queue here.

@@ -12,6 +12,8 @@ import { parseName } from "@/lib/people-input";
 import { hitRateLimit } from "@/lib/rate-limit";
 import { REACTION_KINDS, type PublicReactions, type ReactionKind } from "@/lib/reaction-input";
 import { createVisitor, friendName, getVisitorName, groupByFriend, MAX_VISITOR_CHANGES_PER_ENTRY, tally, type Afterglow } from "@/lib/reactions";
+import type { ResponseRow } from "@/lib/responses";
+import { afterSeen, windowed, type ResponseWindow } from "@/lib/response-window";
 import { MAX_SET_SIZE } from "@/lib/share-set-input";
 import { newShareId } from "@/lib/shares";
 
@@ -123,6 +125,88 @@ export async function getSetReplies(db: Db, userId: string, personName: string):
       .orderBy(asc(setNotes.updatedAt)),
   ]);
   return { ...groupByFriend(reactionRows, noteRows), inSet: new Set(sets.flatMap((s) => (s.visitorId ? [s.visitorId] : []))) };
+}
+
+/** A set with new replies (knowing when someone responds, PRD 6.9b; read by responses.ts). */
+export type SetWithNewReplies = {
+  id: string;
+  personName: string;
+  live: boolean;
+  closedAt: Date | null;
+  /** The set's first sunset, for the photo on the card and in the email. */
+  firstEntryId: string;
+  firstTakenAt: Date;
+  firstTimeZone: string | null;
+  rows: ResponseRow[];
+};
+
+/** The owner's sets with replies since Sunsets with [Name] was last opened, oldest replies first. */
+export async function newSetReplies(db: Db, userId: string, window: ResponseWindow): Promise<SetWithNewReplies[]> {
+  const owned = eq(shareSets.userId, userId);
+  const [reactionRows, noteRows] = await Promise.all([
+    db
+      .select({ targetId: setReactions.setId, visitorId: setReactions.visitorId, name: reactionVisitors.name, at: setReactions.createdAt, kind: setReactions.kind })
+      .from(setReactions)
+      .innerJoin(shareSets, eq(shareSets.id, setReactions.setId))
+      .innerJoin(reactionVisitors, eq(reactionVisitors.id, setReactions.visitorId))
+      .where(and(owned, afterSeen(setReactions.createdAt, shareSets.repliesSeenAt), ...windowed(setReactions.createdAt, window))),
+    db
+      .select({ targetId: setNotes.setId, visitorId: setNotes.visitorId, name: reactionVisitors.name, at: setNotes.updatedAt })
+      .from(setNotes)
+      .innerJoin(shareSets, eq(shareSets.id, setNotes.setId))
+      .innerJoin(reactionVisitors, eq(reactionVisitors.id, setNotes.visitorId))
+      .where(and(owned, afterSeen(setNotes.updatedAt, shareSets.repliesSeenAt), ...windowed(setNotes.updatedAt, window))),
+  ]);
+  const rows: ResponseRow[] = [
+    ...reactionRows.map((r) => ({ ...r, what: "reaction" as const, kind: r.kind as ReactionKind })),
+    ...noteRows.map((r) => ({ ...r, what: "note" as const })),
+  ].sort((a, b) => a.at.getTime() - b.at.getTime());
+  const ids = [...new Set(rows.map((r) => r.targetId))];
+  if (!ids.length) return [];
+  const sets = await db
+    .select({
+      id: shareSets.id,
+      personName: shareSets.personName,
+      stoppedAt: shareSets.stoppedAt,
+      closedAt: shareSets.replyCardClosedAt,
+      firstEntryId: entries.id,
+      firstTakenAt: entries.takenAt,
+      firstTimeZone: entries.timeZone,
+    })
+    .from(shareSets)
+    .innerJoin(shareSetEntries, eq(shareSetEntries.setId, shareSets.id))
+    .innerJoin(entries, eq(entries.id, shareSetEntries.entryId))
+    .where(and(owned, inArray(shareSets.id, ids)))
+    .orderBy(asc(shareSetEntries.position));
+  // The first sunset of each set (rows come in position order). A set whose sunsets were all
+  // deleted has nothing to show, so it has no notice.
+  const seen = new Set<string>();
+  return sets.flatMap((set) => {
+    if (seen.has(set.id)) return [];
+    seen.add(set.id);
+    return [
+      {
+        id: set.id,
+        personName: set.personName,
+        live: set.stoppedAt === null,
+        closedAt: set.closedAt,
+        firstEntryId: set.firstEntryId,
+        firstTakenAt: set.firstTakenAt,
+        firstTimeZone: set.firstTimeZone,
+        rows: rows.filter((r) => r.targetId === set.id),
+      },
+    ];
+  });
+}
+
+/** Opening Sunsets with [Name] sees every reply to the sets for that person so far. */
+export async function markSetRepliesSeen(db: Db, userId: string, personName: string, now = new Date()): Promise<void> {
+  await db.update(shareSets).set({ repliesSeenAt: now }).where(and(eq(shareSets.userId, userId), sameName(shareSets.personName, personName)));
+}
+
+/** × on a set's Journal card. */
+export async function closeSetReplyCard(db: Db, userId: string, setId: string, now = new Date()): Promise<void> {
+  await db.update(shareSets).set({ replyCardClosedAt: now }).where(and(eq(shareSets.id, setId), eq(shareSets.userId, userId)));
 }
 
 const ownedSets = (db: Db, userId: string) => db.select({ id: shareSets.id }).from(shareSets).where(eq(shareSets.userId, userId));

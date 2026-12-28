@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { existingAccountEmail, magicLinkEmail, sendEmail } from "./email";
+import { existingAccountEmail, magicLinkEmail, responseEmail, sendEmail } from "./email";
 
 const message = magicLinkEmail("sam@example.com", "https://www.sunsetsoulstories.com/x?token=a&b=<c>");
 
@@ -50,5 +50,42 @@ describe("email", () => {
     expect(s7.text).toContain("Choose a new password: https://www.sunsetsoulstories.com/sign-in?mode=forgot");
     expect(s7.text).toContain("Nothing has changed on your account.");
     expect(s7.text).not.toContain("If you didn't ask for this");
+  });
+
+  it("words the response email like K8, with the photo and a way to turn it off", () => {
+    const email = responseEmail("louise@example.com", {
+      headline: { text: "Steve loved your sunset", emoji: "❤️" },
+      title: "Lone Trees After the Fire",
+      imageUrl: "https://www.sunsetsoulstories.com/s/abc/photo",
+      also: "Steve also added to the story.",
+      others: 2,
+      action: "See what Steve sent",
+      url: "https://www.sunsetsoulstories.com/journal/e1/afterglow",
+      offUrl: "https://www.sunsetsoulstories.com/emails/off?u=u1&s=sig",
+    });
+    expect(email.subject).toBe("Steve loved your sunset");
+    expect(email.html).toContain("Steve loved your sunset ❤️");
+    expect(email.html).toContain('<img src="https://www.sunsetsoulstories.com/s/abc/photo" alt="Lone Trees After the Fire"');
+    expect(email.html).toContain(">See what Steve sent</a>");
+    expect(email.html).toContain(">Turn off these emails</a>");
+    expect(email.text).toContain("Steve also added to the story.");
+    expect(email.text).toContain("Friends responded to 2 more of your sunsets too. They're in your Journal.");
+    expect(email.text).toContain("Turn off these emails: https://www.sunsetsoulstories.com/emails/off?u=u1&s=sig");
+    expect(email.text).toContain("One email a day at most.");
+  });
+
+  it("leaves the photo out when the share link was stopped", () => {
+    const email = responseEmail("louise@example.com", {
+      headline: { text: "3 people responded to your sunset", emoji: null },
+      title: null,
+      imageUrl: null,
+      also: null,
+      others: 0,
+      action: "See what they sent",
+      url: "https://www.sunsetsoulstories.com/journal/e1/afterglow",
+      offUrl: "https://www.sunsetsoulstories.com/emails/off?u=u1&s=sig",
+    });
+    expect(email.html).not.toContain("/photo");
+    expect(email.text.startsWith("3 people responded to your sunset")).toBe(true);
   });
 });

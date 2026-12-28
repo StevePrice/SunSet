@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { withDrizzle } from "@/lib/db";
+import { CLAIM_COOKIE, parseClaimCookie } from "@/lib/claims";
+import { KEEP_COOKIE } from "@/lib/keep-cookie";
 import { listEntries } from "@/lib/entries";
 import { track } from "@/lib/analytics";
 import {
@@ -18,15 +20,25 @@ import {
 } from "@/lib/journal-view";
 import { hasPeopleIn, nameChips, namesByEntry } from "@/lib/people";
 import { reactionTotals } from "@/lib/reactions";
+import { newTag } from "@/lib/response-notice-text";
+import { listResponseNotices, responseTags } from "@/lib/responses";
 import { listSharedEntryIds } from "@/lib/shares";
+import { canSeeExplore } from "@/lib/explore-access";
+import { listFriendNotices, savedBy, savedLine } from "@/lib/friend-notices";
+import { FriendNoticeCard } from "@/components/friend-notice-card";
+import { SentBackNoticeCard } from "@/components/sent-back-notice-card";
+import { listSentBackNotices } from "@/lib/sent-backs";
 import { ButtonLink } from "@/components/button";
 import { LevelBadge } from "@/components/level-mark";
 import { Logo } from "@/components/logo";
 import { LocalDate } from "@/components/local-date";
 import { SunriseMark } from "@/components/sky-moment";
-import { AppHeader, BottomBar } from "@/components/app-nav";
+import { AppHeader } from "@/components/app-nav";
+import { BottomBar } from "@/components/bottom-bar";
 import { NameLink, WithLine } from "@/components/people";
 import { PhotoCard } from "@/components/photo-card";
+import { ResponseCard } from "@/components/response-card";
+import { copyStatus, SharedBy } from "@/components/shared-by";
 import { PhotoGrid } from "./photo-grid";
 import { RememberView } from "./remember-view";
 
@@ -42,17 +54,31 @@ export default async function JournalPage(props: PageProps<"/journal">) {
   if (!user.name.trim()) redirect("/welcome");
   const params = await props.searchParams;
   const cookieStore = await cookies();
+  // Claim your sunsets (Phase 4g): someone who signed in from a personal link sees its sunsets
+  // first, once. Sign-in always lands here, so this is the one place it's checked.
+  const claim = parseClaimCookie(cookieStore.get(CLAIM_COOKIE)?.value);
+  if (claim && !claim.offered) redirect("/claim");
+  // Save it to my Journal (Phase 4g, 1.4): the sunset a friend sent becomes their first entry.
+  if (cookieStore.get(KEEP_COOKIE)) redirect("/keep");
   const view = parseJournalView(params.view, cookieStore.get(JOURNAL_VIEW_COOKIE)?.value);
   const show = parseJournalShow(params.show, cookieStore.get(JOURNAL_SHOW_COOKIE)?.value);
-  const [all, reactions, shared, names, chips] = await withDrizzle((db) =>
+  const [all, reactions, shared, names, chips, notices, explore, friendNotices, saved, sentBackNotices] = await withDrizzle((db) =>
     Promise.all([
       listEntries(db, user.id),
       reactionTotals(db, user.id),
       listSharedEntryIds(db, user.id),
       namesByEntry(db, user.id),
       nameChips(db, user.id),
+      listResponseNotices(db, user.id),
+      canSeeExplore(db, user.id),
+      listFriendNotices(db, user.id),
+      savedBy(db, user.id),
+      listSentBackNotices(db, user.id),
     ]),
   );
+  // Knowing when someone responds (PRD 6.9b, K6): cards at the top, and a tag on each sunset.
+  const cards = notices.filter((n) => n.cardOpen);
+  const tags = responseTags(notices);
   // With people: the people check said yes, or there are names. Pure sky: neither, sunrises and
   // sunsets alike (PRD 6.11d: no sunrise filter for now).
   const filtered = show === "all" ? all : all.filter((e) => hasPeopleIn(e, names.get(e.id)) === (show === "people"));
@@ -64,7 +90,7 @@ export default async function JournalPage(props: PageProps<"/journal">) {
   if (params.best === "1") await track("show_best_toggled", user.id, { on: true, view, show });
   // Counts the filter being used (PRD 3: use of the With people filter), not plain visits.
   if (params.show === "people" || params.show === "pure") await track("journal_filtered", user.id, { show, view });
-  const alt = (entry: (typeof entries)[number]) => entry.title ?? entry.story ?? "A sunset from your Journal";
+  const alt = (entry: (typeof entries)[number]) => entry.title ?? entry.story ?? entry.copy?.sharedStory ?? "A sunset from your Journal";
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pt-4 pb-8">
@@ -74,6 +100,21 @@ export default async function JournalPage(props: PageProps<"/journal">) {
           <h1 className="font-serif text-title-1">Your Journal</h1>
           {all.length > 0 && view === "photos" && <p className="text-caption text-ink-muted">{photosCount(entries)}</p>}
         </div>
+        {cards.length + friendNotices.length + sentBackNotices.length > 0 && (
+          <ul aria-label="New from friends" className="flex flex-col gap-4">
+            {/* Phase 4g, 2.8: "Steve started a Journal with 8 of your sunsets together." */}
+            {friendNotices.map((notice) => (
+              <FriendNoticeCard key={notice.id} notice={notice} />
+            ))}
+            {/* Phase 4g, 2.8: "Steve sent you a sunset". */}
+            {sentBackNotices.map((notice) => (
+              <SentBackNoticeCard key={notice.newest.id} notice={notice} />
+            ))}
+            {cards.map((notice) => (
+              <ResponseCard key={`${notice.target.kind}-${notice.target.kind === "set" ? notice.target.setId : notice.target.entryId}`} notice={notice} />
+            ))}
+          </ul>
+        )}
         {all.length > 0 && (
           <>
             <ViewToggle view={view} show={show} />
@@ -138,7 +179,14 @@ export default async function JournalPage(props: PageProps<"/journal">) {
           </ButtonLink>
           <p className="text-caption text-ink-muted">A photo you took earlier works too.</p>
         </section>
-      ) : view === "photos" ? (
+      ) : null}
+      {/* A new person's empty Journal (PRD 6.14, K16). */}
+      {all.length === 0 && explore && (
+        <Link href="/explore" className="inline-flex min-h-12 items-center self-center text-label font-bold underline">
+          See sunsets from other people
+        </Link>
+      )}
+      {entries.length === 0 ? null : view === "photos" ? (
         <PhotoGrid
           photos={entries.map((entry) => ({
             id: entry.id,
@@ -155,7 +203,16 @@ export default async function JournalPage(props: PageProps<"/journal">) {
             const count = reactions.get(entry.id) ?? 0;
             const place = entry.placeName;
             const reactionText = count ? `${count} ${count === 1 ? "reaction" : "reactions"}` : null;
-            const status = shared.has(entry.id) ? ["Shared", reactionText].filter(Boolean).join(" · ") : reactionText;
+            const status = [
+              entry.copy && copyStatus(entry.copy),
+              shared.has(entry.id) ? ["Shared", reactionText].filter(Boolean).join(" · ") : reactionText,
+              savedLine(saved.get(entry.id) ?? []),
+            ]
+              .filter(Boolean)
+              .join(" · ");
+            // A copy (Phase 4g): his own story if he wrote one, else the sharer's.
+            const story = entry.story ?? entry.copy?.sharedStory ?? null;
+            const responders = tags.get(entry.id);
             return (
               <li key={entry.id}>
                 <Link href={`/journal/${entry.id}`} className="group flex flex-col gap-2">
@@ -167,6 +224,11 @@ export default async function JournalPage(props: PageProps<"/journal">) {
                     loading="lazy"
                     className="group-hover:opacity-90"
                   />
+                  {responders && (
+                    <span className="mt-1 self-start rounded-ss-pill bg-reaction-selected px-3 py-1 text-caption font-bold text-on-reaction">
+                      {newTag(responders)}
+                    </span>
+                  )}
                   <span className="mt-1 text-caption text-ink-muted">
                     <LocalDate iso={entry.takenAt.toISOString()} timeZone={entry.timeZone} />
                     <SunriseMark moment={entry.skyMoment} />
@@ -175,8 +237,9 @@ export default async function JournalPage(props: PageProps<"/journal">) {
                   {/* Rarity levels: Special and up, on its own line under the date and place. */}
                   {entry.level != null && entry.level >= 1 && <LevelBadge level={entry.level} size="sm" className="self-start" />}
                   {entry.title && <span className="font-serif text-title-3">{entry.title}</span>}
+                  {entry.copy && <SharedBy copy={entry.copy} />}
                   <WithLine names={names.get(entry.id) ?? []} />
-                  {entry.story && <span className="ss-story line-clamp-3 whitespace-pre-line text-ink-story">{entry.story}</span>}
+                  {story && <span className="ss-story line-clamp-3 whitespace-pre-line text-ink-story">{story}</span>}
                   {status && <span className="text-caption text-ink-muted">{status}</span>}
                 </Link>
               </li>

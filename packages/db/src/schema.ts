@@ -1,7 +1,7 @@
 // Drizzle table definitions. `entries` is the Journal; Better Auth owns users, sessions, accounts, verifications and
 // rate_limits (field names follow its core schema; table names are plural via `usePlural`).
 import { sql } from "drizzle-orm";
-import { bigint, boolean, index, integer, jsonb, numeric, pgTable, primaryKey, smallint, text, timestamp, unique, uniqueIndex } from "drizzle-orm/pg-core";
+import { type AnyPgColumn, bigint, boolean, index, integer, jsonb, numeric, pgTable, primaryKey, smallint, text, timestamp, unique, uniqueIndex } from "drizzle-orm/pg-core";
 import { point4326 } from "./point";
 
 const timestamps = {
@@ -33,6 +33,16 @@ export const users = pgTable("users", {
   // when the quiet "How levels work" link was tapped (it then stops showing).
   firstLevelEntryId: text("first_level_entry_id"),
   howLevelsTappedAt: timestamp("how_levels_tapped_at", { withTimezone: true }),
+  // "Want an email when someone responds?" (MVP PRD 6.9b, decided December 26, 2026): asked once,
+  // after the first share; no until they say yes. Separate from the two friend emails (Phase 4g).
+  // One email a day at most: when the last one went, and the time it covered responses up to.
+  responseEmails: boolean("response_emails").notNull().default(false),
+  responseEmailAskedAt: timestamp("response_email_asked_at", { withTimezone: true }),
+  responseEmailSentAt: timestamp("response_email_sent_at", { withTimezone: true }),
+  responseEmailsThrough: timestamp("response_emails_through", { withTimezone: true }),
+  // The friend emails (Phase 4g, Build Spec 1.5): "Steve started his Journal with your sunsets" and
+  // "Steve sent you a sunset". On to start; each email has a Turn off these emails link.
+  friendEmails: boolean("friend_emails").notNull().default(true),
   ...timestamps,
 });
 
@@ -149,9 +159,62 @@ export const entries = pgTable(
     levelSeen: smallint("level_seen"),
     photoWidth: integer("photo_width").notNull(),
     photoHeight: integer("photo_height").notNull(),
+    // A copy (Phase 4g, Claim your sunsets): a sunset someone shared with this person, copied into
+    // their Journal when they joined. It's theirs to keep: the original can be deleted and the copy
+    // stays. Copied: the photo, title, date, town, Sunrise or Sunset, the sharer's story (read-only)
+    // and what this person added to the story. Never the exact location, names, other friends'
+    // replies or the score; copies are never scored or sent to AI. `copied_at` marks a copy.
+    copiedAt: timestamp("copied_at", { withTimezone: true }),
+    copiedFromEntryId: text("copied_from_entry_id").references((): AnyPgColumn => entries.id, { onDelete: "set null" }),
+    sharedByUserId: text("shared_by_user_id").references(() => users.id, { onDelete: "set null" }),
+    sharedByName: text("shared_by_name"),
+    sharedStory: text("shared_story"),
+    // "What you added": the words this person sent with Add to the story (4f-4).
+    addedStory: text("added_story"),
+    // Knowing when someone responds (MVP PRD 6.9b): reactions, notes and additions after
+    // `responses_seen_at` are new (the "New reaction" tag and the dot on the Journal tab) until the
+    // owner opens the sunset; the Journal card also goes when closed with ×.
+    responsesSeenAt: timestamp("responses_seen_at", { withTimezone: true }),
+    responseCardClosedAt: timestamp("response_card_closed_at", { withTimezone: true }),
+    // Explore (MVP PRD 6.14): the child check, run by AI the first time the owner taps Post.
+    // "none", or "possible" (it may show a child: held back). "cleared" when Louise or Steve look
+    // again and find no child. Never sent anywhere else; null until checked.
+    childCheck: text("child_check"),
+    childCheckedAt: timestamp("child_checked_at", { withTimezone: true }),
     ...timestamps,
   },
-  (table) => [index("entries_user_taken_at_idx").on(table.userId, table.takenAt.desc())],
+  (table) => [
+    index("entries_user_taken_at_idx").on(table.userId, table.takenAt.desc()),
+    // One copy of a sunset per person, however many links bring it.
+    uniqueIndex("entries_user_copied_from_idx")
+      .on(table.userId, table.copiedFromEntryId)
+      .where(sql`${table.copiedFromEntryId} is not null`),
+  ],
+);
+
+// The recordings that come with a copy (Phase 4g): the sharer telling the story ("owner", only
+// when their voice was included on the link) and this person's own Add to the story recording
+// ("added"). Copied files, private in R2 at entries/{userId}/{entryId}/copied/{id}.{ext}, so the
+// sharer deleting theirs never removes these.
+export const copiedClips = pgTable(
+  "copied_clips",
+  {
+    id: text("id").primaryKey(),
+    entryId: text("entry_id")
+      .notNull()
+      .references(() => entries.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: text("role").notNull(),
+    r2Key: text("r2_key").notNull(),
+    contentType: text("content_type").notNull(),
+    durationMs: integer("duration_ms").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    position: integer("position").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("copied_clips_entry_idx").on(table.entryId, table.role, table.position)],
 );
 
 // Towns and cities from GeoNames (cities with 1,000+ people, CC BY 4.0), for turning a photo's
@@ -242,6 +305,9 @@ export const shareRecipients = pgTable(
     includeVoice: boolean("include_voice").notNull().default(false),
     // The reaction visitor made the first time they reacted, so "I was there!" can be shown as theirs.
     visitorId: text("visitor_id").references(() => reactionVisitors.id, { onDelete: "set null" }),
+    // Claim your sunsets (Phase 4g): the account this sunset was copied to. Claimed once.
+    claimedUserId: text("claimed_user_id").references(() => users.id, { onDelete: "set null" }),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [uniqueIndex("share_recipients_share_name_idx").on(table.shareId, sql`lower(${table.name})`)],
@@ -429,7 +495,13 @@ export const shareSets = pgTable(
     timeZone: text("time_zone").notNull(),
     // The reaction visitor the named person became the first time they replied (shown as theirs).
     visitorId: text("visitor_id").references(() => reactionVisitors.id, { onDelete: "set null" }),
+    // Claim your sunsets (Phase 4g): the account the set's sunsets were copied to.
+    claimedUserId: text("claimed_user_id").references(() => users.id, { onDelete: "set null" }),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
     stoppedAt: timestamp("stopped_at", { withTimezone: true }),
+    // Replies to the set are new until the owner opens Sunsets with [Name] (as for entries).
+    repliesSeenAt: timestamp("replies_seen_at", { withTimezone: true }),
+    replyCardClosedAt: timestamp("reply_card_closed_at", { withTimezone: true }),
     ...timestamps,
   },
   (table) => [
@@ -572,4 +644,190 @@ export const calibrationVotes = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index("calibration_votes_param_idx").on(table.param, table.raterId)],
+);
+
+// Explore (MVP PRD 6.14, plan in sunset-soul-plan-explore.md): a sunset its owner chose to post for
+// everyone signed in to Sunset Soul. One per sunset. A post shows the photo, title, date, the
+// owner's first name and the town, and the story only when `with_story`; the title and story are
+// read from the sunset, so an edit shows at once. Removing it deletes the row; deleting the sunset
+// or the account takes it too.
+// - status "live": on Explore. "held": it didn't pass a check (`hold_reason`: child, not_sunset,
+//   unsafe or unchecked); only the owner sees it, and they can ask Louise and Steve to look again
+//   (`look_again_at`). "hidden": Louise or Steve took it off Explore.
+export const explorePosts = pgTable(
+  "explore_posts",
+  {
+    id: text("id").primaryKey(),
+    entryId: text("entry_id")
+      .notNull()
+      .unique()
+      .references(() => entries.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    withStory: boolean("with_story").notNull(),
+    status: text("status").notNull(),
+    holdReason: text("hold_reason"),
+    // The owner checked "There are no children in this photo" (K11), when the AI saw people.
+    peopleConfirmedAt: timestamp("people_confirmed_at", { withTimezone: true }),
+    lookAgainAt: timestamp("look_again_at", { withTimezone: true }),
+    // When it went live: Explore's order, newest first.
+    postedAt: timestamp("posted_at", { withTimezone: true }),
+    // Knowing when someone responds (6.9b): Explore reactions after this are new, until the owner
+    // opens the sunset; the Journal card also goes when closed with ×.
+    reactionsSeenAt: timestamp("reactions_seen_at", { withTimezone: true }),
+    reactionCardClosedAt: timestamp("reaction_card_closed_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [index("explore_posts_live_idx").on(table.postedAt.desc()).where(sql`${table.status} = 'live'`)],
+);
+
+// A reaction on Explore, from someone signed in: the same four kinds as the Share Page. Everyone
+// sees how many, never who, including the person who posted (6.14).
+export const exploreReactions = pgTable(
+  "explore_reactions",
+  {
+    postId: text("post_id")
+      .notNull()
+      .references(() => explorePosts.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.postId, table.userId, table.kind] })],
+);
+
+// Report this sunset (MVP PRD 6.14, K13 to K15): one per person per post. A reported post is
+// hidden from the person who reported it at once; Louise and Steve look within a day and keep it
+// (resolution "kept") or hide it ("hidden"). The owner is never told who reported it.
+export const exploreReports = pgTable(
+  "explore_reports",
+  {
+    id: text("id").primaryKey(),
+    postId: text("post_id")
+      .notNull()
+      .references(() => explorePosts.id, { onDelete: "cascade" }),
+    reporterId: text("reporter_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // child | unkind | not_sunset | not_theirs | other
+    reason: text("reason").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    resolution: text("resolution"),
+  },
+  (table) => [uniqueIndex("explore_reports_post_reporter_idx").on(table.postId, table.reporterId)],
+);
+
+// Block (K13): neither person sees the other's sunsets on Explore. The blocked person isn't told.
+export const exploreBlocks = pgTable(
+  "explore_blocks",
+  {
+    blockerId: text("blocker_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    blockedId: text("blocked_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.blockerId, table.blockedId] }), index("explore_blocks_blocked_idx").on(table.blockedId)],
+);
+
+// Notices for the owner from Friends Become Users (Phase 4g, Build Spec 1.3 and 2.8): "Steve
+// started his Journal with 8 of your sunsets together." One per claim. The card shows at the top
+// of the Journal until dismissed with × or "Not Steve?" (which also tells the team).
+// `person_name` is the name Louise used on the links (for Sunsets with Steve); `friend_name` is
+// the first name on Steve's new account.
+export const friendNotices = pgTable(
+  "friend_notices",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // friend_joined (Send Louise a sunset adds sent_back)
+    kind: text("kind").notNull(),
+    friendUserId: text("friend_user_id").references(() => users.id, { onDelete: "set null" }),
+    friendName: text("friend_name").notNull(),
+    personName: text("person_name").notNull(),
+    count: integer("count").notNull(),
+    // One of the owner's sunsets the friend saved, for the card's photo.
+    photoEntryId: text("photo_entry_id").references(() => entries.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    dismissedAt: timestamp("dismissed_at", { withTimezone: true }),
+    notThemAt: timestamp("not_them_at", { withTimezone: true }),
+  },
+  (table) => [index("friend_notices_user_idx").on(table.userId, table.createdAt.desc())],
+);
+
+// A sunset sent back (Phase 4g, Build Spec 1.4): a friend with a share link replies with a sunset of
+// their own, and its story. No account needed. The photo is stored only after the server has
+// re-encoded it without its metadata, so no location is ever kept; only the time it was taken and
+// the friend's time zone, for the Sunrise or Sunset label if they save it. Seen only by the owner.
+//
+// A row with no `sent_at` holds a recording the friend made before tapping Send (one per share and
+// visitor, like story_additions); the owner never sees it. The row stays when the owner deletes the
+// sunset it replied to (it lives in Sent to you), and when the link is stopped.
+export const sentBacks = pgTable(
+  "sent_backs",
+  {
+    id: text("id").primaryKey(),
+    ownerUserId: text("owner_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    shareId: text("share_id").references(() => shares.id, { onDelete: "set null" }),
+    entryId: text("entry_id").references(() => entries.id, { onDelete: "set null" }),
+    visitorId: text("visitor_id")
+      .notNull()
+      .references(() => reactionVisitors.id, { onDelete: "cascade" }),
+    // The friend's first name when they sent it.
+    name: text("name"),
+    photoR2Key: text("photo_r2_key"),
+    photoWidth: integer("photo_width"),
+    photoHeight: integer("photo_height"),
+    storyText: text("story_text"),
+    clipR2Key: text("clip_r2_key"),
+    clipContentType: text("clip_content_type"),
+    clipDurationMs: integer("clip_duration_ms"),
+    clipSizeBytes: integer("clip_size_bytes"),
+    // What speech-to-text heard, before the friend changed anything.
+    transcript: text("transcript"),
+    takenAt: timestamp("taken_at", { withTimezone: true }),
+    timeZone: text("time_zone"),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    // The friend saved it to their own Journal (Keeping it).
+    savedEntryId: text("saved_entry_id").references(() => entries.id, { onDelete: "set null" }),
+    // The owner deleted it.
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    // Receiving it (Build Spec 2.8–2.11): the owner opened it, closed its Journal card with ×, and
+    // was emailed about it.
+    seenAt: timestamp("seen_at", { withTimezone: true }),
+    noticeClosedAt: timestamp("notice_closed_at", { withTimezone: true }),
+    emailedAt: timestamp("emailed_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [
+    index("sent_backs_owner_idx").on(table.ownerUserId, table.sentAt.desc()),
+    index("sent_backs_visitor_idx").on(table.visitorId, table.sentAt),
+    uniqueIndex("sent_backs_draft_unique")
+      .on(table.shareId, table.visitorId)
+      .where(sql`${table.sentAt} is null`),
+  ],
+);
+
+// The owner's reactions to a sunset sent back (Build Spec 1.4, 2.9): "Let Steve know you loved it",
+// the four Share Page kinds. Seen by the owner and, once they have a Journal, the sender.
+export const sentBackReactions = pgTable(
+  "sent_back_reactions",
+  {
+    sentBackId: text("sent_back_id")
+      .notNull()
+      .references(() => sentBacks.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.sentBackId, table.kind] })],
 );

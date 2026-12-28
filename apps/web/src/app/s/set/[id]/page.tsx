@@ -4,8 +4,8 @@ import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { HearYourVoice } from "@/app/journal/[id]/recording";
+import { JoinFooter } from "../../join-footer";
 import { Reactions } from "@/app/s/[id]/reactions";
-import { Logo } from "@/components/logo";
 import { PhotoCard } from "@/components/photo-card";
 import { ReadMore } from "@/components/read-more";
 import { anonymous, isBot, track } from "@/lib/analytics";
@@ -104,18 +104,7 @@ export default async function SharedSetPage(props: PageProps<"/s/set/[id]">) {
         initialAddition={null}
         ownerName={set.ownerName}
       />
-      <footer className="mt-4 flex flex-col items-start gap-3 border-t border-divider pt-5">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-caption text-ink-muted">Shared from</span>
-          <Logo width={132} />
-        </p>
-        {/* PRD 6.12a: what Sunset Soul is, in one sentence, before the link. */}
-        <p className="font-serif text-title-3">Keep your sunsets and the stories behind them.</p>
-        {/* A plain link, not <Link>: prefetching would count as a tap. */}
-        <a href={`/s/set/${id}/join`} className="inline-flex min-h-12 items-center text-label underline">
-          Start your own sunset Journal
-        </a>
-      </footer>
+      <JoinFooter joinHref={`/s/set/${id}/join`} claim={{ kind: "set", setId: id }} />
     </main>
   );
 }

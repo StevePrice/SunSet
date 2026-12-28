@@ -10,11 +10,17 @@ import { inviteCardOpen, markInviteCardShown } from "@/lib/invites";
 import { REACTION_KINDS, REACTION_LABELS, reactionLabel } from "@/lib/reaction-input";
 import { getAfterglow } from "@/lib/reactions";
 import { namesForEntry } from "@/lib/people";
+import { entryHasStory } from "@/lib/share-message";
+import { markEntryResponsesSeen } from "@/lib/responses";
 import { listClips } from "@/lib/story/clips";
 import { ButtonLink } from "@/components/button";
 import { getShareForEntry, recipientVisitorIds, shareVoiceLinks } from "@/lib/shares";
 import { LocalDate } from "@/components/local-date";
-import { AppHeader, BottomBar } from "@/components/app-nav";
+import { AppHeader } from "@/components/app-nav";
+import { savedBy } from "@/lib/friend-notices";
+import { markSentBacksSeen, sentBacksForEntry } from "@/lib/sent-backs";
+import { SentBackPanel } from "@/components/sent-back-panel";
+import { BottomBar } from "@/components/bottom-bar";
 import { InviteCard } from "@/components/invite-card";
 import { PhotoCard } from "@/components/photo-card";
 import { ReactionIcon } from "@/components/reaction-icons";
@@ -35,12 +41,16 @@ export default async function AfterglowPage(props: PageProps<"/journal/[id]/afte
   const found = await withDrizzle(async (db) => {
     const entry = await getEntry(db, user.id, id);
     if (!entry) return null;
-    const [afterglow, share, names, clips, additions] = await Promise.all([
+    const [afterglow, share, names, clips, additions, saved, sentBacks] = await Promise.all([
       getAfterglow(db, user.id, id),
       getShareForEntry(db, user.id, id),
       namesForEntry(db, user.id, id),
       listClips(db, user.id, id),
       listAdditions(db, user.id, id),
+      savedBy(db, user.id, [id]),
+      sentBacksForEntry(db, user.id, id),
+      // What friends sent is on this screen, so it's all seen now (PRD 6.9b).
+      markEntryResponsesSeen(db, user.id, id),
     ]);
     const [inPhoto, voice] = share
       ? await Promise.all([recipientVisitorIds(db, share.id), shareVoiceLinks(db, share.id)])
@@ -49,6 +59,8 @@ export default async function AfterglowPage(props: PageProps<"/journal/[id]/afte
     const askFirst = names.length > 0 || clips.length > 0;
     // A happy moment: a friend has reacted, written back or added to the story.
     const friendResponded = (afterglow?.people.length ?? 0) > 0 || additions.length > 0;
+    // Sunsets sent back for this one (Phase 4g, 2.9) are on screen, so they're not new any more.
+    await markSentBacksSeen(db, user.id, sentBacks.map((s) => s.id));
     const invite = friendResponded && (await inviteCardOpen(db, user.id));
     const firstInvite = invite && (await markInviteCardShown(db, user.id));
     return (
@@ -62,12 +74,15 @@ export default async function AfterglowPage(props: PageProps<"/journal/[id]/afte
         additions,
         invite,
         firstInvite,
+        savedNames: saved.get(id) ?? [],
+        sentBacks,
       }
     );
   });
   if (!found) notFound();
-  const { entry, afterglow, share, inPhoto, voice, askFirst, additions, invite, firstInvite } = found;
+  const { entry, afterglow, share, inPhoto, voice, askFirst, additions, invite, firstInvite, savedNames, sentBacks } = found;
   if (firstInvite) await track("invite_card_shown", user.id);
+  if ((await props.searchParams).from === "notice") await track("response_card_opened", user.id, { set: false });
   const { env } = await getCloudflareContext({ async: true });
 
   return (
@@ -80,7 +95,18 @@ export default async function AfterglowPage(props: PageProps<"/journal/[id]/afte
 
       <div className="flex items-center gap-4">
         <PhotoCard src={`/api/photos/${entry.id}/thumb`} alt="" square corners="sm" className="w-20 shrink-0" />
-        <p className="font-serif text-title-3">{entry.title ?? <LocalDate iso={entry.takenAt.toISOString()} timeZone={entry.timeZone} />}</p>
+        <div className="flex flex-col gap-1">
+          <p className="font-serif text-title-3">{entry.title ?? <LocalDate iso={entry.takenAt.toISOString()} timeZone={entry.timeZone} />}</p>
+          {/* Phase 4g, 2.9: someone started a Journal with it. */}
+          {savedNames.map((name) => (
+            <p key={name} className="flex items-center gap-1 text-caption text-ink-muted">
+              <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              {name} saved this to their own Journal
+            </p>
+          ))}
+        </div>
       </div>
 
       {invite && (
@@ -104,10 +130,15 @@ export default async function AfterglowPage(props: PageProps<"/journal/[id]/afte
         ))}
       </dl>
 
+      {sentBacks.map((sentBack) => (
+        <SentBackPanel key={sentBack.id} sentBack={sentBack} back={`/journal/${entry.id}/afterglow`} />
+      ))}
+
       <AddedToStory entryId={entry.id} additions={additions} headingClass="font-serif text-title-2" />
 
       {afterglow.people.length === 0 ? (
-        additions.length === 0 && (
+        additions.length === 0 &&
+        sentBacks.length === 0 && (
           <p className="text-ink-muted">
             No reactions yet. When friends react to your share link or add to the story, you&apos;ll see it here.
           </p>
@@ -149,7 +180,7 @@ export default async function AfterglowPage(props: PageProps<"/journal/[id]/afte
               Share again
             </ButtonLink>
           ) : (
-            <ShareButton entryId={entry.id} initialUrl={`${env.BETTER_AUTH_URL}/s/${share.id}`} label="Share again" />
+            <ShareButton entryId={entry.id} initialUrl={`${env.BETTER_AUTH_URL}/s/${share.id}`} label="Share again" hasStory={entryHasStory(entry)} />
           )}
           <LinkSettings entryId={entry.id} share={{ url: `${env.BETTER_AUTH_URL}/s/${share.id}`, place: share.place }} voice={voice} />
         </>
@@ -161,7 +192,7 @@ export default async function AfterglowPage(props: PageProps<"/journal/[id]/afte
               Share
             </ButtonLink>
           ) : (
-            <ShareButton entryId={entry.id} initialUrl={null} />
+            <ShareButton entryId={entry.id} initialUrl={null} hasStory={entryHasStory(entry)} />
           )}
         </section>
       )}

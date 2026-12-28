@@ -7,6 +7,7 @@ import { Button } from "@/components/button";
 import { PasswordField } from "@/components/password-field";
 import { noticeClass } from "@/components/styles";
 import { authClient } from "@/lib/auth-client";
+import { PASSWORD_HINT, passwordProblem } from "@/lib/password-rules";
 import { LINK_EXPIRED, signInMessage } from "@/lib/sign-in-messages";
 
 // S5 Choose a new password (Sign In Build Spec, Part 2, picture 43), from the reset email. The
@@ -40,6 +41,8 @@ export function ResetPasswordForm() {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
+    const problem = passwordProblem(password);
+    if (problem) return setError(problem);
     setBusy(true);
     setError(null);
     const result = await authClient.resetPassword({ newPassword: password, token: token! }).catch(() => ({ error: { status: 0 } }));
@@ -72,8 +75,7 @@ export function ResetPasswordForm() {
       <PasswordField
         label="New password"
         autoComplete="new-password"
-        minLength={10}
-        hint="At least 10 characters. A short sentence is easy to remember."
+        hint={PASSWORD_HINT}
         value={password}
         onChange={setPassword}
         autoFocus

@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { Logo } from "@/components/logo";
 import { PhotoCard } from "@/components/photo-card";
 import { ReadMore } from "@/components/read-more";
 import { anonymous, isBot, shareFacts, track } from "@/lib/analytics";
@@ -13,11 +12,13 @@ import { CARD_HEIGHT, CARD_WIDTH, cardContent, cardVersion, shareByline } from "
 import { parseVisitorId, VISITOR_COOKIE } from "@/lib/reaction-input";
 import { getMyAddition } from "@/lib/additions";
 import { getPublicReactions } from "@/lib/reactions";
+import { canSendBack } from "@/lib/sent-backs";
 import { getPublicShare, getRecipient, parseRecipientToken, type Recipient } from "@/lib/shares";
 import { listClips } from "@/lib/story/clips";
 import { formatDuration } from "@/lib/story/voice";
 import { HearYourVoice } from "@/app/journal/[id]/recording";
 import { fitWithin, SHARE_PHOTO_EDGE } from "@/lib/photo-size";
+import { JoinFooter } from "../join-footer";
 import { Reactions } from "./reactions";
 
 // A shared sunset, readable by anyone with the link and no account. Not indexed by search engines.
@@ -62,8 +63,13 @@ export default async function SharedSunsetPage(props: PageProps<"/s/[id]">) {
   const visitorId = parseVisitorId((await cookies()).get(VISITOR_COOKIE)?.value);
   const token = tokenFrom(await props.searchParams);
   const recipient = await loadRecipient(id, token);
-  const [reactions, clips, addition] = await withDrizzle((db) =>
-    Promise.all([getPublicReactions(db, id, visitorId), listClips(db, share.ownerId, share.entryId), getMyAddition(db, id, visitorId)]),
+  const [reactions, clips, addition, canSend] = await withDrizzle((db) =>
+    Promise.all([
+      getPublicReactions(db, id, visitorId),
+      listClips(db, share.ownerId, share.entryId),
+      getMyAddition(db, id, visitorId),
+      canSendBack(db, visitorId),
+    ]),
   );
   if (!reactions) notFound();
   // Share my story: the personal link's own choice, else the normal link's. Deleting the
@@ -103,7 +109,18 @@ export default async function SharedSunsetPage(props: PageProps<"/s/[id]">) {
           subtitle={formatDuration(clips.reduce((total, c) => total + c.durationMs, 0))}
         />
       )}
-      {share.story && <ReadMore text={share.story} className="ss-story whitespace-pre-wrap text-ink-story" />}
+      {share.story ? (
+        <ReadMore text={share.story} className="ss-story whitespace-pre-wrap text-ink-story" />
+      ) : (
+        // A sunset someone shared with the owner, shared on without a story of their own (Phase 4g):
+        // the story it came with, labelled as theirs.
+        share.sharedStory && (
+          <div className="flex flex-col gap-1">
+            <p className="text-label font-bold">{share.sharedByName ?? "A friend"}&apos;s story</p>
+            <ReadMore text={share.sharedStory} className="ss-story whitespace-pre-wrap text-ink-story" />
+          </div>
+        )
+      )}
       <hr className="border-divider" />
       <Reactions
         shareId={id}
@@ -111,19 +128,9 @@ export default async function SharedSunsetPage(props: PageProps<"/s/[id]">) {
         initialAddition={addition}
         ownerName={share.ownerName}
         recipientToken={recipient ? token : null}
+        sendBack={{ href: `/s/${id}/send${voiceQuery}`, photoSrc: `/s/${id}/photo`, ownerName: share.ownerName, limited: !canSend }}
       />
-      <footer className="mt-4 flex flex-col items-start gap-3 border-t border-divider pt-5">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-caption text-ink-muted">Shared from</span>
-          <Logo width={132} />
-        </p>
-        {/* PRD 6.12a: what Sunset Soul is, in one sentence, before the link. */}
-        <p className="font-serif text-title-3">Keep your sunsets and the stories behind them.</p>
-        {/* A plain link, not <Link>: prefetching would count as a tap. */}
-        <a href={`/s/${id}/join${voiceQuery}`} className="inline-flex min-h-12 items-center text-label underline">
-          Start your own sunset Journal
-        </a>
-      </footer>
+      <JoinFooter joinHref={`/s/${id}/join${voiceQuery}`} claim={recipient && token ? { kind: "share", shareId: id, token } : null} shareId={id} />
     </main>
   );
 }
