@@ -3,12 +3,13 @@ import { notFound, redirect } from "next/navigation";
 import { track } from "@/lib/analytics";
 import { getCurrentUser } from "@/lib/auth";
 import { withDrizzle } from "@/lib/db";
-import { EXPLORE_PAGE_SIZE, listExplore, parseShow } from "@/lib/explore";
+import { EXPLORE_PAGE_SIZE, listExplore, parseShow, type ExploreListItem } from "@/lib/explore";
 import { canSeeExplore } from "@/lib/explore-access";
 import { AppHeader } from "@/components/app-nav";
 import { BottomBar } from "@/components/bottom-bar";
 import { buttonClass } from "@/components/button";
-import { ExploreCard, NewSunsetPrompt } from "@/components/explore-card";
+import { ExplorePhoto, ExploreWords, NewSunsetPrompt } from "@/components/explore-card";
+import { ExploreReactionRow } from "@/components/explore-reaction-row";
 import { noticeClass } from "@/components/styles";
 
 export const metadata = { title: "Explore · Sunset Soul" };
@@ -24,6 +25,9 @@ export default async function ExplorePage(props: PageProps<"/explore">) {
   if (!found) notFound();
   const { items, more } = found;
   await track(show > EXPLORE_PAGE_SIZE ? "explore_show_more" : "explore_opened", user.id, { shown: items.length });
+  const href = (id: string) => `/explore/${id}${show > EXPLORE_PAGE_SIZE ? `?show=${show}` : ""}`;
+  // A fresh row when the page brings new counts (after Back from an opened sunset, say).
+  const reactionKey = (item: ExploreListItem) => `${item.id}:${item.mine.join()}:${JSON.stringify(item.counts)}`;
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pt-4 pb-8">
@@ -43,9 +47,16 @@ export default async function ExplorePage(props: PageProps<"/explore">) {
           {items.map((item) => (
             // Each sunset's anchor, so Back from it returns to the same place in the list.
             <li key={item.id} id={`p-${item.id}`} className="scroll-mt-4">
-              <Link href={`/explore/${item.id}${show > EXPLORE_PAGE_SIZE ? `?show=${show}` : ""}`} className="group flex flex-col gap-2">
-                <ExploreCard item={item} photoSrc={`/api/explore/${item.id}/display`} />
-              </Link>
+              {/* The photo and the words open the sunset; the reactions between them count at once (#99, M7). */}
+              <div className="flex flex-col gap-1">
+                <Link href={href(item.id)} tabIndex={-1} aria-hidden>
+                  <ExplorePhoto item={item} photoSrc={`/api/explore/${item.id}/display`} />
+                </Link>
+                <ExploreReactionRow key={reactionKey(item)} postId={item.id} initialCounts={item.counts} initialMine={item.mine} own={item.own} />
+                <Link href={href(item.id)} className="flex flex-col gap-2">
+                  <ExploreWords item={item} />
+                </Link>
+              </div>
             </li>
           ))}
         </ul>

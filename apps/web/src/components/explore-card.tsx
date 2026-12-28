@@ -12,27 +12,18 @@ export function reactionsText(n: number): string | null {
   return n ? `${n} ${n === 1 ? "reaction" : "reactions"}` : null;
 }
 
-/**
- * A sunset on Explore (K1, K10), and the preview in Before you post (K3): the photo, then the
- * first name and town, the date, the title and the first lines of the story. Nothing on the photo,
- * and no level or score.
- */
-export function ExploreCard({
-  item,
-  photoSrc,
-  showDate = true,
-  reactions = true,
-}: {
-  item: Pick<ExploreItem, "firstName" | "placeName" | "takenAt" | "timeZone" | "title" | "story" | "photoWidth" | "photoHeight" | "reactionCount">;
-  photoSrc: string;
-  showDate?: boolean;
-  reactions?: boolean;
-}) {
-  const count = reactions ? reactionsText(item.reactionCount) : null;
+type CardItem = Pick<ExploreItem, "firstName" | "placeName" | "takenAt" | "timeZone" | "title" | "story" | "photoWidth" | "photoHeight" | "reactionCount">;
+
+/** The photo of a sunset on Explore. Nothing on it, and no level or score. */
+export function ExplorePhoto({ item, photoSrc }: { item: CardItem; photoSrc: string }) {
+  return <PhotoCard src={photoSrc} alt={item.title ?? item.story ?? "A sunset on Explore"} width={item.photoWidth} height={item.photoHeight} loading="lazy" />;
+}
+
+/** Under the photo: the first name and town, the date, the title and the first lines of the story. */
+export function ExploreWords({ item, showDate = true }: { item: CardItem; showDate?: boolean }) {
   return (
     <>
-      <PhotoCard src={photoSrc} alt={item.title ?? item.story ?? "A sunset on Explore"} width={item.photoWidth} height={item.photoHeight} loading="lazy" />
-      <span className="mt-1">
+      <span>
         <span className="font-bold">{item.firstName}</span>
         {item.placeName && ` · ${item.placeName}`}
       </span>
@@ -43,7 +34,6 @@ export function ExploreCard({
       )}
       {item.title && <span className="font-serif text-title-3">{item.title}</span>}
       {item.story && <span className="ss-story line-clamp-3 whitespace-pre-line text-ink-story">{item.story}</span>}
-      {count && <span className="text-caption text-ink-muted">{count}</span>}
     </>
   );
 }

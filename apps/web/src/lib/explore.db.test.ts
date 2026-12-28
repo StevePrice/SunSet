@@ -259,6 +259,22 @@ describe.skipIf(!url)("Explore (PRD 6.14)", () => {
     expect(await setExploreReaction(db, maria, postId, "great", true)).toBeNull();
   });
 
+  it("gives the list each sunset's counts, the viewer's own reactions, and which are theirs (#99, M7)", async () => {
+    const louise = await person("Louise");
+    const maria = await person("Maria");
+    const david = await person("David");
+    const entryId = await sunset(louise);
+    const result = await post(louise, entryId);
+    if (result.status !== "posted") throw new Error(result.status);
+    await setExploreReaction(db, maria, result.postId, "love", true);
+    await setExploreReaction(db, maria, result.postId, "great", true);
+    await setExploreReaction(db, david, result.postId, "love", true);
+    const inList = async (viewer: string) => (await listExplore(db, viewer, 500)).items.find((i) => i.id === result.postId)!;
+    expect(await inList(maria)).toMatchObject({ own: false, mine: ["great", "love"], counts: { great: 1, love: 2, wow: 0 }, reactionCount: 3 });
+    expect(await inList(david)).toMatchObject({ own: false, mine: ["love"] });
+    expect(await inList(louise)).toMatchObject({ own: true, mine: [], counts: { great: 1, love: 2, wow: 0 } });
+  });
+
   it("takes only Great shot!, Love this! and Wow! on Explore (#99)", async () => {
     const louise = await person("Louise");
     const maria = await person("Maria");

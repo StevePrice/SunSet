@@ -270,8 +270,17 @@ async function withCounts(db: Db, rows: (Omit<ExploreItem, "reactionCount" | "po
   return rows.map((r) => ({ ...r, firstName: firstWord(r.firstName), postedAt: r.postedAt!, reactionCount: total(counts.get(r.id)) }));
 }
 
+/** A sunset in the Explore list, with what its reactions row needs (#99, M7). */
+export type ExploreListItem = ExploreItem & {
+  counts: ReactionCounts;
+  /** The viewer's own reactions. */
+  mine: ReactionKind[];
+  /** The viewer's own sunset: counts only, nothing to tap. */
+  own: boolean;
+};
+
 /** Explore, newest first (K1, K10): the first `limit`, and whether there are more. */
-export async function listExplore(db: Db, viewerId: string, limit: number): Promise<{ items: ExploreItem[]; more: boolean }> {
+export async function listExplore(db: Db, viewerId: string, limit: number): Promise<{ items: ExploreListItem[]; more: boolean }> {
   const rows = await db
     .select(itemColumns)
     .from(explorePosts)
@@ -280,7 +289,27 @@ export async function listExplore(db: Db, viewerId: string, limit: number): Prom
     .where(visible(viewerId))
     .orderBy(desc(explorePosts.postedAt), desc(explorePosts.id))
     .limit(limit + 1);
-  return { items: await withCounts(db, rows.slice(0, limit)), more: rows.length > limit };
+  const shown = rows.slice(0, limit);
+  const ids = shown.map((r) => r.id);
+  const [items, counts, mine] = await Promise.all([
+    withCounts(db, shown),
+    countsFor(db, ids),
+    ids.length
+      ? db
+          .select({ postId: exploreReactions.postId, kind: exploreReactions.kind })
+          .from(exploreReactions)
+          .where(and(inArray(exploreReactions.postId, ids), eq(exploreReactions.userId, viewerId)))
+      : Promise.resolve([]),
+  ]);
+  return {
+    items: items.map((item) => ({
+      ...item,
+      counts: counts.get(item.id) ?? emptyCounts(),
+      mine: REACTION_KINDS.filter((k) => mine.some((m) => m.postId === item.id && m.kind === k)),
+      own: item.ownerId === viewerId,
+    })),
+    more: rows.length > limit,
+  };
 }
 
 export type ExploreDetail = ExploreItem & {
