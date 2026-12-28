@@ -1,6 +1,7 @@
 # Sunset Soul — Later List
 **Started:** November 8, 2026, by Louise. **Updated:** November 30, 2026: **rarity levels** (agreed; MVP PRD 6.4 and `sunset-soul-prd-rarity-levels.md`); the later rarity items are under "Rarity levels, later" below. November 29, 2026: **Tonight's Sunsets** added (a daily gallery of everyone's sunset from that evening, BeReal-style): your circle first in Release D, then everyone with the Live Map in Phase 6. Also November 29: sunrises. The MVP now labels each entry Sunrise or Sunset (PRD 6.11), with no sunrise filter for now. The sunrise ideas below were added (a sunrise filter, counts and pins on Your Sunset Map, sunrise pins on the Live Map, sunrise story prompts, sunrise reminders, Bookends), the November 24 "Sunsets only" decision was replaced, and "Pure sunset" is renamed "Pure sky". Before that, November 28, 2026: Continue with Google added to Soon after launch, Continue with Apple to the native app section. Before that, November 24, 2026: reorganized by *when* each feature should be built (Release A Friends become users, then Release B Your Sunset Map, then Release C Bucket List and trips; the story travels with every share; Phase 6 Live Map; proposed Release D Family Circle and Release E finding and looking back). Keepsakes and business are no longer tied to the holidays. Earlier updates: November 22 (Sunsets Together, Finding Your Sunsets, native app section).
 **Updated December 26, 2026: Explore comes next.** Public sunsets start as a simple members-only page (`sunset-soul-plan-explore.md`, MVP PRD 6.14), built before the rest of Friends Become Users. The globe under "Phase 6: Live Map" and Tonight's Sunsets for everyone build on it later, and photos have no time limit until there are enough to need one. Also for later: a Stories | Photos switch on Explore (at around 50 sunsets), saving a place from Explore to the Bucket List, and sending someone's sunset to a friend.
+**Updated December 27, 2026: "Where are you at sunset?"** added under "When it's a native app": a reminder and a live photo of wherever you are at sunset, shared with family and friends and kept apart from sunset posts.
 **What this is:** features we've decided are *not* in the MVP, kept in one place so good ideas aren't lost, and arranged in the order we expect to build them. Each one is designed right before it's built, using the design system and the flow map. When a group is chosen for building, it gets its own build spec (like Phase 4e flow fixes and Phase 4f Sunsets Together).
 **Related:** MVP requirements in `sunset-soul-prd.md` · MVP decisions in `sunset-soul-flow-fixes.md` · Concept doc "Later (v2+)".
 
@@ -211,6 +212,7 @@ Inspired by Been, an app that fills in a world map with the countries you've vis
   - **Post yours to see everyone's** (BeReal's trick), or let people peek at a few first if that feels too strict for our audience.
   - A nudge at the person's local sunset time ("The sun sets in 20 minutes"), using sunset reminders (PRD 6.8).
   - **No streaks and no guilt** for missed nights. **Not ranked:** every sunset counts the same. An Extraordinary sunset in the circle could get a small spotlight (rarity levels).
+  - **Related:** "Where are you at sunset?" (under "When it's a native app") is a separate feature for people who aren't near a sunset. Its photos don't appear in Tonight's Sunsets.
 - **Same Sky:** when two connected people save a sunset on the same evening in different places, the app shows them side by side: **"Same night, 1,000 miles apart."** A strong hook for families who live apart. (Fits naturally inside Tonight's Sunsets.)
 - **A family sunset map** and **two-person maps** (your map and Steve's together).
 - **"Our sunsets" shared albums** that everyone on a family trip adds to.
@@ -236,6 +238,43 @@ Sunset Soul is a web app for the MVP. These features need, or work much better i
 - **Notification when a friend reacts.**
 - **Home-screen widget** for a close circle (Locket-style).
 - **Continue with Apple** (added November 28): added when we decide to build the phone app, since it needs the $99-a-year Apple Developer Program, which the App Store needs anyway. Apple's sign-in key must be renewed at least every 6 months, ideally automatically. Setup steps are in `sunset-soul-build-spec-sign-in.md`.
+- **"Where are you at sunset?"** (added December 27, 2026): details below.
+
+### Where are you at sunset?
+**Added December 27, 2026, by Louise.** A reminder goes out around sunset, and people snap a photo of wherever they are and share it with family and friends. No sunset needed: dinner, a soccer game, the dog on the porch.
+
+**Why:** people don't photograph sunsets every day, so the app isn't top of mind. But the sun sets every day, for everyone, even when it's cloudy or they're indoors. Inspired by BeReal (one daily alert, everyone posts), with a moment that already means something instead of a random one.
+
+**Decided**
+- **Waits for the native app,** because it depends on a reminder. No email reminders.
+- **Time window: 30 minutes before sunset to 30 minutes after,** at the person's own location.
+- **Live photos only:** taken in the app during the window, not chosen from the photo library.
+- **How often is the person's choice: every day, weekends or Sundays.** It starts on Sundays.
+- **Shared with family and friends.**
+- **Kept apart from sunset posts:** these photos don't go in with people's sunsets, including on Explore. The one exception is a real sunset the person chooses to save (next line).
+- **A real sunset can go in the Journal:** if the photo turns out to be a gorgeous sunset, the person can save it to their Journal with one tap. From then on it's a normal sunset entry.
+- **Photos fade unless saved:** there's no separate album in the app. A **Save to your photos** option puts the photo in the phone's own photo library. If it isn't saved there (or to the Journal, for a sunset), it fades and is deleted.
+- **Family and friends can save it too:** anyone the photo was shared with can use **Save to your photos** before it fades, not only the person who took it.
+
+**Proposed (to confirm when it's designed)**
+- Reminder 20 minutes before sunset: **"Where are you at sunset? The sun goes down at 4:52."**
+- If someone misses the window: "See you at the next sunset." They can still see everyone else's photos.
+- No streaks, countdown or guilt, as with Tonight's Sunsets.
+- No rarity level, and these photos don't count toward sunset totals or Your Sunset Map.
+- Photos fade after one day.
+- A gentle note before a photo fades, so nobody loses one by surprise: "This photo fades tonight. Save it to your photos?"
+- Saving to the phone is a choice here, so these photos are an exception to "Photos save to the phone automatically" above.
+- Photos from the same evening shown side by side (a kitchen in Chicago beside a beach in Carlsbad), like Same Sky.
+
+**Needs first:** the native app (reminders) and the Family Circle (Release D), so there's a private place to share.
+
+**Reminders before the native app (for Steve)**
+- The web app could send phone notifications, but on iPhone only after the person adds Sunset Soul to the Home Screen, opens it from that icon, and allows notifications. Android doesn't need the Home Screen step. Fine for a small test with a few beta testers; too many steps for most people.
+- Text messages: not recommended. They need sender registration, monthly and per-message fees, and each person's phone number and permission.
+
+**Try it first, with nothing to build:** a group text with 5 to 8 family members and friends. Send "Where are you at sunset?" with a photo each evening for a week, then only on Sundays for two weeks. If people still reply in week three, it's worth designing.
+
+**Open questions:** none for now. The items under Proposed get confirmed when it's designed.
 
 ---
 
