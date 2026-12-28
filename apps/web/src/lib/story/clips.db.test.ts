@@ -17,7 +17,8 @@ import {
   listClips,
   setClipTranscript,
 } from "./clips";
-import { addTurn, aiCallsToday, ensureSession, getSession } from "./sessions";
+import { addTurn, aiCallsToday, clearStory, ensureSession, getSession, saveSaid } from "./sessions";
+import { getEntry, updateEntry } from "../entries";
 
 const url = process.env.TEST_DATABASE_URL;
 
@@ -83,6 +84,23 @@ describe.skipIf(!url)("voice recordings and Settings", () => {
     expect(await getClip(db, alice, kept.id)).not.toBeNull();
     const turns = (await getSession(db, alice, entryId))!.turns;
     expect(turns).toEqual([{ question: null, answer: "Gold over the bay", via: "spoken" }]);
+  });
+
+  it("delete both and start over clears the words, What you said included, but keeps the title", async () => {
+    const entryId = await newEntry(alice);
+    await updateEntry(db, alice, entryId, { story: "Gold over the bay", title: "Bay Gold", caption: "Gold" });
+    const session = (await ensureSession(db, alice, entryId))!;
+    await addTurn(db, session, { question: null, answer: "Gold over the bay", via: "spoken" });
+    await saveSaid(db, (await getSession(db, alice, entryId))!, { text: "Gold over the bay", turns: 1 });
+
+    expect(await clearStory(db, bob, entryId)).toBe(false);
+    expect((await getEntry(db, alice, entryId))!.story).toBe("Gold over the bay");
+
+    expect(await clearStory(db, alice, entryId)).toBe(true);
+    const entry = (await getEntry(db, alice, entryId))!;
+    expect([entry.story, entry.caption, entry.title]).toEqual([null, null, "Bay Gold"]);
+    const after = (await getSession(db, alice, entryId))!;
+    expect([after.turns, after.said, after.drafts]).toEqual([[], null, {}]);
   });
 
   it("delete all recordings removes every clip of that user only", async () => {

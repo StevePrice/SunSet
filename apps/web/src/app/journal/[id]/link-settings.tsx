@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { stopSharingAction, stopSharingVoiceAction, updateSharePlaceAction, type ShareLink } from "../actions";
 import { joinNames } from "@/lib/people-input";
 import { Button } from "@/components/button";
+import { ConfirmSheet } from "@/components/confirm-sheet";
 import { fieldClass, noticeClass, panelClass } from "@/components/styles";
 import { MAX_PLACE_LENGTH } from "@/lib/shares";
 
@@ -28,18 +29,11 @@ export function LinkSettings({
   const [stoppingVoice, setStoppingVoice] = useState(false);
   const voiceListeners = [...voice.people, ...(voice.normal ? ["anyone with the link"] : [])];
   const [copied, setCopied] = useState(false);
-  const [stopping, setStopping] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [placeState, placeAction, placePending] = useActionState<PlaceState, FormData>(
     async (_prev, form) => (await updateSharePlaceAction(entryId, null, form)) ?? { saved: true },
     null,
   );
-
-  async function stop() {
-    if (!confirm("Stop sharing? The link will stop working, for good, and friends can no longer react. You keep their reactions here.")) return;
-    setStopping(true);
-    await stopSharingAction(entryId);
-    router.refresh();
-  }
 
   return (
     <section className={panelClass} aria-labelledby="link-settings">
@@ -103,14 +97,26 @@ export function LinkSettings({
           </button>
         </div>
       )}
-      <button
-        type="button"
-        disabled={stopping}
-        onClick={stop}
-        className="inline-flex min-h-12 items-center self-start text-label underline disabled:opacity-50"
-      >
-        {stopping ? "Stopping…" : "Stop sharing"}
+      <button type="button" onClick={() => setAsking(true)} className="inline-flex min-h-12 items-center self-start text-label underline">
+        Stop sharing
       </button>
+      {asking && (
+        <ConfirmSheet
+          title="Stop sharing?"
+          icon={false}
+          confirmLabel="Stop sharing"
+          pendingLabel="Stopping…"
+          cancelLabel="Keep sharing"
+          onConfirm={() => stopSharingAction(entryId)}
+          onClose={() => setAsking(false)}
+          onDone={() => {
+            setAsking(false);
+            router.refresh();
+          }}
+        >
+          <p>The link will stop working, for good. You keep your friends&apos; reactions.</p>
+        </ConfirmSheet>
+      )}
     </section>
   );
 }

@@ -89,6 +89,15 @@ test("a second test account signs up", async () => {
   await expect(user.getByRole("heading", { level: 1, name: "Your account" })).toBeVisible();
   await expect(user.getByRole("link", { name: "Questions and help" })).toBeVisible();
   await expect(user.getByRole("navigation", { name: "Admin" })).toHaveCount(0);
+  // Delete my account asks in a sheet first (#94), then wants DELETE typed. Nothing is deleted here.
+  await user.getByRole("button", { name: "Delete my account" }).click();
+  const sheet = user.getByRole("dialog", { name: "Delete your account?" });
+  await sheet.getByRole("button", { name: "Keep my account" }).click();
+  await expect(sheet).toHaveCount(0);
+  await user.getByRole("button", { name: "Delete my account" }).click();
+  await sheet.getByRole("button", { name: "Continue" }).click();
+  await expect(user.getByLabel("Type DELETE to confirm")).toBeVisible();
+  await user.getByRole("button", { name: "Keep my account" }).click();
 });
 
 test("the admin can't demote, disable or delete themself", async () => {

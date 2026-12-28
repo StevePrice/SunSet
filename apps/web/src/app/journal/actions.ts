@@ -13,6 +13,7 @@ import { parseStory } from "@/lib/entry-input";
 import { deleteReaction, deleteReactionNote } from "@/lib/reactions";
 import { stopSetVoices } from "@/lib/share-sets";
 import { deleteAllRecordings, deleteEntryRecordings, listClips } from "@/lib/story/clips";
+import { clearStory } from "@/lib/story/sessions";
 import { fillMissingTitle } from "@/lib/titles";
 import {
   applyShareChoice,
@@ -80,6 +81,22 @@ export async function deleteRecordingAction(entryId: string): Promise<void> {
     return deleteEntryRecordings(db, user.id, entryId);
   });
   await deleteObjects(keys);
+  revalidatePath(`/journal/${entryId}`);
+}
+
+/** "Delete both and start over" on the story screen (M2): the recording and the words. */
+export async function deleteStoryAndRecordingAction(entryId: string): Promise<{ error: string } | void> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/sign-in");
+  const keys = await withDrizzle(async (db) => {
+    if (!(await clearStory(db, user.id, entryId))) return null;
+    await stopSharingVoice(db, user.id, entryId);
+    await stopSetVoices(db, user.id, entryId);
+    return deleteEntryRecordings(db, user.id, entryId);
+  });
+  if (!keys) return { error: "This sunset no longer exists." };
+  await deleteObjects(keys);
+  revalidatePath("/journal");
   revalidatePath(`/journal/${entryId}`);
 }
 

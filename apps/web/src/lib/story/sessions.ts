@@ -126,6 +126,26 @@ export async function finishStory(
     .where(and(eq(entries.id, session.entryId), eq(entries.userId, session.userId)));
 }
 
+/**
+ * "Delete both and start over" (Beta fixes M2): the person's words go, the story on the entry and
+ * everything said or typed in the session, "What you said" included. The title stays, and so do
+ * the interviewer's flags, so a sensitive story is still met gently. Recordings are deleted by
+ * the caller. False if the user doesn't own the entry.
+ */
+export async function clearStory(db: Db, userId: string, entryId: string): Promise<boolean> {
+  const cleared = await db
+    .update(entries)
+    .set({ story: null, caption: null })
+    .where(and(eq(entries.id, entryId), eq(entries.userId, userId)))
+    .returning({ id: entries.id });
+  if (!cleared.length) return false;
+  await db
+    .update(storySessions)
+    .set({ turns: [], asked: [], nextQuestion: null, wrapUp: false, drafts: {}, caption: null, said: null })
+    .where(and(eq(storySessions.entryId, entryId), eq(storySessions.userId, userId)));
+  return true;
+}
+
 export function parseStoryText(value: unknown, max: number): string | null {
   const text = typeof value === "string" ? value.trim() : "";
   return text ? text.slice(0, max) : null;
